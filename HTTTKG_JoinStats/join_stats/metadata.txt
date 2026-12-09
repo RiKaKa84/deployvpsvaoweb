@@ -1,0 +1,15 @@
+[general]
+name=Join & Statistics (HTTTKG)
+qgisMinimumVersion=3.16
+description=Liên kết bảng dữ liệu thuộc tính với lớp dữ liệu không gian, xuất bảng kết quả và thống kê báo cáo (bảng tổng hợp + biểu đồ).
+about=Plugin đọc bảng dữ liệu thuộc tính (CSV/Excel/ODS/DBF hoặc bảng đã mở trong QGIS), liên kết với một lớp vector có sẵn theo trường khóa (left/inner join, quan hệ 1-1 hoặc 1-n, chuẩn hóa khóa), kiểm tra khớp khóa, xuất bảng kết quả với các trường được chọn (CSV, XLSX, ODS, GeoPackage, Shapefile, GeoJSON) và thống kê theo danh mục với các hàm count, sum, mean, median, min, max, stdev..., hiển thị bảng tổng hợp, biểu đồ, bản đồ chuyên đề và kiểm tra chéo kết quả với thuật toán Processing của QGIS. Bài tập nhóm môn Hệ thống thông tin không gian – Nhóm: Triệu Bảo Khanh, Nguyễn Đức Quân, Vũ Đức Quang Huy.
+version=1.0.0
+author=Triệu Bảo Khanh, Nguyễn Đức Quân, Vũ Đức Quang Huy
+email=nhom.htttkg@example.com
+tags=join,attribute,table,statistics,csv,excel,report,chart,vector
+category=Vector
+icon=icon.png
+experimental=False
+deprecated=False
+hasProcessingProvider=no
+changelog=1.0.0 – Phiên bản đầu tiên.

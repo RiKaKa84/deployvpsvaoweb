@@ -1,0 +1,68 @@
+import { Controller } from '@nestjs/common';
+import { Body, Post, Request, UseGuards } from '@nestjs/common/decorators';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { CreateUserDto } from '../users/dtos/create-user.dto';
+import { AuthService } from './auth.service';
+import { ChangePasswordDto } from './dtos/change-password.dto';
+import { ForgotPasswordDto } from './dtos/forgot-password.dto';
+import { RefreshTokenDto } from './dtos/refresh-token.dto';
+import { SendMailOtpDto } from './dtos/send-mail-otp.dto';
+import { UserSigninDto } from './dtos/user-signin.dto';
+import { JwtAuthGuard } from './guards/jwt-guards';
+import { TokenService } from './token.service';
+import { VerifyOtpDto } from '../otp/dtos/verify-otp.dto';
+
+@ApiTags('auth')
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly authService: AuthService,
+    private readonly tokenService: TokenService,
+  ) {}
+
+  @Post('/signup')
+  async signup(@Body() createUserInPut: CreateUserDto) {
+    return await this.authService.signup(createUserInPut);
+  }
+
+  @Post('/signin')
+  async signin(@Body() userSigninInput: UserSigninDto) {
+    return await this.authService.signin(userSigninInput);
+  }
+
+  @Post('/logout')
+  async logout(@Request() req: any) {
+    // return this.tokenService.refreshToken(refreshToken);
+  }
+
+  @Post('/refresh-token')
+  async refreshToken(@Body() refreshToken: RefreshTokenDto) {
+    return await this.tokenService.refreshToken(refreshToken);
+  }
+  @Post('/send-mail-otp')
+  async sendMailOtp(@Body() sendMailOtpInput: SendMailOtpDto) {
+    return await this.authService.sendMailOtp(sendMailOtpInput);
+  }
+  @Post('/forgot-password')
+  async forgotPassword(@Body() forgotPasswordInput: ForgotPasswordDto) {
+    return await this.authService.forgotPassword(forgotPasswordInput);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post('/change-password')
+  async changePassword(
+    @Body() changePasswordInput: ChangePasswordDto,
+    @Request() req: any,
+  ) {
+    return await this.authService.changePassword(
+      req.user._id,
+      changePasswordInput,
+    );
+  }
+
+  @Post('/verify-otp')
+  async verifyOtp(@Body() verifyOtpInput: VerifyOtpDto) {
+    return this.authService.verifyOtp(verifyOtpInput);
+  }
+}

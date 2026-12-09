@@ -1,0 +1,132 @@
+services:
+  mongodb:
+    image: mongo:6
+    container_name: dcomm-mongo
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - dcomm-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: dcomm-redis
+    restart: unless-stopped
+    networks:
+      - dcomm-net
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: dcomm-minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"   # S3 API — browser dùng để xem file
+      - "9001:9001"   # Web Console: http://localhost:9001
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-minioadmin}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - dcomm-net
+
+  # Tự động tạo bucket khi khởi động lần đầu
+  minio-init:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: dcomm-minio-init
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+        sleep 5;
+        mc alias set local http://minio:9000 $${MINIO_ROOT_USER:-minioadmin} $${MINIO_ROOT_PASSWORD:-minioadmin123};
+        mc mb --ignore-existing local/$${BUCKETS:-dcomm};
+        mc anonymous set download local/$${BUCKETS:-dcomm};
+        echo 'Bucket ready.';
+      "
+    networks:
+      - dcomm-net
+
+  # Seed sticker data vào MongoDB
+  mongo-seed:
+    image: mongo:6
+    container_name: dcomm-mongo-seed
+    depends_on:
+      - mongodb
+    volumes:
+      - ./dcomm.sticker.json:/seed/dcomm.sticker.json:ro
+    entrypoint: >
+      /bin/sh -c "
+        echo 'Waiting for MongoDB...';
+        sleep 10;
+        mongoimport --host mongodb:27017 --db dcomm --collection sticker --type json --jsonArray --file /seed/dcomm.sticker.json --upsert --upsertFields _id;
+        echo 'Sticker data seeded.';
+      "
+    networks:
+      - dcomm-net
+
+  backend:
+    build:
+      context: ./backend_dcom
+    container_name: dcomm-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb:27017/dcomm}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_REFRESH_TOKEN_SECRET_KEY=${JWT_REFRESH_TOKEN_SECRET_KEY}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-1d}
+      - JWT_REFRESH_TOKEN_EXPIRES_IN=${JWT_REFRESH_TOKEN_EXPIRES_IN:-30d}
+      - salt=${SALT:-10}
+      - salt_crypto=${SALT_CRYPTO}
+      - USER_EMAIL=${USER_EMAIL}
+      - PASS_EMAIL=${PASS_EMAIL}
+      # MinIO — AWS SDK dùng endpoint nội bộ để upload
+      - AWS_S3_ENDPOINT=http://minio:9000
+      - AWS_S3_ACCESS_KEY=${MINIO_ROOT_USER:-minioadmin}
+      - AWS_S3_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - BUCKETS=${BUCKETS:-dcomm}
+      # URL mà browser dùng để xem file đã upload
+      - AWS_S3_PUBLIC_URL=${AWS_S3_PUBLIC_URL:-http://localhost:9000}
+      - CLIENT_ID=${CLIENT_ID}
+      - CLIENT_SECRET=${CLIENT_SECRET}
+      - FE_URL=${FE_URL:-http://localhost:3000}
+      - BE_URL=${BE_URL:-http://localhost:8000}
+    depends_on:
+      - mongodb
+      - redis
+      - minio
+    networks:
+      - dcomm-net
+
+  frontend:
+    build:
+      context: ./Dcomm_frontend
+      args:
+        # API_HOST phải là URL mà BROWSER của người dùng có thể truy cập backend
+        # Local:      http://localhost:8000
+        # Production: https://api.yourdomain.com
+        - API_HOST=${API_HOST:-http://localhost:8000}
+    container_name: dcomm-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - dcomm-net
+
+volumes:
+  mongo_data:
+  minio_data:
+
+networks:
+  dcomm-net:
+    driver: bridge

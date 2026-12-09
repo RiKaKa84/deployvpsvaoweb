@@ -1,0 +1,4 @@
+export enum PAY_TYPE {
+  DEPOSIT = 'DEPOSIT',
+  WITHDRAW = 'WITHDRAW',
+}

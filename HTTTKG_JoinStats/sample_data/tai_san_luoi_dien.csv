@@ -1,0 +1,61 @@
+﻿ma_tai_san,ma_dv,loai_tai_san,cap_dien_ap,so_luong,don_vi_tinh,nguyen_gia_trieu_dong,nam_van_hanh
+TS0001,dl01,Trạm biến áp phân phối,"22/0,4 kV",14,trạm,22340.4,2021
+TS0002,dl01,Trạm biến áp phân phối,"22/0,4 kV",31,trạm,39101.3,2017
+TS0003, DL01 ,Trạm biến áp phân phối,"22/0,4 kV",7,trạm,10644.0,2018
+TS0004,dl01,Đường dây trung thế,22 kV,31.5,km,29873.7,2024
+TS0005, DL01 ,Đường dây trung thế,22 kV,29.7,km,44111.9,2021
+TS0006,dl01,Đường dây trung thế,22 kV,21.8,km,25583.8,2015
+TS0007, DL01 ,Đường dây hạ thế,"0,4 kV",13.9,km,6963.8,2013
+TS0008,DL01,Đường dây hạ thế,"0,4 kV",20.0,km,10075.8,2005
+TS0009, DL01 ,Cáp ngầm trung thế,22 kV,31.9,km,220270.7,2023
+TS0010, DL01 ,Cáp ngầm trung thế,22 kV,19.8,km,108885.5,2017
+TS0011, DL01 ,Tủ RMU,22 kV,35,tủ,17783.6,2005
+TS0012,dl01,Tủ RMU,22 kV,35,tủ,29645.7,2006
+TS0013,DL01,Công tơ điện tử,"0,4 kV",2495,chiếc,3658.2,2025
+TS0014,DL02,Trạm biến áp phân phối,"22/0,4 kV",39,trạm,68334.2,2013
+TS0015, DL02 ,Trạm biến áp phân phối,"22/0,4 kV",35,trạm,23208.0,2018
+TS0016, DL02 ,Đường dây trung thế,22 kV,32.9,km,82695.4,2012
+TS0017,DL02,Đường dây hạ thế,"0,4 kV",12.4,km,6904.1,2025
+TS0018,dl02,Đường dây hạ thế,"0,4 kV",12.6,km,5210.3,2012
+TS0019,DL02,Đường dây hạ thế,"0,4 kV",22.0,km,9962.9,2007
+TS0020,dl02,Cáp ngầm trung thế,22 kV,7.1,km,41464.3,2025
+TS0021,dl02,Cáp ngầm trung thế,22 kV,21.4,km,91993.0,2021
+TS0022,dl02,Cáp ngầm trung thế,22 kV,13.8,km,73294.3,2013
+TS0023, DL02 ,Tủ RMU,22 kV,12,tủ,6479.2,2019
+TS0024,dl02,Công tơ điện tử,"0,4 kV",4296,chiếc,8619.0,2015
+TS0025, DL02 ,Công tơ điện tử,"0,4 kV",3511,chiếc,4750.7,2012
+TS0026,DL02,Công tơ điện tử,"0,4 kV",5733,chiếc,8039.8,2015
+TS0027,DL03,Trạm biến áp phân phối,"22/0,4 kV",12,trạm,14636.4,2021
+TS0028,dl03,Đường dây trung thế,22 kV,4.4,km,5331.8,2024
+TS0029, DL03 ,Đường dây trung thế,22 kV,4.0,km,9216.7,2008
+TS0030,dl03,Đường dây trung thế,22 kV,28.7,km,54693.1,2014
+TS0031,DL03,Đường dây hạ thế,"0,4 kV",24.4,km,12768.8,2025
+TS0032,dl03,Cáp ngầm trung thế,22 kV,23.5,km,128045.8,2014
+TS0033,DL03,Tủ RMU,22 kV,20,tủ,14530.2,2013
+TS0034, DL03 ,Tủ RMU,22 kV,32,tủ,22562.1,2006
+TS0035, DL03 ,Tủ RMU,22 kV,25,tủ,9804.6,2023
+TS0036, DL03 ,Công tơ điện tử,"0,4 kV",5331,chiếc,7431.6,2025
+TS0037,dl03,Công tơ điện tử,"0,4 kV",1612,chiếc,3671.3,2017
+TS0038,DL04,Trạm biến áp phân phối,"22/0,4 kV",29,trạm,20482.9,2014
+TS0039, DL04 ,Trạm biến áp phân phối,"22/0,4 kV",8,trạm,12662.5,2018
+TS0040,dl04,Đường dây trung thế,22 kV,19.9,km,48211.3,2008
+TS0041, DL04 ,Đường dây trung thế,22 kV,13.1,km,19953.9,2005
+TS0042,dl04,Đường dây hạ thế,"0,4 kV",20.0,km,9136.4,2008
+TS0043,dl04,Cáp ngầm trung thế,22 kV,10.5,km,41331.5,2005
+TS0044,dl04,Cáp ngầm trung thế,22 kV,25.8,km,158378.7,2025
+TS0045,DL04,Tủ RMU,22 kV,5,tủ,1930.2,2014
+TS0046,DL04,Tủ RMU,22 kV,22,tủ,15870.1,2010
+TS0047, DL04 ,Công tơ điện tử,"0,4 kV",3853,chiếc,9100.4,2015
+TS0048,DL04,Công tơ điện tử,"0,4 kV",5722,chiếc,9503.9,2009
+TS0049,DL04,Công tơ điện tử,"0,4 kV",2054,chiếc,4100.3,2013
+TS0050,dl05,Trạm biến áp phân phối,"22/0,4 kV",34,trạm,56724.4,2010
+TS0051,DL05,Đường dây trung thế,22 kV,9.8,km,21988.2,2018
+TS0052, DL05 ,Đường dây hạ thế,"0,4 kV",32.1,km,10153.8,2013
+TS0053,dl05,Đường dây hạ thế,"0,4 kV",29.2,km,10435.6,2021
+TS0054, DL05 ,Đường dây hạ thế,"0,4 kV",20.3,km,8502.1,2011
+TS0055,DL05,Cáp ngầm trung thế,22 kV,3.5,km,23296.6,2015
+TS0056,DL05,Tủ RMU,22 kV,21,tủ,12250.7,2014
+TS0057,dl05,Tủ RMU,22 kV,11,tủ,4313.0,2009
+TS0058, DL05 ,Công tơ điện tử,"0,4 kV",3158,chiếc,7164.2,2005
+TS0059,DL05,Công tơ điện tử,"0,4 kV",1833,chiếc,4515.9,2005
+TS0060,DL99,Tủ RMU,22 kV,2,tủ,1500.0,2024

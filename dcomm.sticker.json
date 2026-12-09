@@ -1,0 +1,225 @@
+[{
+  "_id": {
+    "$oid": "69f46c46b9f4c966f12ede41"
+  },
+  "name": "test",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626160/sticker/9b6bc2fd-af48-4d10-b4e5-74fde5cccf55_mmlivb.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:03:02.912Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:03:02.912Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46c71b9f4c966f12ede64"
+  },
+  "name": "dog",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626162/sticker/e4e7434b-fa21-4d6d-9b84-31827b722fb7_qlxgnu.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:03:45.544Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:03:45.544Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46c7fb9f4c966f12ede66"
+  },
+  "name": "dog",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626162/sticker/744ff722-c141-423c-8b2d-32073376dde7_nb2q1s.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:03:59.472Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:03:59.472Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46c90b9f4c966f12ede68"
+  },
+  "name": "dog",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626161/sticker/a502b5e3-bc32-4fa0-a712-996171720553_jnk025.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:04:16.892Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:04:16.892Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46c9db9f4c966f12ede6a"
+  },
+  "name": "dog",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626161/sticker/a944f9d4-10bf-4d9c-a80a-17258b2cc89d_h1expe.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:04:29.023Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:04:29.023Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46ca8b9f4c966f12ede6c"
+  },
+  "name": "dog",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626160/sticker/e7109501-6470-4353-82a3-3ff211d123d1_ajtwge.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:04:40.008Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:04:40.008Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46cb3b9f4c966f12ede6e"
+  },
+  "name": "dog",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626159/sticker/b8bbe140-cb19-4018-b407-6f0d9a66bb85_adovn3.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:04:51.351Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:04:51.351Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46cc2b9f4c966f12ede70"
+  },
+  "name": "dog",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626159/sticker/5bbd92e6-5681-4803-aa6f-ccfcd37024c0_hgig4i.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:05:06.250Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:05:06.250Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46cd0b9f4c966f12ede72"
+  },
+  "name": "mochi",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626158/sticker/8920e602-74d8-4406-9cd5-1e33748fcd94_saidju.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:05:20.440Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:05:20.440Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46ce5b9f4c966f12ede80"
+  },
+  "name": "mochi",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626159/sticker/52ba1a1e-7bfd-46ca-b37c-7db361e1351f_vlwepi.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:05:41.753Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:05:41.753Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46cf5b9f4c966f12ede82"
+  },
+  "name": "mochi",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626158/sticker/aa8bb53a-f835-4599-a41f-2797f9ae5bd5_ti0anm.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:05:57.949Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:05:57.949Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46d00b9f4c966f12ede84"
+  },
+  "name": "mochi",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626158/sticker/fbc99b46-03f6-4c3c-9de9-3649fea39453_crzgmh.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:06:08.836Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:06:08.836Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46d0ab9f4c966f12ede86"
+  },
+  "name": "mochi",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626157/sticker/914e1d15-90b6-41f0-a0be-4b419e1a58ad_aygtiy.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:06:18.459Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:06:18.459Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46d13b9f4c966f12ede88"
+  },
+  "name": "mochi",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626156/sticker/41e92c68-0413-4ef4-851b-48ca82d8539b_gifith.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:06:27.066Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:06:27.066Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69f46d1cb9f4c966f12ede8a"
+  },
+  "name": "mochi",
+  "url": "https://res.cloudinary.com/duong1310/image/upload/v1777626156/sticker/a379037d-0390-48dc-9373-4e284f97d974_eonvfu.webp",
+  "isDeleted": false,
+  "createdAt": {
+    "$date": "2026-05-01T09:06:36.192Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-01T09:06:36.192Z"
+  },
+  "__v": 0
+}]

@@ -1,0 +1,5 @@
+.env
+node_modules/
+__pycache__/
+.git_bak/
+push-to-github.bat

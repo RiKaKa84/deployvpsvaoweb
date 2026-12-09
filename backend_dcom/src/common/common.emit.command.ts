@@ -1,0 +1,16 @@
+export enum EmitCommand {
+  USER_CREATED = 'user.created',
+  USER_SIGN_IN_REFRESH_TOKEN = 'user.sign-in-refresh-token',
+  USER_CREATE_TOKEN_SCHEMA = 'user.create-token-schema',
+  CREATE_DEFAULT_USER_ALBUM = 'user.create-default-user-album',
+  CREATE_DEFAULT_HIGHLIGHT = 'CREATE_DEFAULT_HIGHLIGHT',
+  NOTIFICATION_GET_NEW_COUNT = 'notification.get-new-count',
+  NOTIFICATION_SEND_NEW_NOTIFICATION = 'notification.send-new-notification',
+  DELETE_NOTIFICATION_WHEN_DELETED_POST = 'notification.delete-notification-when-deleted-post',
+  CONVERSATION_CREATE_WHEN_ACCEPT_FRIEND = 'conversation.create-when-accept-friend.',
+  PAYPAL_PAYMENT = 'paypal.payment',
+  DEPOSIT_TOKEN = 'deposit-token',
+  WITHDRAW_TOKEN = 'withdraw-token',
+  BLOCKED_CONVERSATION = 'blocked_conversation',
+  UNBLOCKED_CONVERSATION = 'unblocked_conversation',
+}

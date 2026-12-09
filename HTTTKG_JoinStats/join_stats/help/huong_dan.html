@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hướng dẫn sử dụng Plugin Join & Statistics (HTTTKG)</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #2c3e50; margin: 30px auto; max-width: 900px; padding: 0 20px; }
+        h1 { color: #1e3a8a; border-bottom: 2px solid #2563eb; padding-bottom: 8px; }
+        h2 { color: #1d4ed8; margin-top: 30px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+        h3 { color: #0f766e; }
+        code, pre { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; font-family: Consolas, monospace; }
+        code { padding: 2px 6px; color: #b91c1c; }
+        pre { padding: 12px; overflow-x: auto; }
+        .box { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 12px 16px; margin: 15px 0; border-radius: 0 4px 4px 0; }
+        .warn { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 15px 0; border-radius: 0 4px 4px 0; }
+        table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+        th, td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: left; }
+        th { background: #f1f5f9; font-weight: 600; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .badge-step { background: #dbeafe; color: #1d4ed8; }
+    </style>
+</head>
+<body>
+    <h1>Plugin: Liên kết bảng dữ liệu thuộc tính & Thống kê báo cáo (Join & Statistics)</h1>
+    <p><b>Môn học:</b> Hệ thống thông tin không gian (HTTTKG)</p>
+    <p><b>Nhóm tác giả:</b> Triệu Bảo Khanh, Nguyễn Đức Quân, Vũ Đức Quang Huy</p>
+
+    <div class="box">
+        <b>Mục tiêu Plugin:</b> Đọc và liên kết bảng dữ liệu thuộc tính (CSV, Excel XLSX/XLS, ODS, DBF) với một lớp dữ liệu không gian (vector Shapefile, GeoPackage, GeoJSON...) có sẵn, xuất lớp/bảng kết quả theo các định dạng chuẩn và thực hiện thống kê báo cáo (bảng tổng hợp, biểu đồ, bản đồ chuyên đề) kèm kiểm tra chéo độ tin cậy của số liệu.
+    </div>
+
+    <h2>1. Quy trình sử dụng theo 4 bước (Tabs)</h2>
+    
+    <h3><span class="badge badge-step">Bước 1</span> Thẻ ①: Chọn Dữ liệu</h3>
+    <ul>
+        <li><b>Lớp dữ liệu không gian (Target):</b> Chọn lớp vector trong dự án hoặc bấm <i>"Mở tệp vector..."</i> để nạp lớp từ ổ đĩa (ví dụ: ranh giới phường xã, phân vùng điện lực).</li>
+        <li><b>Bảng dữ liệu thuộc tính:</b> Có 2 lựa chọn:
+            <ul>
+                <li><i>Lớp trong QGIS:</i> Chọn bảng đã nạp sẵn trong không gian làm việc.</li>
+                <li><i>Đọc từ tệp:</i> Hỗ trợ CSV, Excel (.xlsx, .xls), OpenDocument (.ods), dBASE (.dbf). Bấm <i>"Đọc bảng"</i> để xem trước cấu trúc và dữ liệu.</li>
+            </ul>
+        </li>
+    </ul>
+
+    <h3><span class="badge badge-step">Bước 2</span> Thẻ ②: Thiết lập Liên kết (Join)</h3>
+    <ul>
+        <li><b>Chọn khóa liên kết:</b> Chọn trường của lớp vector và trường tương ứng của bảng thuộc tính. Có thể bấm <b>"Gợi ý trường liên kết tự động"</b> để plugin tự quét và tìm cặp trường có tỷ lệ trùng khớp cao nhất.</li>
+        <li><b>Kiểu liên kết:</b>
+            <ul>
+                <li><i>Left join:</i> Giữ lại toàn bộ đối tượng hình học của lớp không gian, gán NULL nếu bảng không có dữ liệu khớp.</li>
+                <li><i>Inner join:</i> Chỉ giữ lại các đối tượng không gian có bản ghi khớp tương ứng trong bảng.</li>
+            </ul>
+        </li>
+        <li><b>Quan hệ:</b>
+            <ul>
+                <li><i>1 - 1:</i> Mỗi đối tượng không gian liên kết với dòng đầu tiên khớp trong bảng.</li>
+                <li><i>1 - n:</i> Đối tượng không gian nhân bản theo số dòng khớp trong bảng (ví dụ: 1 phân vùng có nhiều thiết bị điện).</li>
+            </ul>
+        </li>
+        <li><b>Xử lý chuẩn hóa khóa:</b> Tự động bỏ khoảng trắng thừa, không phân biệt hoa thường, chuẩn hóa mã số dạng số/chuỗi (ví dụ: '007' = 7 = 7.0), tùy chọn bỏ dấu tiếng Việt ('Đống Đa' = 'Dong Da').</li>
+        <li><b>Kiểm tra khớp khóa:</b> Bấm <i>"Kiểm tra khớp khóa"</i> để xem báo cáo tỷ lệ khớp (%), danh sách khóa không khớp, khóa trùng trước khi thực hiện liên kết.</li>
+    </ul>
+
+    <h3><span class="badge badge-step">Bước 3</span> Thẻ ③: Chọn Trường & Xuất kết quả</h3>
+    <ul>
+        <li><b>Chọn trường:</b> Tích chọn các trường cần giữ lại của lớp vector và các trường bổ sung từ bảng thuộc tính.</li>
+        <li><b>Tiền tố trường:</b> Đặt tiền tố phân biệt (ví dụ: <code>ts_</code> hoặc <code>ds_</code>) để tránh trùng tên trường.</li>
+        <li><b>Định dạng xuất:</b> Hỗ trợ xuất ra tệp mới theo nhiều chuẩn:
+            <ul>
+                <li><i>Bảng dữ liệu:</i> Excel (.xlsx), OpenDocument (.ods), CSV (.csv).</li>
+                <li><i>Dữ liệu không gian (kèm tọa độ/hình học):</i> GeoPackage (.gpkg), ESRI Shapefile (.shp), GeoJSON (.geojson).</li>
+            </ul>
+        </li>
+        <li>Bấm <b>"Liên kết & Xuất tệp"</b> hoặc <b>"Liên kết (tạo lớp tạm)"</b> để hoàn tất.</li>
+    </ul>
+
+    <h3><span class="badge badge-step">Bước 4</span> Thẻ ④: Thống kê & Biểu đồ</h3>
+    <ul>
+        <li><b>Nguồn thống kê:</b> Tự động chọn kết quả liên kết vừa tạo (hoặc chọn lớp bất kỳ trong QGIS).</li>
+        <li><b>Trường danh mục:</b> Chọn trường phân nhóm (ví dụ: Phân vùng quản lý, Tên quận/phường, Cấp điện áp). Có thể chọn thêm danh mục phụ để nhóm lồng nhau.</li>
+        <li><b>Trường số liệu:</b> Chọn cột số liệu cần tính toán (ví dụ: Giá trị tài sản, Dân số, Diện tích...).</li>
+        <li><b>Hàm thống kê:</b> Hỗ trợ đầy đủ: <i>count, count_values, count_distinct, sum, mean, median, min, max, range, stdev, variance, percent (%)</i>.</li>
+        <li>Bấm <b>"Tính thống kê"</b> để xem bảng tổng hợp và biểu đồ trực quan (cột, ngang, tròn, đường).</li>
+        <li><b>Kiểm tra kết quả:</b> Bấm <i>"Kiểm tra kết quả"</i> để plugin thực hiện kiểm tra chéo nội bộ (tổng nhóm = tổng cộng, min/max nhất quán) và đối chiếu trực tiếp với thuật toán có sẵn của QGIS (<code>native:statisticsbycategories</code>).</li>
+        <li><b>Tạo bản đồ chuyên đề:</b> Bấm <i>"Tạo bản đồ thống kê"</i> để tự động gộp hình học theo danh mục và phân cấp màu (Graduated Jenks Natural Breaks) trên bản đồ QGIS.</li>
+    </ul>
+
+    <h2>2. Hướng dẫn cài đặt nhanh vào QGIS</h2>
+    <ol>
+        <li>Mở QGIS (phiên bản 3.16 trở lên).</li>
+        <li>Vào thanh menu: <b>Settings &rarr; User Profiles &rarr; Open Active Profile Folder</b>.</li>
+        <li>Mở thư mục <code>python/plugins</code>.</li>
+        <li>Sao chép toàn bộ thư mục <code>join_stats</code> vào đường dẫn trên.</li>
+        <li>Khởi động lại QGIS (hoặc vào <b>Plugins &rarr; Manage and Install Plugins... &rarr; Installed</b>, tích chọn <i>Join & Statistics (HTTTKG)</i>).</li>
+        <li>Biểu tượng plugin sẽ xuất hiện trên thanh công cụ và trong menu <b>Vector &rarr; Liên kết & Thống kê (HTTTKG)</b>.</li>
+    </ol>
+</body>
+</html>
