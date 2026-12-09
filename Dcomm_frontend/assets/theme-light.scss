@@ -37,6 +37,45 @@ html.theme-light {
     background-color: $l-card !important;
     border-color: $l-border !important;
   }
+  .empty-feed {
+    background-color: #ffffff !important;
+    border-color: $l-border !important;
+    color: $l-text !important;
+  }
+  .empty-feed h3,
+  .empty-feed p,
+  .empty-feed .ef-btn:not(.ef-btn--primary) {
+    color: $l-text !important;
+  }
+  .empty-feed .ef-btn:not(.ef-btn--primary) {
+    background-color: #ffffff !important;
+    border-color: $l-border !important;
+  }
+
+  // Conversation pages contain several hard-coded dark surfaces that do not
+  // use the shared card utility classes.
+  .conversation {
+    background-color: $l-page !important;
+    color: $l-text !important;
+  }
+  .conversation .conversation_left,
+  .conversation .conversation_right,
+  .conversation .bg-\[\#131720\],
+  .conversation .bg-gray-900,
+  .conversation .bg-gray-800 {
+    background-color: #ffffff !important;
+    color: $l-text !important;
+  }
+  .conversation .text-white {
+    color: $l-text !important;
+  }
+  .conversation [class*='border-\[\#303030\]'] {
+    border-color: $l-border !important;
+  }
+  .conversation .bg-\[\#252f3c\],
+  .conversation .bg-\[\#263951\] {
+    background-color: #e5e7eb !important;
+  }
   .welcome-card {
     background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.10), rgba(236, 72, 153, 0.05) 60%, transparent) !important;
   }
