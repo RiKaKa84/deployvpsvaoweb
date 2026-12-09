@@ -41,7 +41,7 @@
     <!-- 3 chỉ số nhanh -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
       <div class="sec-card sec-stat">
-        <div class="sec-stat-icon bg-indigo-500/15 text-indigo-400">
+        <div class="sec-stat-icon bg-indigo-500/20 text-indigo-400">
           <a-icon type="history" />
         </div>
         <div>
@@ -62,7 +62,7 @@
         </div>
       </div>
       <div class="sec-card sec-stat">
-        <div class="sec-stat-icon" :class="summary.failedAttempts7d ? 'bg-red-500/15 text-red-400' : 'bg-green-500/15 text-green-400'">
+        <div class="sec-stat-icon" :class="summary.failedAttempts7d ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'">
           <a-icon type="warning" />
         </div>
         <div>
@@ -78,7 +78,7 @@
         </div>
       </div>
       <div class="sec-card sec-stat">
-        <div class="sec-stat-icon bg-yellow-500/15 text-yellow-400">
+        <div class="sec-stat-icon bg-yellow-500/20 text-yellow-400">
           <a-icon type="key" />
         </div>
         <div>
@@ -310,7 +310,7 @@ export default {
   .sec-stat-sub { @apply text-xs text-gray-500 mt-0.5; }
   .sec-empty { @apply text-sm text-gray-400 bg-gray-800/40 rounded-lg p-4 text-center; }
   .sec-label { @apply block text-sm text-gray-300 mb-1; }
-  .sec-badge-green { @apply text-[11px] px-2 py-0.5 rounded-full bg-green-500/15 text-green-400 font-normal; }
+  .sec-badge-green { @apply text-[11px] px-2 py-0.5 rounded-full bg-green-500/20 text-green-400 font-normal; }
   .sec-badge-gray { @apply text-[11px] px-2 py-0.5 rounded-full bg-gray-600/40 text-gray-300 font-normal; }
   .sec-btn-primary { @apply inline-flex items-center px-4 h-10 rounded-lg bg-primary text-white font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed; }
   .sec-btn-danger { @apply inline-flex items-center px-3 h-9 rounded-lg border border-red-500/50 text-red-400 text-sm hover:bg-red-500/10 disabled:opacity-50; }
