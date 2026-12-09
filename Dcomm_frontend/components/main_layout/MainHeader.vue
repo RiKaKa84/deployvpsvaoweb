@@ -51,6 +51,9 @@
           </div>
         </nuxt-link>
       </div>
+      <button class="rounded-md border border-gray-600 px-2 py-1 text-white text-xs font-semibold" :title="languageTitle" @click="toggleLanguage">
+        {{ languageCode }}
+      </button>
       <button class="relative pr-2" @focusout="hideDropDown">
         <div class="flex justify-center items-center gap-[6px] btn-avatar h-12 px-1" @click="showDropDown()">
           <img v-if="isLoaded" :src="user.avatar || imageData" alt="avatar" class="w-[40px] h-[40px] min-w-[40px] rounded-full object-cover">
@@ -154,12 +157,14 @@ export default {
       isLoadNotification: false,
       isLoadMore: false,
       type: 'ALL',
-      isAdmin: false
+      isAdmin: false,
+      languageCode: 'VI'
 
     }
   },
 
   computed: {
+    languageTitle () { return this.languageCode === 'VI' ? 'Switch to English' : 'Chuyển sang tiếng Việt' },
     isLogin () {
       return this.$store.getters.isLogin
     },
@@ -181,6 +186,8 @@ export default {
     }
   },
   async mounted () {
+    this.languageCode = this.$language.current.toUpperCase()
+    window.addEventListener('dcomm-language-change', this.updateLanguage)
     this.isLoadNotification = false
     if (this.$route.path.split('/')[1] !== 'conversation') {
       await window.socket.on('conversation:get-count-new-message', this.handleCountNewMessage)
@@ -188,6 +195,7 @@ export default {
     await window.socket.on('notification:count-new-notification', this.handleCountNewNotification)
   },
   async beforeDestroy () {
+    window.removeEventListener('dcomm-language-change', this.updateLanguage)
     await window.socket.off('conversation:get-count-new-message', this.handleCountNewMessage)
     await window.socket.on('notification:count-new-notification', this.handleCountNewNotification)
   },
@@ -197,6 +205,8 @@ export default {
     await this.getCountNotification()
   },
   methods: {
+    toggleLanguage () { this.$language.set(this.languageCode === 'VI' ? 'en' : 'vi') },
+    updateLanguage (event) { this.languageCode = event.detail.toUpperCase() },
     test () {
       console.log('ok')
     },
