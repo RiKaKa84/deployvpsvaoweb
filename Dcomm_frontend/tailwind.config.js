@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 const colors = require('tailwindcss/colors')
 module.exports = {
+  // Biến thể dark: theo lựa chọn giao diện trong app (class 'dark' trên <html>), không theo hệ điều hành
+  darkMode: 'class',
 
   content: [
     './components/**/*.{js,vue,ts}',

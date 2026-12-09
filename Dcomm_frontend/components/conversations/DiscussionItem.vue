@@ -9,8 +9,8 @@
         {{ discussion.userChat.fullname }}
       </h1>
       <div v-if="discussion.conversationUser" class="flex text-[14px] font-normal text-gray-400">
-        <p v-if="discussion.conversationUser.type==='TEXT'" class="relative 2xl:max-w-[180px] truncate lg:max-w-[160px]">
-          <span v-if="discussion.conversationUser.isOwner">  You: </span> {{ discussion.conversationUser.message }} <span class="-mt-1 ml-1 absolute right-0">.</span>
+        <p v-if="discussion.conversationUser.type==='TEXT'" class="notranslate relative 2xl:max-w-[180px] truncate lg:max-w-[160px]">
+          <span v-if="discussion.conversationUser.isOwner">{{ $language.t('Bạn:', 'You:') }} </span> {{ discussion.conversationUser.message }} <span class="-mt-1 ml-1 absolute right-0">.</span>
         </p>
         <p v-else class="relative">
           <span v-if="discussion.conversationUser.isOwner">  You send file  </span>

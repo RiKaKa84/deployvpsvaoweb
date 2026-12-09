@@ -12,8 +12,16 @@ export default {
   head: {
     title: 'Dcomm',
     htmlAttrs: {
-      lang: 'en'
+      lang: 'vi'
     },
+    // Áp dụng giao diện & ngôn ngữ đã lưu TRƯỚC khi trang hiển thị (tránh nháy màu)
+    script: [
+      {
+        hid: 'dcomm-prefs',
+        innerHTML: "(function(){try{var t=localStorage.getItem('dcomm_theme')==='light'?'light':'dark';var h=document.documentElement;h.classList.add('theme-'+t);if(t==='dark'){h.classList.add('dark')}h.style.colorScheme=t;h.lang=localStorage.getItem('dcomm_language')==='en'?'en':'vi'}catch(e){}})()"
+      }
+    ],
+    __dangerouslyDisableSanitizersByTagID: { 'dcomm-prefs': ['innerHTML'] },
     meta: [
       { charset: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
@@ -84,7 +92,7 @@ export default {
     '@nuxtjs/dayjs'
   ],
   dayjs: {
-    locales: ['en'],
+    locales: ['en', 'vi'],
     defaultLocale: 'en',
     plugins: ['relativeTime', 'advancedFormat']
   },

@@ -4,11 +4,11 @@
     <nuxt-link v-if="userInfo" :to="`/profile_detail/${userInfo._id}`" class="dl-user">
       <img :src="userInfo.avatar" alt="avatar" class="w-11 h-11 rounded-full object-cover ring-2 ring-indigo-500/40">
       <div class="min-w-0">
-        <p class="font-semibold truncate leading-5">
+        <p class="font-semibold truncate leading-5 notranslate">
           {{ userInfo.fullname || userInfo.email }}
         </p>
         <p class="text-xs text-gray-400 truncate">
-          Xem trang cá nhân
+          {{ tr('Xem trang cá nhân', 'View profile') }}
         </p>
       </div>
     </nuxt-link>
@@ -37,26 +37,33 @@
       </nuxt-link>
     </template>
 
+    <p class="dl-section">
+      {{ tr('Tùy chọn hiển thị', 'Display') }}
+    </p>
     <div class="dl-theme">
       <a-icon :type="isLight ? 'bulb' : 'eye-invisible'" class="dl-icon" />
       <span class="flex-1">{{ tr(isLight ? 'Giao diện sáng' : 'Giao diện tối', isLight ? 'Light mode' : 'Dark mode') }}</span>
       <a-switch size="small" :checked="isLight" @change="toggleTheme" />
     </div>
-    <button class="dl-theme text-left" type="button" @click="toggleLanguage">
-      <a-icon type="global" class="dl-icon" />
-      <span class="flex-1">{{ languageLabel }}</span>
-      <span class="text-xs font-semibold">{{ languageCode }}</span>
-    </button>
+    <div class="dl-lang">
+      <div class="flex items-center gap-3 px-2 pb-2">
+        <a-icon type="global" class="dl-icon" />
+        <span class="flex-1">{{ tr('Ngôn ngữ', 'Language') }}</span>
+      </div>
+      <LanguageSwitch variant="segmented" />
+    </div>
   </aside>
 </template>
 
 <script>
+import LanguageSwitch from '@/components/common/LanguageSwitch.vue'
 export default {
+  components: { LanguageSwitch },
   data () {
-    return { isAdmin: false, isLight: false, languageCode: 'VI' }
+    return { isAdmin: false }
   },
   computed: {
-    languageLabel () { return this.tr('Ngôn ngữ', 'Language') },
+    isLight () { return !!(this.$theme && this.$theme.isLight) },
     userInfo () {
       return this.$store.getters.userInfo
     },
@@ -74,7 +81,7 @@ export default {
         { to: '/policy', label: this.tr('Chính sách & An toàn', 'Policy & Safety'), icon: 'read' }
       ]
       if (this.isAdmin) {
-        system.splice(2, 0, { to: '/admin', label: this.tr('Trang quản trị', 'Admin'), icon: 'crown', match: p => p.startsWith('/admin') })
+        system.splice(2, 0, { to: '/admin', label: this.tr('Trang quản trị', 'Admin panel'), icon: 'crown', match: p => p.startsWith('/admin') })
       }
       return [
         {
@@ -101,28 +108,16 @@ export default {
   },
   mounted () {
     this.isAdmin = localStorage.getItem('isAdmin') === 'true'
-    this.isLight = !!(this.$theme && this.$theme.isLight)
-    this.languageCode = this.$language.current.toUpperCase()
-    window.addEventListener('dcomm-language-change', this.onLanguageChange)
-  },
-  beforeDestroy () {
-    window.removeEventListener('dcomm-language-change', this.onLanguageChange)
   },
   methods: {
-    tr (vi, en) { return this.languageCode === 'EN' ? en : vi },
+    // Chọn chữ theo ngôn ngữ hiện tại ($language.current là reactive)
+    tr (vi, en) { return this.$language && this.$language.current === 'en' ? en : vi },
     isActive (item) {
       const p = this.$route.path
       return item.match ? item.match(p) : p.startsWith(item.to)
     },
     toggleTheme (checked) {
       if (this.$theme) { this.$theme.set(checked ? 'light' : 'dark') }
-      this.isLight = checked
-    },
-    toggleLanguage () {
-      this.$language.set(this.languageCode === 'VI' ? 'en' : 'vi')
-    },
-    onLanguageChange (event) {
-      this.languageCode = event.detail.toUpperCase()
     }
   }
 }
@@ -143,6 +138,7 @@ export default {
   .dl-item--active { @apply bg-gradient-to-r from-pink-800 to-transparent text-white font-semibold; }
   .dl-icon { @apply text-[18px] w-5; }
   .dl-badge { @apply min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-semibold flex items-center justify-center; }
-  .dl-theme { @apply flex items-center gap-3 px-3 py-[9px] mt-4 rounded-lg text-[15px] text-gray-300 border border-gray-700; }
+  .dl-lang { @apply mt-2 px-1 py-2 rounded-lg text-[15px] text-gray-300 border border-gray-700; }
+  .dl-theme { @apply flex items-center gap-3 px-3 py-[9px] mt-1 rounded-lg text-[15px] text-gray-300 border border-gray-700; }
 }
 </style>

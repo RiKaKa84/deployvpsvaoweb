@@ -1,155 +1,251 @@
-// =============================================================
-// Giao diện sáng: ghi đè các màu nền/chữ tối đang dùng trong app.
-// Kích hoạt bằng class "theme-light" trên <html> (plugins/theme.client.js).
-// =============================================================
+// =====================================================================
+// DCOMM — đồng bộ giao diện SÁNG / TỐI cho toàn bộ ứng dụng
+// ---------------------------------------------------------------------
+// Code giao diện gốc được viết cho nền tối (màu cứng trong class Tailwind
+// và trong <style> của từng component). File này ánh xạ toàn bộ các màu
+// tối đó sang bảng màu sáng khi <html> có class "theme-light", và bổ sung
+// phần còn thiếu của giao diện tối (Ant Design, trang quản trị) khi
+// <html> có class "theme-dark".  Class được bật bởi plugins/theme.client.js
+//
+// Mẹo khi viết giao diện mới:
+//   • Thêm class "keep-dark" cho vùng luôn tối (ảnh, video, lightbox…).
+//   • Thêm class "keep-white" cho chữ luôn trắng (chữ trên nền màu/ảnh).
+// =====================================================================
+
+// ---------- Bảng màu sáng ----------
 $l-page: #f0f2f5;
 $l-card: #ffffff;
 $l-soft: #f3f4f6;
-$l-hover: #e5e7eb;
-$l-border: #e2e8f0;
+$l-soft-2: #eef1f5;
+$l-hover: #e7eaf0;
+$l-active: #e7f0ff;
+$l-line: #e3e7ee;
+$l-line-2: #d5dbe4;
 $l-text: #111827;
 $l-text-2: #374151;
 $l-text-3: #6b7280;
+$l-text-4: #9ca3af;
+$l-accent: #4f46e5;
+$l-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08);
+$l-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.05);
 
+// ---------- Bảng màu tối (dùng cho phần trước đây chưa có giao diện tối) ----------
+$d-page: #131720;
+$d-card: #1c212e;
+$d-soft: #252b3a;
+$d-hover: #2d3446;
+$d-line: #30384a;
+$d-text: #f3f4f6;
+$d-text-2: #d1d5db;
+$d-text-3: #9ca3af;
+
+:root {
+  --dc-page: #{$d-page};
+  --dc-card: #{$d-card};
+  --dc-soft: #{$d-soft};
+  --dc-hover: #{$d-hover};
+  --dc-line: #{$d-line};
+  --dc-text: #{$d-text};
+  --dc-text-2: #{$d-text-2};
+  --dc-text-3: #{$d-text-3};
+}
+html.theme-light {
+  --dc-page: #{$l-page};
+  --dc-card: #{$l-card};
+  --dc-soft: #{$l-soft};
+  --dc-hover: #{$l-hover};
+  --dc-line: #{$l-line};
+  --dc-text: #{$l-text};
+  --dc-text-2: #{$l-text-2};
+  --dc-text-3: #{$l-text-3};
+}
+
+// Chuyển màu mượt khi đổi giao diện
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.2s ease, fill 0.2s ease !important;
+}
+
+// =====================================================================
+//                              GIAO DIỆN SÁNG
+// =====================================================================
 html.theme-light {
   color-scheme: light;
 
+  // ------------------------------------------------------------ 1. Nền trang
   body,
   #__nuxt,
+  #__layout,
   .bg-main_color,
-  .bg-\[\#131720\] {
+  .bg-main-color,
+  .bg-\[\#131720\],
+  .bg-\[\#171819\] {
     background-color: $l-page !important;
   }
+  body {
+    color: $l-text;
+  }
 
-  // Header & thanh điều hướng
+  // ------------------------------------------------------------ 2. Bề mặt
+  // Header, thanh điều hướng
   .bg-\[\#121212\],
   .mobile-nav {
     background-color: $l-card !important;
-    border-color: $l-border !important;
+    border-color: $l-line !important;
+  }
+  .bg-\[\#121212\].h-\[74px\] {
+    box-shadow: $l-shadow-sm !important;
   }
 
   // Thẻ / khối nội dung
+  .bg-gray-900,
+  .bg-gray_850,
+  .bg-\[\#1c212e\],
+  .bg-\[\#1b1a38\],
+  .bg-\[\#1d1d1d\],
+  .bg-edit,
+  .welcome-card,
+  .widget,
+  .empty-feed,
+  .sec-card {
+    background-color: $l-card !important;
+    border-color: $l-line !important;
+  }
   .bg-gray_850,
   .bg-gray-900,
-  .bg-\[\#1c212e\],
-  .welcome-card,
-  .widget {
-    background-color: $l-card !important;
-    border-color: $l-border !important;
-  }
-  .empty-feed {
-    background-color: #ffffff !important;
-    border-color: $l-border !important;
-    color: $l-text !important;
-  }
-  .empty-feed h3,
-  .empty-feed p,
-  .empty-feed .ef-btn:not(.ef-btn--primary) {
-    color: $l-text !important;
-  }
-  .empty-feed .ef-btn:not(.ef-btn--primary) {
-    background-color: #ffffff !important;
-    border-color: $l-border !important;
+  .bg-edit,
+  .widget,
+  .sec-card {
+    box-shadow: $l-shadow-sm;
   }
 
-  // Conversation pages contain several hard-coded dark surfaces that do not
-  // use the shared card utility classes.
-  .conversation {
-    background-color: $l-page !important;
-    color: $l-text !important;
-  }
-  .conversation .conversation_left,
-  .conversation .conversation_right,
-  .conversation .bg-\[\#131720\],
-  .conversation .bg-gray-900,
-  .conversation .bg-gray-800 {
-    background-color: #ffffff !important;
-    color: $l-text !important;
-  }
-  .conversation .text-white {
-    color: $l-text !important;
-  }
-  .conversation [class*='border-\[\#303030\]'] {
-    border-color: $l-border !important;
-  }
-  .conversation .conversation_left::-webkit-scrollbar-track,
-  .conversation .input-send-message::-webkit-scrollbar-track {
-    background-color: #dbeafe !important;
-    box-shadow: none !important;
-  }
-  .conversation .conversation_left::-webkit-scrollbar,
-  .conversation .input-send-message::-webkit-scrollbar {
-    width: 9px;
-    background-color: #dbeafe !important;
-  }
-  .conversation .conversation_left::-webkit-scrollbar-thumb,
-  .conversation .input-send-message::-webkit-scrollbar-thumb {
-    background-color: #3b82f6 !important;
-    border: 2px solid #dbeafe !important;
-    border-radius: 9999px;
-  }
-  .conversation .conversation_left,
-  .conversation [class*='border-[#303030]'] {
-    border-color: #bfdbfe !important;
-  }
-  .conversation .bg-\[\#252f3c\],
-  .conversation .bg-\[\#263951\] {
-    background-color: #e5e7eb !important;
-  }
-  .conversation .bg-\[\#3a3b3c\] {
-    background-color: #dbeafe !important;
-    color: #1d4ed8 !important;
-  }
-  .conversation .bg-\[\#3a3b3c\]:hover {
-    background-color: #bfdbfe !important;
-  }
-  .welcome-card {
-    background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.10), rgba(236, 72, 153, 0.05) 60%, transparent) !important;
-  }
+  // Khối phụ / nền mềm
   .bg-gray-800,
   .bg-drak_chat,
+  .bg-\[\#3a3b3c\],
   .welcome-step,
   .policy-tile,
-  .policy-tip {
+  .policy-tip,
+  .sec-empty {
     background-color: $l-soft !important;
   }
   .bg-gray-700,
-  .bg-btn-hover {
+  .bg-\[\#272727\],
+  .bg-btn_hover,
+  .bg-btn-hover,
+  .bg-\[\#374151\] {
+    background-color: $l-hover !important;
+  }
+  .bg-gray-600 {
+    background-color: #e4e6eb !important;
+  }
+  .bg-gray-500 {
+    background-color: #d8dce3 !important;
+  }
+  .bg-gray-800\/60,
+  .bg-gray-800\/40,
+  .bg-gray-700\/70,
+  .bg-gray-500\/30,
+  .bg-gray-700\/80,
+  .bg-gray-700\/60,
+  .bg-gray-700\/40,
+  .bg-gray-600\/40 {
+    background-color: rgba(15, 23, 42, 0.05) !important;
+  }
+  .bg-\[\#252f3c\],
+  .bg-\[\#263951\] {
+    background-color: $l-active !important;
+  }
+  .bg-\[\#1f4a82\],
+  .mention-user {
+    background-color: #dbeafe !important;
+    color: #1d4ed8 !important;
+  }
+  .bg-edit2,
+  .bg-edit3:hover {
+    background-color: rgba(79, 70, 229, 0.1) !important;
+  }
+  .bg-edit4:hover {
     background-color: $l-hover !important;
   }
 
-  // Viền
-  .border-gray-700,
-  .border-gray-600,
-  .border-\[\#303030\],
-  .divide-gray-700 > * {
-    border-color: $l-border !important;
+  // Menu / popup nổi (dropdown header, thông báo, menu tin nhắn…) → thẻ trắng có bóng
+  .absolute.bg-gray-700,
+  .absolute.bg-gray-800,
+  .absolute.bg-gray-900,
+  .fixed.bg-gray-800,
+  .fixed.bg-gray-900,
+  .notification-modal,
+  .vue-popover-theme,
+  .sticker {
+    background-color: $l-card !important;
+    border: 1px solid $l-line !important;
+    box-shadow: $l-shadow !important;
+  }
+  .sticker:before {
+    border-top-color: $l-line-2 !important;
   }
 
-  // Chữ — giữ màu trắng trên nút / nhãn có nền màu
-  .text-white {
+  // ------------------------------------------------------------ 3. Hover
+  .hover\:bg-gray-800:hover,
+  .hover\:bg-gray-700:hover,
+  .hover\:bg-gray-600:hover,
+  .hover\:bg-gray-500:hover,
+  .hover\:bg-gray-400:hover,
+  .hover\:bg-gray_850:hover,
+  .hover\:bg-btn_hover:hover,
+  .hover\:bg-drak_chat:hover,
+  .hover\:bg-\[\#3a3b3c\]:hover,
+  .hover\:bg-white\/10:hover,
+  .hover\:bg-gray_:hover,
+  .btn-notification:hover,
+  .btn-messenger:hover,
+  .btn-avatar:hover,
+  .nav_left-menu > div:hover,
+  .trend-item:hover {
+    background-color: $l-hover !important;
+  }
+  .hover\:bg-\[\#31455d\]:hover {
+    background-color: #dbeafe !important;
+  }
+  .hover\:text-white:hover {
     color: $l-text !important;
   }
-  [class*='bg-primary'],
-  [class*='bg-indigo-5'],
-  [class*='bg-indigo-6'],
-  [class*='bg-blue-5'],
-  [class*='bg-blue-6'],
-  [class*='bg-red-5'],
-  [class*='bg-red-6'],
-  [class*='bg-green-5'],
-  [class*='bg-pink-5'],
-  [class*='bg-pink-6'],
-  .ant-btn-primary,
-  .ant-btn-danger,
-  .dl-badge,
-  .mobile-nav__badge {
-    &,
-    & .text-white,
-    &.text-white {
-      color: #fff !important;
-    }
+  .hover\:text-gray-300:hover {
+    color: $l-text-2 !important;
   }
+  .hover\:text-indigo-300:hover {
+    color: #4338ca !important;
+  }
+
+  // ------------------------------------------------------------ 4. Viền
+  .border-gray-800,
+  .border-gray-700,
+  .border-gray-600,
+  .border-gray-500,
+  .border-\[\#303030\],
+  .border-gray-700\/60,
+  .border-t-gray-700,
+  .divide-gray-700\/60 > *,
+  .divide-gray-700 > *,
+  .divide-gray-800 > * {
+    border-color: $l-line !important;
+  }
+  .border-black,
+  .border-\[\#1c212e\] {
+    border-color: #ffffff !important; // viền chấm "đang online", chấm dòng thời gian
+  }
+  .shadow-gray-800 {
+    --tw-shadow-color: rgba(15, 23, 42, 0.12) !important;
+  }
+  hr {
+    border-color: $l-line;
+  }
+
+  // ------------------------------------------------------------ 5. Chữ
+  .text-white,
+  .text-gray-50,
   .text-gray-100,
   .text-gray-200 {
     color: $l-text !important;
@@ -158,106 +254,712 @@ html.theme-light {
     color: $l-text-2 !important;
   }
   .text-gray-400,
-  .text-gray-500 {
+  .text-gray-500,
+  .text-grey,
+  .text-\[\#b1b1b1\],
+  .text-\[\#ccc\] {
     color: $l-text-3 !important;
   }
+  .text-white\/80 {
+    color: rgba(17, 24, 39, 0.8) !important;
+  }
+  .text-white\/25 {
+    color: rgba(17, 24, 39, 0.3) !important;
+  }
+  // Màu nhạt chỉ đọc được trên nền tối → đậm hơn trên nền sáng
+  .text-indigo-300,
+  .text-indigo-400 { color: #4338ca !important; }
+  .text-blue-300,
+  .text-blue-400 { color: #2563eb !important; }
+  .text-green-300,
+  .text-green-400 { color: #15803d !important; }
+  .text-emerald-300,
+  .text-emerald-400 { color: #047857 !important; }
+  .text-red-300,
+  .text-red-400 { color: #dc2626 !important; }
+  .text-yellow-200,
+  .text-yellow-300,
+  .text-yellow-400 { color: #a16207 !important; }
+  .text-pink-300,
+  .text-pink-400 { color: #db2777 !important; }
+  .text-orange-300,
+  .text-orange-400 { color: #ea580c !important; }
+  .text-purple-300,
+  .text-purple-400 { color: #7e22ce !important; }
 
-  // Hover tối → hover sáng
-  .hover\:bg-gray-700:hover,
-  .hover\:bg-gray-600:hover,
-  .hover\:bg-gray-500:hover,
-  .hover\:bg-white\/10:hover,
-  .nav_left-menu > div:hover,
-  .dl-item:hover {
-    background-color: $l-hover !important;
-  }
-  .dl-item:hover {
-    color: $l-text !important;
-  }
-  .dl-item--active,
-  .focus_item_nav {
-    background-image: linear-gradient(to right, #fce7f3, transparent) !important;
-    color: #9d174d !important;
-  }
-  .mobile-nav__item--active {
-    color: #4f46e5 !important;
-  }
-
-  // Navigation labels/icons need stronger contrast on the light surface.
-  .dl-left {
-    color: $l-text !important;
-  }
-  .dl-left .dl-user {
-    background-color: #ffffff !important;
-    border-color: $l-border !important;
-    color: $l-text !important;
-  }
-  .dl-left .dl-user .text-gray-400 {
-    color: $l-text-3 !important;
-  }
-  .dl-left .dl-item,
-  .dl-left .dl-theme {
-    color: $l-text !important;
-  }
-  .dl-left .dl-section {
-    color: #4b5563 !important;
-  }
-  .dl-left .dl-icon {
-    color: #1f2937 !important;
-  }
-  .mobile-nav__item {
-    color: #374151 !important;
-  }
-  .mobile-nav__item .anticon {
-    color: inherit !important;
-  }
-  .mobile-nav__item--active,
-  .mobile-nav__item--active .anticon {
-    color: #4338ca !important;
-  }
-
-  // Ô nhập liệu
-  input,
-  textarea,
-  select,
-  .ant-input,
-  .ant-select-selection {
-    background-color: $l-card !important;
-    color: $l-text !important;
-    border-color: $l-border !important;
-  }
-  input::placeholder,
-  textarea::placeholder {
-    color: #9ca3af !important;
-  }
-
-  // SVG icon tô trắng cứng trong code cũ
-  svg [fill='white'] {
+  // Icon SVG tô trắng cứng trong code cũ
+  svg[fill='white'],
+  svg [fill='white'],
+  svg [fill='#fff'],
+  svg [fill='#FFF'],
+  svg [fill='#ffffff'] {
     fill: $l-text-2;
   }
   svg [stroke='white'] {
     stroke: $l-text-2;
   }
 
-  // Thanh cuộn
-  body::-webkit-scrollbar {
-    background-color: $l-hover !important;
+  // ------------------------------------------------------------ 6. Giữ chữ trắng
+  // Trên nền màu đậm, ảnh, video, lớp phủ: chữ trắng phải giữ nguyên.
+  $solid-bg: "[class*='bg-primary']", "[class*='bg-indigo-5']", "[class*='bg-indigo-6']", "[class*='bg-indigo-7']",
+    "[class*='bg-blue-5']", "[class*='bg-blue-6']", "[class*='bg-blue-7']", "[class*='bg-red-5']", "[class*='bg-red-6']",
+    "[class*='bg-green-5']", "[class*='bg-green-6']", "[class*='bg-emerald-5']", "[class*='bg-emerald-6']",
+    "[class*='bg-pink-5']", "[class*='bg-pink-6']", "[class*='bg-purple-5']", "[class*='bg-purple-6']",
+    "[class*='bg-orange-5']", "[class*='bg-yellow-5']", "[class*='bg-[#1890ff]']", "[class*='bg-[#db2777]']",
+    "[class*='bg-[#1876f2]']", "[class*='bg-black']", "[class*='from-indigo']", "[class*='from-pink-5']",
+    "[class*='from-blue']", ".ant-btn-primary", ".ant-btn-danger", ".dl-badge", ".mobile-nav__badge", ".keep-dark",
+    ".keep-white", ".lb-modal", ".lb-more", ".ok-btn", ".okk-btn", ".sec-btn-primary", ".ef-btn--primary";
+  @each $sel in $solid-bg {
+    #{$sel}:not([class*='0/']).text-white,
+    #{$sel}:not([class*='0/']) .text-white,
+    #{$sel}:not([class*='0/']) .text-gray-100,
+    #{$sel}:not([class*='0/']) .text-gray-200 {
+      color: #fff !important;
+    }
   }
-  body::-webkit-scrollbar-thumb {
-    background-color: #cbd5e1 !important;
-    border-color: #cbd5e1 !important;
+  .keep-white,
+  .keep-white * {
+    color: #fff !important;
+  }
+  // Bong bóng chat của mình (nền xanh) và nút màu: chữ trắng
+  .bg-blue-500.text-white,
+  .bg-blue-600.text-white,
+  .bg-indigo-600.text-white,
+  .bg-red-500.text-white,
+  .bg-primary.text-white {
+    color: #fff !important;
   }
 
-  // Modal / dropdown của Ant Design trong vùng tối
-  .ant-modal-content,
-  .ant-dropdown-menu,
-  .ant-popover-inner {
+  // ------------------------------------------------------------ 7. Ô nhập liệu
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select,
+  .ant-input,
+  .ant-input-number,
+  .ant-input-number-input,
+  .ant-select-selection,
+  .ant-calendar-picker-input {
     background-color: $l-card !important;
+    color: $l-text !important;
+    border-color: $l-line-2 !important;
+  }
+  .bg-drak_chat::placeholder,
+  input::placeholder,
+  textarea::placeholder {
+    color: $l-text-4 !important;
+  }
+  input.bg-drak_chat,
+  input.bg-gray-700,
+  input.bg-gray-800,
+  textarea.bg-gray-600,
+  textarea.bg-gray-700 {
+    background-color: $l-soft !important;
+    border: 1px solid $l-line !important;
+  }
+  [contenteditable][placeholder]:empty:before {
+    color: $l-text-4 !important;
+  }
+  .comment-textarea,
+  .post-textarea {
+    color: $l-text !important;
+    background-color: transparent !important;
+  }
+  .ant-input-affix-wrapper .ant-input-suffix i,
+  .ant-input-password-icon {
+    color: $l-text-3 !important;
+  }
+
+  // ------------------------------------------------------------ 8. Thanh cuộn
+  * {
+    scrollbar-color: #c3cad5 transparent;
+  }
+  ::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    background-color: $l-soft-2 !important;
+  }
+  ::-webkit-scrollbar-track {
+    background-color: $l-soft-2 !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+  }
+  ::-webkit-scrollbar-thumb,
+  body::-webkit-scrollbar-thumb {
+    background-color: #c3cad5 !important;
+    border-color: $l-soft-2 !important;
+  }
+
+  // ------------------------------------------------------------ 9. Menu trái, mobile nav, widget
+  .dl-left {
+    color: $l-text !important;
+    scrollbar-color: #c3cad5 transparent;
+  }
+  .dl-left::-webkit-scrollbar-thumb {
+    border-color: $l-page !important;
+  }
+  .dl-left .dl-user {
+    background-color: $l-card !important;
+    border-color: $l-line !important;
+    box-shadow: $l-shadow-sm;
+  }
+  .dl-left .dl-user:hover {
+    border-color: #a5b4fc !important;
+  }
+  .dl-left .dl-item,
+  .dl-left .dl-theme,
+  .dl-left .dl-lang {
+    color: $l-text-2 !important;
+    border-color: $l-line !important;
+  }
+  .dl-left .dl-item:hover {
+    background-color: $l-hover !important;
+    color: $l-text !important;
+  }
+  .dl-left .dl-section {
+    color: $l-text-3 !important;
+  }
+  .dl-left .dl-icon {
+    color: $l-text-2 !important;
+  }
+  .dl-item--active,
+  .focus_item_nav {
+    background-image: linear-gradient(to right, #fce7f3, rgba(252, 231, 243, 0)) !important;
+    color: #9d174d !important;
+  }
+  .dl-left .dl-item--active,
+  .dl-left .dl-item--active .dl-icon {
+    color: #9d174d !important;
+  }
+  .mobile-nav {
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+  }
+  .mobile-nav__item {
+    color: $l-text-3 !important;
+  }
+  .mobile-nav__item--active,
+  .mobile-nav__item--active .anticon {
+    color: $l-accent !important;
+  }
+
+  .welcome-card {
+    background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.05) 60%, transparent) !important;
+    border-color: #c7d2fe !important;
+  }
+  .welcome-step {
+    border-color: $l-line !important;
+  }
+  .welcome-step:hover {
+    border-color: #818cf8 !important;
+  }
+  .welcome-icon-btn {
+    color: $l-text-3 !important;
+  }
+  .welcome-icon-btn:hover {
+    background-color: $l-hover !important;
+    color: $l-text !important;
+  }
+  .empty-feed {
+    border-color: $l-line-2 !important;
+  }
+  .empty-feed h3 {
+    color: $l-text !important;
+  }
+  .empty-feed p {
+    color: $l-text-3 !important;
+  }
+  .ef-btn:not(.ef-btn--primary) {
+    background-color: $l-card !important;
+    border-color: $l-line-2 !important;
+    color: $l-text-2 !important;
+  }
+  .ef-btn:not(.ef-btn--primary):hover {
+    background-color: $l-hover !important;
+    color: $l-text !important;
+  }
+
+  // ------------------------------------------------------------ 10. Tin nhắn (chat)
+  .conversation {
+    background-color: $l-page !important;
+    color: $l-text !important;
+  }
+  .conversation .conversation_left,
+  .conversation .col-span-8 > div > div,
+  .conversation .rounded-r-lg {
+    background-color: $l-card !important;
+  }
+  .conversation .border-\[\#303030\],
+  .conversation [class*='border-\[\#303030\]'] {
+    border-color: $l-line !important;
+  }
+  // Ô chat đang chọn trong danh sách
+  .conversation .bg-\[\#252f3c\] {
+    background-color: $l-active !important;
+  }
+  // Nút "..." tròn ở tiêu đề Chat
+  .conversation .bg-\[\#3a3b3c\] {
+    background-color: #eef2ff !important;
+    color: #4338ca !important;
+  }
+  .conversation .bg-\[\#3a3b3c\]:hover,
+  .conversation .hover\:bg-\[\#3a3b3c\]\/95:hover {
+    background-color: #e0e7ff !important;
+  }
+  // Ô tìm kiếm hội thoại
+  .conversation input.bg-drak_chat {
+    background-color: $l-soft !important;
+    border: 1px solid $l-line !important;
+  }
+  // Bong bóng tin nhắn của người kia
+  .conversation .text-content.bg-gray-600 {
+    background-color: #e9ebf0 !important;
+    color: $l-text !important;
+  }
+  // Bong bóng của mình giữ xanh + chữ trắng
+  .conversation .text-content.bg-blue-500,
+  .conversation .text-content.bg-blue-500 * {
+    color: #fff !important;
+  }
+  // Ô nhập tin nhắn
+  .conversation .input-send-message {
+    background-color: $l-soft !important;
+    border: 1px solid $l-line !important;
+    color: $l-text !important;
+  }
+  // Ngày giữa các tin nhắn
+  .conversation .justify-center.text-gray-200 {
+    color: $l-text-3 !important;
+    font-size: 12px;
+  }
+  // Thanh cuộn khu chat: xanh nhạt
+  .conversation .conversation_left::-webkit-scrollbar,
+  .conversation .conversation_left::-webkit-scrollbar-track,
+  .conversation .input-send-message::-webkit-scrollbar,
+  .conversation .input-send-message::-webkit-scrollbar-track,
+  .media-file::-webkit-scrollbar,
+  .media-file::-webkit-scrollbar-track,
+  .scroll-right-edit::-webkit-scrollbar,
+  .scroll-right-edit::-webkit-scrollbar-track {
+    width: 9px;
+    background-color: #eef4ff !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+  }
+  .conversation .conversation_left::-webkit-scrollbar-thumb,
+  .conversation .input-send-message::-webkit-scrollbar-thumb,
+  .media-file::-webkit-scrollbar-thumb,
+  .scroll-right-edit::-webkit-scrollbar-thumb {
+    background-color: #93b4f5 !important;
+    border: 2px solid #eef4ff !important;
+    border-radius: 9999px;
+  }
+  .conversation .conversation_left {
+    scrollbar-color: #93b4f5 #eef4ff;
+  }
+  // Menu "Delete message"
+  .conversation .absolute.bg-gray-900:hover {
+    background-color: $l-soft !important;
+  }
+  // Tệp đính kèm (nền xám)
+  .conversation a.bg-gray-500,
+  .conversation .bg-gray-500 {
+    background-color: $l-soft !important;
+    border: 1px solid $l-line;
+    color: $l-text !important;
+  }
+
+  // ------------------------------------------------------------ 11. Emoji, mention, chọn quyền riêng tư
+  .emoji-picker {
+    background-color: $l-card !important;
+    color: $l-text !important;
+    border: 1px solid $l-line;
+    box-shadow: $l-shadow !important;
+  }
+  .emoji-picker__search > input {
+    background-color: $l-soft !important;
+    border: 1px solid $l-line !important;
+  }
+  .emoji-picker h5 {
+    color: $l-text-3 !important;
+  }
+  .emoji-picker .emojis span:hover {
+    background-color: $l-hover !important;
+  }
+  .mention-item {
+    color: $l-text !important;
+  }
+  .mention-item:hover,
+  .mention-selected {
+    background-color: $l-hover !important;
+  }
+  .post,
+  .comment,
+  .edit-post {
+    .ant-select-selection--single,
+    .ant-select-selection--single:focus {
+      background-color: $l-soft !important;
+      border: none !important;
+    }
+    .ant-select-selection__placeholder,
+    .ant-select-selection-selected-value,
+    .ant-select-arrow-icon,
+    .ant-select-arrow {
+      color: $l-text-2 !important;
+    }
+  }
+
+  // ------------------------------------------------------------ 12. Đăng nhập / đăng ký
+  .auth-page {
+    background-color: #e9edf5 !important;
+  }
+  .auth-page .auth-card {
+    background-color: $l-card !important;
+    box-shadow: $l-shadow !important;
+  }
+  .form-login,
+  .form-signup,
+  .form-forgot,
+  .form-withdraw,
+  .form-change {
+    .ant-form-item-label > label {
+      color: $l-text-2 !important;
+    }
+    .ant-input,
+    .has-error .ant-input,
+    .has-error .ant-input:hover,
+    .ant-select-selection--single {
+      background-color: $l-soft !important;
+      color: $l-text !important;
+      border: 1px solid $l-line !important;
+    }
+    .ant-select-arrow,
+    .ant-select-selection-selected-value {
+      color: $l-text-2 !important;
+    }
+    .ant-spin-dot-item {
+      background-color: $l-accent !important;
+    }
+  }
+
+  // ------------------------------------------------------------ 13. Bạn bè, hồ sơ
+  .box {
+    box-shadow: $l-shadow-sm !important;
+  }
+  .background-edit {
+    background-color: rgba(15, 23, 42, 0.55) !important;
+  }
+
+  // ------------------------------------------------------------ 14. Bảo mật tài khoản
+  .sec-title {
+    color: $l-text !important;
+  }
+  .sec-label {
+    color: $l-text-2 !important;
+  }
+  .sec-badge-green {
+    background-color: #dcfce7 !important;
+    color: #15803d !important;
+  }
+  .sec-badge-gray {
+    background-color: $l-soft !important;
+    color: $l-text-2 !important;
+  }
+  .sec-btn-danger {
+    color: #dc2626 !important;
+  }
+
+  .sec-stat-label,
+  .sec-stat-sub,
+  .sec-empty {
+    color: $l-text-3 !important;
+  }
+  .sec-btn-ghost {
+    border-color: $l-line-2 !important;
+    color: $l-text-2 !important;
+  }
+  .sec-btn-ghost:hover {
+    background-color: $l-hover !important;
+  }
+  .sec-input,
+  .sec-input input {
+    background-color: $l-card !important;
+    border-color: $l-line-2 !important;
+    color: $l-text !important;
+  }
+
+  // ------------------------------------------------------------ 14b. Widget, hashtag, chính sách, cài đặt
+  .widget,
+  .widget__head h3 {
+    color: $l-text !important;
+  }
+  .hashtag-hero,
+  .policy-hero,
+  .policy-card {
+    background-color: $l-card !important;
+    border-color: $l-line !important;
+    box-shadow: $l-shadow-sm;
+  }
+  .hashtag-hero {
+    background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.08), transparent 60%);
+  }
+  .policy-hero {
+    background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.05) 60%, transparent);
+    border-color: #c7d2fe !important;
+  }
+  .policy-card h2 {
+    color: $l-text !important;
+  }
+  .policy-toc a {
+    background-color: $l-card !important;
+    border: 1px solid $l-line;
+    color: $l-text-2 !important;
+  }
+  .policy-toc a:hover {
+    background-color: $l-hover !important;
+    color: $l-text !important;
+  }
+  .policy-tile,
+  .policy-tip {
+    border-color: $l-line !important;
+  }
+  .nav_left .nav_item,
+  .nav_left .focus_item {
+    color: $l-text !important;
+  }
+  .setting-profile .ant-select-arrow {
+    color: $l-text-3 !important;
+  }
+
+  // ------------------------------------------------------------ 15. Ant Design
+  .ant-modal-content,
+  .ant-modal-header,
+  .ant-dropdown-menu,
+  .ant-popover-inner,
+  .ant-select-dropdown,
+  .ant-calendar,
+  .ant-calendar-picker-container .ant-calendar {
+    background-color: $l-card !important;
+    color: $l-text !important;
+  }
+  .ant-select-dropdown-menu,
+  .ant-select-dropdown-menu-item {
+    background-color: $l-card !important;
+    color: $l-text !important;
+  }
+  .ant-select-dropdown-menu-item:hover:not(.ant-select-dropdown-menu-item-disabled),
+  .ant-select-dropdown-menu-item-active:not(.ant-select-dropdown-menu-item-disabled) {
+    background-color: $l-hover !important;
+    color: $l-text !important;
+  }
+  .ant-select-dropdown-menu-item-selected {
+    background-color: #eef2ff !important;
+    color: #4338ca !important;
+  }
+  .ant-radio-button-wrapper {
+    background-color: $l-card;
+    color: $l-text-2;
+    border-color: $l-line-2;
+  }
+  .ant-slider-rail {
+    background-color: $l-line;
+  }
+  .page-error .ant-result-title,
+  .page-error .ant-result-subtitle {
+    color: $l-text !important;
   }
 }
 
-// Chuyển màu mượt khi đổi giao diện
-html.theme-light body,
-html.theme-dark body {
-  transition: background-color 0.2s ease;
+// =====================================================================
+//              GIAO DIỆN TỐI — phần trước đây còn sáng
+// =====================================================================
+html.theme-dark {
+  color-scheme: dark;
+
+  // Hộp xác nhận ($confirm), menu, lịch, popover của Ant Design
+  .ant-modal-content,
+  .ant-modal-header,
+  .ant-modal-footer {
+    background-color: $d-card;
+    border-color: $d-line;
+  }
+  .ant-modal-title,
+  .ant-modal-confirm-title,
+  .ant-modal-confirm-content,
+  .ant-modal-close-x {
+    color: $d-text !important;
+  }
+  .ant-modal-confirm-content {
+    color: $d-text-2 !important;
+  }
+  .ant-dropdown-menu,
+  .ant-popover-inner,
+  .ant-popover-arrow {
+    background-color: $d-card;
+    border-color: $d-line;
+  }
+  .ant-dropdown-menu-item,
+  .ant-dropdown-menu-submenu-title,
+  .ant-popover-message-title,
+  .ant-popover-inner-content {
+    color: $d-text-2;
+  }
+  .ant-dropdown-menu-item:hover {
+    background-color: $d-hover;
+  }
+  .ant-btn:not(.ant-btn-primary):not(.ant-btn-danger):not(.ant-btn-link) {
+    background-color: $d-soft;
+    border-color: $d-line;
+    color: $d-text;
+  }
+  .ant-calendar,
+  .ant-calendar-input,
+  .ant-calendar-panel {
+    background-color: $d-card;
+    color: $d-text;
+    border-color: $d-line;
+  }
+  .ant-calendar-date,
+  .ant-calendar-month-panel-month,
+  .ant-calendar-year-panel-year,
+  .ant-calendar-decade-panel-decade,
+  .ant-calendar-header a,
+  .ant-calendar-column-header-inner {
+    color: $d-text-2;
+  }
+  .ant-calendar-date:hover {
+    background-color: $d-hover;
+  }
+  .ant-calendar-month-panel,
+  .ant-calendar-year-panel,
+  .ant-calendar-decade-panel {
+    background-color: $d-card;
+  }
+  .ant-calendar-picker-input,
+  .ant-input-number,
+  .ant-input-number-input {
+    background-color: $d-soft;
+    color: $d-text;
+    border-color: $d-line;
+  }
+  .ant-radio-button-wrapper {
+    background-color: $d-soft;
+    color: $d-text-2;
+    border-color: $d-line;
+  }
+  .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+    color: #fff;
+  }
+  .ant-slider-rail {
+    background-color: $d-line;
+  }
+  .ant-empty-description {
+    color: $d-text-3;
+  }
+  .ant-result-title,
+  .ant-result-subtitle {
+    color: $d-text;
+  }
+
+  // -------------------------------------------------- Trang quản trị ở chế độ tối
+  .admin-shell {
+    main.bg-gray-100,
+    .bg-gray-100 {
+      background-color: $d-page !important;
+    }
+    .bg-white,
+    .card,
+    .ant-card,
+    .ant-table,
+    .ant-tabs,
+    .ant-list {
+      background-color: $d-card !important;
+      border-color: $d-line !important;
+      color: $d-text-2;
+    }
+    .bg-gray-50,
+    .bg-gray-200,
+    .bg-slate-200 {
+      background-color: $d-soft !important;
+    }
+    .text-black,
+    .text-gray-900,
+    .text-gray-800 {
+      color: $d-text !important;
+    }
+    .text-gray-700,
+    .text-gray-600,
+    .card-title {
+      color: $d-text-2 !important;
+    }
+    .text-gray-500,
+    .text-gray-400,
+    .empty {
+      color: $d-text-3 !important;
+    }
+    .border-gray-200,
+    .border-gray-300,
+    hr {
+      border-color: $d-line !important;
+    }
+    // Bảng
+    .ant-table-thead > tr > th {
+      background-color: $d-soft !important;
+      color: $d-text !important;
+      border-color: $d-line !important;
+    }
+    .ant-table-tbody > tr > td {
+      border-color: $d-line !important;
+      color: $d-text-2;
+    }
+    .ant-table-tbody > tr:hover:not(.ant-table-expanded-row) > td,
+    .ant-table-row-hover > td {
+      background-color: $d-hover !important;
+    }
+    .ant-table-bordered .ant-table-thead > tr > th,
+    .ant-table-bordered .ant-table-tbody > tr > td,
+    .ant-table-bordered .ant-table-body > table,
+    .ant-table-bordered .ant-table-header > table {
+      border-color: $d-line !important;
+    }
+    .ant-table-placeholder {
+      background-color: $d-card !important;
+      border-color: $d-line !important;
+    }
+    .ant-pagination-item,
+    .ant-pagination-prev .ant-pagination-item-link,
+    .ant-pagination-next .ant-pagination-item-link {
+      background-color: $d-soft;
+      border-color: $d-line;
+    }
+    .ant-pagination-item a,
+    .ant-pagination-item-link {
+      color: $d-text-2;
+    }
+    .ant-pagination-item-active {
+      border-color: #6366f1;
+    }
+    .ant-pagination-item-active a {
+      color: #a5b4fc;
+    }
+    .ant-tabs-nav .ant-tabs-tab {
+      color: $d-text-3;
+    }
+    .ant-tabs-nav .ant-tabs-tab-active {
+      color: #a5b4fc;
+    }
+    .ant-tabs-bar {
+      border-color: $d-line;
+    }
+    input,
+    .ant-input,
+    .ant-select-selection,
+    .date-input {
+      background-color: $d-soft !important;
+      color: $d-text !important;
+      border-color: $d-line !important;
+    }
+    .status.ok { background-color: rgba(34, 197, 94, 0.15) !important; color: #4ade80 !important; }
+    .status.bad { background-color: rgba(239, 68, 68, 0.15) !important; color: #f87171 !important; }
+    .status.warn { background-color: rgba(234, 179, 8, 0.15) !important; color: #facc15 !important; }
+  }
 }

@@ -1,6 +1,6 @@
 <template>
   <dashboard-provider>
-    <div class="h-screen overflow-hidden relative">
+    <div class="h-screen overflow-hidden relative admin-shell">
       <div class="flex items-start">
         <Overlay />
         <side-navigation mobile-position="right" />

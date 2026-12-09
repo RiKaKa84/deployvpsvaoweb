@@ -1,10 +1,14 @@
 <template>
-  <div class="w-full h-[100vh] overflow-hidden grid md:grid-cols-2 grid-cols-1" style="background-color: #171819;">
+  <div class="auth-page relative w-full h-[100vh] overflow-hidden grid md:grid-cols-2 grid-cols-1" style="background-color: #171819;">
+    <div class="absolute top-4 right-4 z-20 flex items-center gap-2">
+      <ThemeToggle />
+      <LanguageSwitch variant="dropdown" />
+    </div>
     <div class="left-login w-full h-full  justify-center items-center relative hidden md:flex">
       <img src="@/static/map.ec5a8d00.png" alt="logo" class="w-[640px]">
     </div>
     <div class=" text-white h-full w-full flex justify-center items-center right-login transition-all ease-in">
-      <div class=" w-[620px] md:min-h-[610px] min-h-full bg-[#121212] flex flex-col  items-center justify-center space-y-2 mx-0 drop-shadow-xl  rounded-2xl">
+      <div class="auth-card w-[620px] md:min-h-[610px] min-h-full bg-[#121212] flex flex-col  items-center justify-center space-y-2 mx-0 drop-shadow-xl  rounded-2xl">
         <div class="bg-white w-[70px] h-[70px] rounded-md flex justify-center items-center mt-[30px]">
           <img src="@/static/logo/dscvr-logo.png" alt="logo" class="w-14 h-14">
         </div>
@@ -40,7 +44,10 @@
 </template>
 
 <script>
+import LanguageSwitch from '@/components/common/LanguageSwitch.vue'
+import ThemeToggle from '@/components/common/ThemeToggle.vue'
 export default {
+  components: { LanguageSwitch, ThemeToggle },
   layout: 'empty',
   middleware: ['existToken'],
   data: () => {

@@ -44,6 +44,8 @@ export function sanitizeHtml (html) {
 }
 
 const apply = (el, binding) => {
+  // Nội dung do người dùng viết: không để bộ dịch giao diện động vào
+  el.setAttribute('translate', 'no')
   if (binding.value !== binding.oldValue || !el.dataset.safeHtml) {
     el.innerHTML = sanitizeHtml(binding.value)
     el.dataset.safeHtml = '1'

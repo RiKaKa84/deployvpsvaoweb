@@ -406,7 +406,7 @@
           <p class=" font-semibold">
             About
           </p>
-          <textarea :placeholder="user.aboutMe" class="bg-gray_850 resize-none" disabled />
+          <textarea :placeholder="user.aboutMe" translate="no" class="bg-gray_850 resize-none" disabled />
         </div>
         <AlbumShort />
       </div>
