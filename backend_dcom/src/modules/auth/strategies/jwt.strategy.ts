@@ -1,12 +1,16 @@
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { IUserJWT } from '../interfaces/user-jwt.interface';
 import { UsersService } from 'src/modules/users/users.service';
+import { RoleService } from 'src/modules/role/role.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(private readonly userService: UsersService) {
+  constructor(
+    private readonly userService: UsersService,
+    private readonly roleService: RoleService,
+  ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
@@ -19,6 +23,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const userFound = await this.userService.findUserById(payload._id);
     if (!userFound || !userFound._id) {
       throw new UnauthorizedException('UNAUTHORIZED');
+    }
+    // Tài khoản bị admin khóa (role BANNED) không được gọi API
+    if (await this.roleService.isBanned(String(payload._id))) {
+      throw new ForbiddenException('Tài khoản đã bị khóa.');
     }
     return {
       _id: payload._id,

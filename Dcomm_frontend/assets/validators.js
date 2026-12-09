@@ -24,9 +24,11 @@ function removeAscent (str) {
 }
 
 export function isValidNameVN (string) {
-  // eslint-disable-next-line no-useless-escape
-  const re = /^[a-zA-Z\s!@#\$%\^\&*\)\(+=._-]{2,}$/g // regex here
-  return re.test(removeAscent(string))
+  // Chỉ cho phép chữ cái (có dấu tiếng Việt), khoảng trắng, dấu chấm/nháy/gạch; 1-50 ký tự
+  // (khớp với NAME_REGEX ở backend: src/common/validation/validation.constants.ts)
+  if (!string || string.length > 50) { return false }
+  const re = /^[a-zA-Z][a-zA-Z\s'.-]{0,49}$/
+  return re.test(removeAscent(string.trim()))
 }
 
 export function isValidName (name) {
@@ -37,7 +39,8 @@ export function isValidName (name) {
 export function isValidPassword (pass) {
   // eslint-disable-next-line no-useless-escape
   // const re = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/
-  const re = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/
+  // 8-64 ký tự, có chữ, số và ký tự đặc biệt — khớp PASSWORD_REGEX ở backend
+  const re = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,64}$/
   return re.test(pass)
 }
 
@@ -61,4 +64,33 @@ export function valiQuery (query) {
           `${key}=${value}`
     )
     .join('&')
+}
+
+// ---- Bổ sung validation đầu vào ----
+
+// Giới hạn độ dài nội dung (bài viết, bình luận, tin nhắn)
+export const MAX_TEXT_LENGTH = 5000
+export function isValidText (text, max = MAX_TEXT_LENGTH) {
+  return typeof text === 'string' && text.trim().length > 0 && text.length <= max
+}
+
+export function isValidOtp (otp) {
+  return /^[A-Za-z0-9]{6}$/.test(otp)
+}
+
+// Kiểm tra file trước khi upload (backend cũng kiểm tra lại)
+export const ALLOWED_UPLOAD_EXT = /\.(jpe?g|png|gif|webp|mp4|webm|mov|mp3|wav|aac|pdf|docx?|txt)$/i
+export const MAX_UPLOAD_SIZE = 50 * 1024 * 1024
+export function isValidUploadFile (file) {
+  return !!file && ALLOWED_UPLOAD_EXT.test(file.name || '') && file.size <= MAX_UPLOAD_SIZE
+}
+
+// Escape HTML khi buộc phải chèn chuỗi người dùng vào v-html
+export function escapeHtml (str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }

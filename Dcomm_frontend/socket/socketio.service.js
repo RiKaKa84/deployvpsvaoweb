@@ -5,7 +5,8 @@ class SocketioService {
   constructor () { }
 
   setupSocketConnection () {
-    window.socket = io('http://localhost:8000', {
+    // URL socket lấy theo API_HOST lúc build (trước đây hard-code localhost → lỗi khi deploy)
+    window.socket = io(process.env.API_HOST || 'http://localhost:8000', {
       auth: {
         token: window.localStorage.getItem('access_token')
       },

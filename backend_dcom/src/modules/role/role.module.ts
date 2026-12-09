@@ -6,6 +6,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { RoleSchema, ROLE_MODEL } from './schemas/role.schema';
 import { UserSchema } from '../users/schemas/user.schema';
 import { UsersModule } from '../users/users.module';
+import { RolesGuard } from 'src/common/guards/roles.guard';
 
 @Module({
   imports: [
@@ -13,7 +14,7 @@ import { UsersModule } from '../users/users.module';
     forwardRef(() => UsersModule),
   ],
   controllers: [RoleController],
-  providers: [RoleService],
-  exports: [RoleService],
+  providers: [RoleService, RolesGuard],
+  exports: [RoleService, RolesGuard],
 })
 export class RoleModule {}

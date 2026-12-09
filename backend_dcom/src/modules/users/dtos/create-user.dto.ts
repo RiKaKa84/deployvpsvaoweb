@@ -1,5 +1,4 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
 import {
   IsOptional,
   IsNotEmpty,
@@ -7,7 +6,19 @@ import {
   IsString,
   IsEnum,
   IsMongoId,
+  Matches,
+  MaxLength,
+  IsUrl,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  MAX_EMAIL_LENGTH,
+  MAX_URL_LENGTH,
+  NAME_MESSAGE,
+  NAME_REGEX,
+  PASSWORD_MESSAGE,
+  PASSWORD_REGEX,
+} from 'src/common/validation/validation.constants';
 import { USER_GENDER } from '../enums/gender.enum';
 
 export class CreateUserDto {
@@ -15,7 +26,9 @@ export class CreateUserDto {
     example: 'admin@gmail.com',
   })
   @IsNotEmpty()
-  @IsEmail()
+  @IsEmail({}, { message: 'Email không hợp lệ.' })
+  @MaxLength(MAX_EMAIL_LENGTH)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
   readonly email: string;
 
   // @ApiProperty({
@@ -33,6 +46,8 @@ export class CreateUserDto {
   })
   @IsOptional()
   @IsString()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Matches(NAME_REGEX, { message: NAME_MESSAGE })
   readonly firstName?: string;
 
   @ApiProperty({
@@ -40,6 +55,8 @@ export class CreateUserDto {
   })
   @IsOptional()
   @IsString()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Matches(NAME_REGEX, { message: NAME_MESSAGE })
   readonly lastName?: string;
 
   @ApiProperty({
@@ -47,6 +64,8 @@ export class CreateUserDto {
   })
   @IsOptional()
   @IsString()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Matches(NAME_REGEX, { message: NAME_MESSAGE })
   readonly fullName?: string;
 
   @ApiProperty({
@@ -54,6 +73,7 @@ export class CreateUserDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(MAX_URL_LENGTH)
   readonly avatar?: string;
 
   @ApiProperty({
@@ -61,13 +81,15 @@ export class CreateUserDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(MAX_URL_LENGTH)
   readonly coverImage?: string;
 
   @ApiProperty({
-    example: 'password123',
+    example: 'Password@123',
   })
   @IsNotEmpty()
   @IsString()
+  @Matches(PASSWORD_REGEX, { message: PASSWORD_MESSAGE })
   readonly password: string;
 
   @ApiProperty({

@@ -57,6 +57,53 @@ export class RoleService {
     });
   }
 
+  /** Danh sách vai trò đang hiệu lực của user (mặc định USER) */
+  async getRolesByUserId(userId: string): Promise<string[]> {
+    const docs = await this.RoleModel.find({ userId, isDeleted: false })
+      .select('name')
+      .lean();
+    const names = docs.map((d: any) => d.name);
+    return names.length ? Array.from(new Set(names)) : [RoleEnum.USER];
+  }
+
+  async isBanned(userId: string): Promise<boolean> {
+    const found = await this.RoleModel.findOne({
+      userId,
+      name: RoleEnum.BANNED,
+      isDeleted: false,
+    }).lean();
+    return !!found;
+  }
+
+  /**
+   * Cấp / thu hồi một vai trò (ADMIN hoặc BANNED) cho user. Chỉ admin gọi được (RolesGuard).
+   */
+  async setRole(userId: string, role: RoleEnum, enabled: boolean) {
+    const userFound = await this.userService.findUserById(userId);
+    if (!userFound) {
+      throw new HttpException('user not found !', HttpStatus.BAD_REQUEST);
+    }
+    if (role === RoleEnum.USER) {
+      throw new HttpException(
+        'Role USER là mặc định, không cần cấp.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    if (enabled) {
+      await this.RoleModel.updateOne(
+        { userId, name: role },
+        { $set: { isDeleted: false } },
+        { upsert: true },
+      );
+    } else {
+      await this.RoleModel.updateMany(
+        { userId, name: role },
+        { $set: { isDeleted: true } },
+      );
+    }
+    return { userId, roles: await this.getRolesByUserId(userId) };
+  }
+
   async checkRoleAdminByUserId(userId: string) {
     return await this.RoleModel.findOne({
       userId,

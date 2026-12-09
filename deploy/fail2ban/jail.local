@@ -1,0 +1,19 @@
+# Fail2ban cho DCOMM
+# Web đi qua Cloudflare nên chặn brute-force web thực hiện ở Cloudflare WAF (Rate limiting rule)
+# + rate limit của Nginx/backend. Fail2ban bảo vệ SSH (truy cập trực tiếp vào VPS).
+[DEFAULT]
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+ignoreip = 127.0.0.1/8 ::1
+
+[sshd]
+enabled  = true
+maxretry = 4
+bantime  = 24h
+
+[recidive]
+enabled  = true
+bantime  = 7d
+findtime = 1d
+maxretry = 3

@@ -16,8 +16,6 @@ docker compose version
 ## Lần đầu chạy
 
 ### Bước 1 — Tạo file cấu hình
-cd "C:\Users\Raphael Da Silva\Downloads\dcomm\dcomm"
-docker compose up -d --build
 ```bash
 cp .env.example .env
 ```
@@ -70,7 +68,7 @@ dcomm-frontend      running
 | API (Swagger) | http://localhost:8000/api/v1 |
 | MinIO Console (quản lý file) | http://localhost:9001 |
 
-> Đăng nhập MinIO Console bằng `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` trong file `.env` (mặc định: `minioadmin` / `minioadmin`).
+> Đăng nhập MinIO Console bằng `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` trong file `.env` (mặc định: `minioadmin` / `minioadmin123`).
 
 ---
 
@@ -146,6 +144,8 @@ docker compose down -v
 ---
 
 ## Deploy lên server
+
+> Dùng script tự động: xem `README.md` và `deploy/deploy.sh`.
 
 Khi deploy lên server thật (VPS, cloud...), đổi các biến sau trong `.env`:
 

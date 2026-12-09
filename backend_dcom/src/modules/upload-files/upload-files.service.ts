@@ -22,8 +22,13 @@ export class UploadFilesService {
           Body: '',
           ContentType: '',
         };
-        params.Key =
-          `${time} -` + uuidv4() + '-' + el.originalname.replace(/\s/g, '%');
+        // Làm sạch tên file: chỉ giữ ký tự an toàn, chống path traversal / ký tự lạ
+        const safeName = String(el.originalname || 'file')
+          .normalize('NFKD')
+          .replace(/[^\w.\-]/g, '_')
+          .replace(/\.{2,}/g, '.')
+          .slice(-100);
+        params.Key = `${time}-` + uuidv4() + '-' + safeName;
         params.Body = el.buffer;
         params.ContentType = el.mimetype;
         let dataUpload = await this.s3.upload(params).promise();

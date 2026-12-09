@@ -21,8 +21,16 @@ import { GetTransactionPayAdminDto } from './dto/get-transaction-pay.dto';
 import { GetDeletedUserDto } from './dto/get-deleted-user.dto';
 import { RestoreUserDto } from './dto/restore-user.dto';
 import { DeletePayTransactionDto } from './dto/delete-transaction-pay.dto';
+import { RolesGuard } from 'src/common/guards/roles.guard';
+import { Roles } from 'src/common/guards/roles.decorator';
+import { RoleEnum } from '../role/enums/role.enum';
 
+// Toàn bộ API quản trị: bắt buộc đăng nhập + vai trò ADMIN (kiểm tra ở tầng guard,
+// trước khi vào service — service vẫn giữ kiểm tra cũ làm lớp bảo vệ thứ 2).
 @ApiTags('admin')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN)
 @Controller('admin')
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}

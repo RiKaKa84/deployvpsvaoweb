@@ -2,4 +2,8 @@
 node_modules/
 __pycache__/
 .git_bak/
+logs/
+dist/
+*.log
 push-to-github.bat
+push-update.bat

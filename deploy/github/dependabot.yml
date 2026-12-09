@@ -1,0 +1,22 @@
+# Tự động kiểm tra & tạo Pull Request cập nhật thư viện (plugin) hằng tuần
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/backend_dcom"
+    schedule: { interval: "weekly", day: "saturday" }
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "backend"]
+  - package-ecosystem: "npm"
+    directory: "/Dcomm_frontend"
+    schedule: { interval: "weekly", day: "saturday" }
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "frontend"]
+  - package-ecosystem: "docker"
+    directory: "/backend_dcom"
+    schedule: { interval: "weekly" }
+  - package-ecosystem: "docker"
+    directory: "/Dcomm_frontend"
+    schedule: { interval: "weekly" }
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule: { interval: "monthly" }

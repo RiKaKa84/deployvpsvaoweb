@@ -1,12 +1,30 @@
+# =============================================================
+# DCOMM — Docker Compose (dùng chung cho localhost và VPS)
+# Bảo mật: mọi port chỉ bind 127.0.0.1 → không truy cập trực tiếp từ Internet.
+# Trên VPS, Nginx (reverse proxy + SSL) là cửa ngõ duy nhất, phía trước là Cloudflare WAF.
+# =============================================================
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   mongodb:
     image: mongo:6
     container_name: dcomm-mongo
     restart: unless-stopped
     ports:
-      - "27018:27017"
+      - "127.0.0.1:27018:27017"
     volumes:
       - mongo_data:/data/db
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
     networks:
       - dcomm-net
 
@@ -14,6 +32,7 @@ services:
     image: redis:7-alpine
     container_name: dcomm-redis
     restart: unless-stopped
+    logging: *default-logging
     networks:
       - dcomm-net
 
@@ -22,14 +41,15 @@ services:
     container_name: dcomm-minio
     restart: unless-stopped
     ports:
-      - "9000:9000"   # S3 API — browser dùng để xem file
-      - "9001:9001"   # Web Console: http://localhost:9001
+      - "127.0.0.1:9000:9000"   # S3 API — Nginx public qua storage.<domain>
+      - "127.0.0.1:9001:9001"   # Web Console — chỉ truy cập qua SSH tunnel
     environment:
       - MINIO_ROOT_USER=${MINIO_ROOT_USER:-minioadmin}
-      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-minioadmin123}
     volumes:
       - minio_data:/data
     command: server /data --console-address ":9001"
+    logging: *default-logging
     networks:
       - dcomm-net
 
@@ -39,12 +59,16 @@ services:
     container_name: dcomm-minio-init
     depends_on:
       - minio
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-minioadmin}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-minioadmin123}
+      - BUCKETS=${BUCKETS:-dcomm}
     entrypoint: >
       /bin/sh -c "
         sleep 5;
-        mc alias set local http://minio:9000 $${MINIO_ROOT_USER:-minioadmin} $${MINIO_ROOT_PASSWORD:-minioadmin123};
-        mc mb --ignore-existing local/$${BUCKETS:-dcomm};
-        mc anonymous set download local/$${BUCKETS:-dcomm};
+        mc alias set local http://minio:9000 $${MINIO_ROOT_USER} $${MINIO_ROOT_PASSWORD};
+        mc mb --ignore-existing local/$${BUCKETS};
+        mc anonymous set download local/$${BUCKETS};
         echo 'Bucket ready.';
       "
     networks:
@@ -74,9 +98,14 @@ services:
     container_name: dcomm-backend
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
+      - NODE_ENV=${NODE_ENV:-production}
       - PORT=8000
+      - LOG_DIR=/app/logs
+      - SWAGGER_ENABLED=${SWAGGER_ENABLED:-true}
+      - AUTH_RATE_LIMIT=${AUTH_RATE_LIMIT:-10}
+      - API_RATE_LIMIT=${API_RATE_LIMIT:-300}
       - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb:27017/dcomm}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
@@ -91,7 +120,7 @@ services:
       # MinIO — AWS SDK dùng endpoint nội bộ để upload
       - AWS_S3_ENDPOINT=http://minio:9000
       - AWS_S3_ACCESS_KEY=${MINIO_ROOT_USER:-minioadmin}
-      - AWS_S3_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - AWS_S3_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD:-minioadmin123}
       - BUCKETS=${BUCKETS:-dcomm}
       # URL mà browser dùng để xem file đã upload
       - AWS_S3_PUBLIC_URL=${AWS_S3_PUBLIC_URL:-http://localhost:9000}
@@ -99,6 +128,10 @@ services:
       - CLIENT_SECRET=${CLIENT_SECRET}
       - FE_URL=${FE_URL:-http://localhost:3000}
       - BE_URL=${BE_URL:-http://localhost:8000}
+    volumes:
+      # Log tự động (access/audit/error/app) — xoay vòng bằng logrotate trên host
+      - ./logs/backend:/app/logs
+    logging: *default-logging
     depends_on:
       - mongodb
       - redis
@@ -112,12 +145,13 @@ services:
       args:
         # API_HOST phải là URL mà BROWSER của người dùng có thể truy cập backend
         # Local:      http://localhost:8000
-        # Production: https://api.yourdomain.com
+        # Production: https://api.<domain>
         - API_HOST=${API_HOST:-http://localhost:8000}
     container_name: dcomm-frontend
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
+    logging: *default-logging
     depends_on:
       - backend
     networks:

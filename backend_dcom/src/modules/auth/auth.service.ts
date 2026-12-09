@@ -32,6 +32,7 @@ import { ChangePasswordDto } from './dtos/change-password.dto';
 import { RefreshTokenDocument } from './interfaces/refresh-token.interface';
 import { VerifyOtpDto } from '../otp/dtos/verify-otp.dto';
 import { RoleService } from '../role/role.service';
+import { AppLogger } from 'src/common/logger/app-logger.service';
 
 @Injectable()
 export class AuthService {
@@ -53,6 +54,9 @@ export class AuthService {
     if (!newUser || !newUser._id) {
       throw new HttpException('cannot create user !', HttpStatus.BAD_REQUEST);
     }
+    AppLogger.audit('USER_SIGNUP', { userId: newUser._id, email: newUser.email });
+    // Không trả mật khẩu (dù đã hash) về client
+    delete (newUser as any).password;
     return CommonReturn({
       status: EReturnStatus.SUCCESS,
       statusCode: HttpStatus.OK,
@@ -64,11 +68,14 @@ export class AuthService {
     const userFound = await this.userService.findUserByEmail(
       userSigninInput.email.trim().toLocaleLowerCase(),
     );
+    // Dùng chung một thông báo để kẻ tấn công không dò được email nào tồn tại
+    const LOGIN_FAILED = 'Email hoặc mật khẩu không đúng.';
     if (!userFound || !userFound._id) {
-      throw new HttpException(
-        'Email not found .',
-        HttpStatus.PRECONDITION_FAILED,
-      );
+      AppLogger.audit('LOGIN_FAILED', {
+        email: userSigninInput.email,
+        reason: 'EMAIL_NOT_FOUND',
+      });
+      throw new HttpException(LOGIN_FAILED, HttpStatus.BAD_REQUEST);
     }
 
     const isPassword = await bcrypt.compareSync(
@@ -76,7 +83,16 @@ export class AuthService {
       userFound.password,
     );
     if (!isPassword) {
-      throw new HttpException('Password incorrect.', HttpStatus.BAD_REQUEST);
+      AppLogger.audit('LOGIN_FAILED', {
+        email: userFound.email,
+        userId: userFound._id,
+        reason: 'WRONG_PASSWORD',
+      });
+      throw new HttpException(LOGIN_FAILED, HttpStatus.BAD_REQUEST);
+    }
+    if (await this.roleService.isBanned(String(userFound._id))) {
+      AppLogger.audit('LOGIN_BLOCKED_BANNED', { userId: userFound._id });
+      throw new HttpException('Tài khoản đã bị khóa.', HttpStatus.FORBIDDEN);
     }
 
     const jwtPayload: IUserJWT = {
@@ -117,6 +133,11 @@ export class AuthService {
     if (checkRole) {
       isAdmin = true;
     }
+    AppLogger.audit('LOGIN_SUCCESS', {
+      userId: userFound._id,
+      email: userFound.email,
+      isAdmin,
+    });
     return CommonReturn({
       status: EReturnStatus.SUCCESS,
       statusCode: HttpStatus.OK,
@@ -147,6 +168,7 @@ export class AuthService {
       throw new BadRequestException('Cannot found otp.');
     }
     if (otp !== otpFound.otp) {
+      AppLogger.audit('OTP_INCORRECT', { userId: userFound._id });
       throw new BadRequestException('Otp incorrect.');
     }
     const otpDate = new Date(otpFound['createdAt']).getTime();
@@ -162,6 +184,7 @@ export class AuthService {
       throw new BadRequestException('Cannot forgot password.');
     }
     await this.otpService.deleteOtpByUserId(userFound._id, OTP.FORGOT, otp);
+    AppLogger.audit('PASSWORD_RESET', { userId: userFound._id });
     return CommonReturn({
       status: EReturnStatus.SUCCESS,
       statusCode: HttpStatus.OK,
@@ -232,6 +255,7 @@ export class AuthService {
       userFound['password'],
     );
     if (!checkPassword) {
+      AppLogger.audit('CHANGE_PASSWORD_FAILED', { userId });
       throw new BadRequestException('current password incorrect.');
     }
     const changePass = await this.userService.updatePasswordByUserId(
@@ -241,10 +265,11 @@ export class AuthService {
     if (!changePass) {
       throw new BadRequestException('Changs password failed.');
     }
+    AppLogger.audit('PASSWORD_CHANGED', { userId });
     return CommonReturn({
       status: EReturnStatus.SUCCESS,
       statusCode: HttpStatus.OK,
-      data: { user: changePass },
+      data: { user: { _id: changePass['_id'], email: changePass['email'] } },
       message: 'Change password successully.',
     });
   }

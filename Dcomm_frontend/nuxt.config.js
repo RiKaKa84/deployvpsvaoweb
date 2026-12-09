@@ -4,6 +4,10 @@ export default {
   server: {
     port: 3000
   },
+  // Đưa API_HOST vào bundle client (dùng cho axios + socket.io)
+  env: {
+    API_HOST: process.env.API_HOST || 'http://localhost:8000'
+  },
   // Global page headers: https://go.nuxtjs.dev/config-head
   head: {
     title: 'Dcomm',
@@ -14,7 +18,8 @@ export default {
       { charset: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { hid: 'description', name: 'description', content: '' },
-      { name: 'format-detection', content: 'telephone=no' }
+      { name: 'format-detection', content: 'telephone=no' },
+      { name: 'referrer', content: 'strict-origin-when-cross-origin' }
     ],
     link: [
       { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },

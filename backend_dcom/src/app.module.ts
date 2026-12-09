@@ -1,4 +1,8 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { HttpLoggerMiddleware } from './common/logger/http-logger.middleware';
+import { SecurityHeadersMiddleware } from './common/security/security-headers.middleware';
+import { RateLimitMiddleware } from './common/security/rate-limit.middleware';
+import { SanitizeMiddleware } from './common/security/sanitize.middleware';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './modules/users/users.module';
@@ -78,4 +82,16 @@ import { PaypalModule } from './modules/paypal/paypal.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  // Thứ tự: header bảo mật → ghi log → giới hạn tần suất → lọc NoSQL injection
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(
+        SecurityHeadersMiddleware,
+        HttpLoggerMiddleware,
+        RateLimitMiddleware,
+        SanitizeMiddleware,
+      )
+      .forRoutes('*');
+  }
+}

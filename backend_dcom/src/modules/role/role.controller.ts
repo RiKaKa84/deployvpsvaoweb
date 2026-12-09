@@ -1,22 +1,49 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Put, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Request } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-guards';
+import { RolesGuard } from 'src/common/guards/roles.guard';
+import { Roles } from 'src/common/guards/roles.decorator';
+import { AppLogger } from 'src/common/logger/app-logger.service';
 import { RoleService } from './role.service';
+import { RoleEnum } from './enums/role.enum';
+import { SetRoleDto } from './dtos/set-role.dto';
 
+/**
+ * Quản lý & phân quyền người dùng — chỉ ADMIN.
+ * (Trước đây POST /role không cần đăng nhập và GET /role ai đăng nhập cũng xem được.)
+ */
 @ApiTags('role')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(RoleEnum.ADMIN)
 @Controller('role')
 export class RoleController {
   constructor(private readonly roleService: RoleService) {}
 
-  @Post()
-  async create(@Body() userId: any) {
-    return await this.roleService.create(userId.userId);
-  }
-
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard)
   @Get()
   async findAll() {
     return await this.roleService.findAll();
+  }
+
+  @Get('/user/:userId')
+  async getRolesOfUser(@Param('userId') userId: string) {
+    return { userId, roles: await this.roleService.getRolesByUserId(userId) };
+  }
+
+  @Put('/set-role')
+  async setRole(@Body() input: SetRoleDto, @Request() req: any) {
+    const result = await this.roleService.setRole(
+      input.userId,
+      input.role,
+      input.enabled,
+    );
+    AppLogger.audit('ROLE_CHANGED', {
+      by: req.user?._id,
+      target: input.userId,
+      role: input.role,
+      enabled: input.enabled,
+    });
+    return result;
   }
 }

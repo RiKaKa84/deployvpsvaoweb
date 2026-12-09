@@ -28,7 +28,7 @@ export class UpdateUserInfoDto {
     },
   )
   @IsString()
-  @Transform(({ value }: TransformFnParams) => value.trim())
+  @Transform(({ value }: TransformFnParams) => (typeof value === 'string' ? value.trim() : value))
   readonly firstName?: string;
 
   @ApiProperty({
@@ -44,7 +44,7 @@ export class UpdateUserInfoDto {
       message: 'Last name invalid.',
     },
   )
-  @Transform(({ value }: TransformFnParams) => value.trim())
+  @Transform(({ value }: TransformFnParams) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   readonly lastName?: string;
 
@@ -69,7 +69,7 @@ export class UpdateUserInfoDto {
     required: false,
   })
   @IsOptional()
-  @Transform(({ value }: TransformFnParams) => value.trim())
+  @Transform(({ value }: TransformFnParams) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @IsEnum(USER_GENDER)
   readonly gender?: string;
@@ -80,6 +80,7 @@ export class UpdateUserInfoDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(500)
   readonly aboutMe?: string;
 
 
@@ -89,6 +90,7 @@ export class UpdateUserInfoDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(1000)
   avatar?: string;
 
   @ApiProperty({
@@ -96,6 +98,8 @@ export class UpdateUserInfoDto {
       'https://storage.googleapis.com/station-slova/containers%2Fimages%2F1677558405296-be2e0e5a-e35c-4b0d-b07e-7fd581140ae7.png',
   })
   @IsOptional()
+  @IsString()
+  @MaxLength(1000)
   coverImage?: string;
 
   @ApiProperty({
