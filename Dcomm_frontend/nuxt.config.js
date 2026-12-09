@@ -46,7 +46,8 @@ export default {
   // Global CSS: https://go.nuxtjs.dev/config-css
   css: [
     'ant-design-vue/dist/antd.css',
-    '@/assets/main.scss'
+    '@/assets/main.scss',
+    '@/assets/theme-light.scss'
   ],
 
   // Plugins to run before rendering page: https://go.nuxtjs.dev/config-plugins
@@ -59,6 +60,7 @@ export default {
     '@/plugins/socket.io.js',
     '@/plugins/safe-html.js',
     { src: '~/plugins/img-fallback.client.js', mode: 'client' },
+    { src: '~/plugins/theme.client.js', mode: 'client' },
     { src: '~/plugins/chart.js', mode: 'client' }
   ],
 

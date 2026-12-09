@@ -1,0 +1,164 @@
+// =============================================================
+// Giao diện sáng: ghi đè các màu nền/chữ tối đang dùng trong app.
+// Kích hoạt bằng class "theme-light" trên <html> (plugins/theme.client.js).
+// =============================================================
+$l-page: #f0f2f5;
+$l-card: #ffffff;
+$l-soft: #f3f4f6;
+$l-hover: #e5e7eb;
+$l-border: #e2e8f0;
+$l-text: #111827;
+$l-text-2: #374151;
+$l-text-3: #6b7280;
+
+html.theme-light {
+  color-scheme: light;
+
+  body,
+  #__nuxt,
+  .bg-main_color,
+  .bg-\[\#131720\] {
+    background-color: $l-page !important;
+  }
+
+  // Header & thanh điều hướng
+  .bg-\[\#121212\],
+  .mobile-nav {
+    background-color: $l-card !important;
+    border-color: $l-border !important;
+  }
+
+  // Thẻ / khối nội dung
+  .bg-gray_850,
+  .bg-gray-900,
+  .bg-\[\#1c212e\],
+  .welcome-card,
+  .widget {
+    background-color: $l-card !important;
+    border-color: $l-border !important;
+  }
+  .welcome-card {
+    background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.10), rgba(236, 72, 153, 0.05) 60%, transparent) !important;
+  }
+  .bg-gray-800,
+  .bg-drak_chat,
+  .welcome-step,
+  .policy-tile,
+  .policy-tip {
+    background-color: $l-soft !important;
+  }
+  .bg-gray-700,
+  .bg-btn-hover {
+    background-color: $l-hover !important;
+  }
+
+  // Viền
+  .border-gray-700,
+  .border-gray-600,
+  .border-\[\#303030\],
+  .divide-gray-700 > * {
+    border-color: $l-border !important;
+  }
+
+  // Chữ — giữ màu trắng trên nút / nhãn có nền màu
+  .text-white {
+    color: $l-text !important;
+  }
+  [class*='bg-primary'],
+  [class*='bg-indigo-5'],
+  [class*='bg-indigo-6'],
+  [class*='bg-blue-5'],
+  [class*='bg-blue-6'],
+  [class*='bg-red-5'],
+  [class*='bg-red-6'],
+  [class*='bg-green-5'],
+  [class*='bg-pink-5'],
+  [class*='bg-pink-6'],
+  .ant-btn-primary,
+  .ant-btn-danger,
+  .dl-badge,
+  .mobile-nav__badge {
+    &,
+    & .text-white,
+    &.text-white {
+      color: #fff !important;
+    }
+  }
+  .text-gray-100,
+  .text-gray-200 {
+    color: $l-text !important;
+  }
+  .text-gray-300 {
+    color: $l-text-2 !important;
+  }
+  .text-gray-400,
+  .text-gray-500 {
+    color: $l-text-3 !important;
+  }
+
+  // Hover tối → hover sáng
+  .hover\:bg-gray-700:hover,
+  .hover\:bg-gray-600:hover,
+  .hover\:bg-gray-500:hover,
+  .hover\:bg-white\/10:hover,
+  .nav_left-menu > div:hover,
+  .dl-item:hover {
+    background-color: $l-hover !important;
+  }
+  .dl-item:hover {
+    color: $l-text !important;
+  }
+  .dl-item--active,
+  .focus_item_nav {
+    background-image: linear-gradient(to right, #fce7f3, transparent) !important;
+    color: #9d174d !important;
+  }
+  .mobile-nav__item--active {
+    color: #4f46e5 !important;
+  }
+
+  // Ô nhập liệu
+  input,
+  textarea,
+  select,
+  .ant-input,
+  .ant-select-selection {
+    background-color: $l-card !important;
+    color: $l-text !important;
+    border-color: $l-border !important;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af !important;
+  }
+
+  // SVG icon tô trắng cứng trong code cũ
+  svg [fill='white'] {
+    fill: $l-text-2;
+  }
+  svg [stroke='white'] {
+    stroke: $l-text-2;
+  }
+
+  // Thanh cuộn
+  body::-webkit-scrollbar {
+    background-color: $l-hover !important;
+  }
+  body::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  // Modal / dropdown của Ant Design trong vùng tối
+  .ant-modal-content,
+  .ant-dropdown-menu,
+  .ant-popover-inner {
+    background-color: $l-card !important;
+  }
+}
+
+// Chuyển màu mượt khi đổi giao diện
+html.theme-light body,
+html.theme-dark body {
+  transition: background-color 0.2s ease;
+}

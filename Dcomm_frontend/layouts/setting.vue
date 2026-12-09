@@ -3,27 +3,29 @@
     <div class=" fixed z-10 w-full flex justify-center bg-[#121212] border-[#303030] border-b-[1.5px]">
       <MainHeader class="max-w-[1400px] animation-default-header px-1" />
     </div>
-    <div class="grid grid-flow-col grid-cols-10  max-w-[1410px] mx-auto mt-24 gap-8 w-full">
-      <div class="col-span-2 shrink">
+    <div class="grid grid-cols-10 max-w-[1410px] mx-auto mt-20 lg:mt-24 gap-4 lg:gap-8 w-full px-2 lg:px-0 pb-20 lg:pb-0">
+      <div class="hidden lg:block lg:col-span-2 shrink">
         <LeftBar class="overflow-y-auto sticky top-24 xl:w-[272px] md:w-[230px]" />
       </div>
-      <div class="col-span-8 flex">
+      <div class="col-span-10 lg:col-span-8 flex min-w-0">
         <nuxt />
       </div>
     </div>
     <Follower v-if="isOpenFollower" />
+    <MobileNav />
   </div>
 </template>
 
 <script>
 import { mapGetters } from 'vuex'
 import LeftBar from '@/components/user-setting/LeftBar.vue'
+import MobileNav from '@/components/main_layout/MobileNav.vue'
 import MainHeader from '@/components/main_layout/MainHeader.vue'
 import Follower from '@/components/modal/Follower.vue'
 import SocketioService from '@/socket/socketio.service'
 
 export default {
-  components: { LeftBar, MainHeader, Follower },
+  components: { LeftBar, MainHeader, Follower, MobileNav },
   middleware: ['auth'],
   computed: {
     ...mapGetters(['isOpenFollower'])

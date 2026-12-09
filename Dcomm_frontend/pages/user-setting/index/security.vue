@@ -230,6 +230,7 @@ export default {
     }
   },
   async mounted () {
+    try { localStorage.setItem('dcomm_security_seen', '1') } catch (e) {}
     await this.load()
   },
   methods: {

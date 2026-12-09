@@ -32,6 +32,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { TokenModule } from './modules/token/token.module';
 import { PaypalModule } from './modules/paypal/paypal.module';
 import { SecurityModule } from './modules/security/security.module';
+import { DiscoverModule } from './modules/discover/discover.module';
 @Module({
   imports: [
     EventEmitterModule.forRoot(),
@@ -80,6 +81,7 @@ import { SecurityModule } from './modules/security/security.module';
     TokenModule,
     PaypalModule,
     SecurityModule,
+    DiscoverModule,
   ],
   controllers: [AppController],
   providers: [AppService],
