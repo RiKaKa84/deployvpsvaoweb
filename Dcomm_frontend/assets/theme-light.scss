@@ -72,6 +72,26 @@ html.theme-light {
   .conversation [class*='border-\[\#303030\]'] {
     border-color: $l-border !important;
   }
+  .conversation .conversation_left::-webkit-scrollbar-track,
+  .conversation .input-send-message::-webkit-scrollbar-track {
+    background-color: #dbeafe !important;
+    box-shadow: none !important;
+  }
+  .conversation .conversation_left::-webkit-scrollbar,
+  .conversation .input-send-message::-webkit-scrollbar {
+    width: 9px;
+    background-color: #dbeafe !important;
+  }
+  .conversation .conversation_left::-webkit-scrollbar-thumb,
+  .conversation .input-send-message::-webkit-scrollbar-thumb {
+    background-color: #3b82f6 !important;
+    border: 2px solid #dbeafe !important;
+    border-radius: 9999px;
+  }
+  .conversation .conversation_left,
+  .conversation [class*='border-[#303030]'] {
+    border-color: #bfdbfe !important;
+  }
   .conversation .bg-\[\#252f3c\],
   .conversation .bg-\[\#263951\] {
     background-color: #e5e7eb !important;
