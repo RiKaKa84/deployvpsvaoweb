@@ -1,7 +1,8 @@
 <template>
   <div class="bg-[#121212] h-[74px] grid grid-cols-10 gap-4  w-full z-50" style="box-shadow:rgb(0 0 0 / 8%) 0px 4px 20px 0px">
     <div class="col-span-8 grid grid-cols-4">
-      <div class="flex justify-start col-span-1">
+      <div class="flex justify-start items-center gap-1 col-span-1">
+        <AppMenu />
         <nuxt-link tag="h1" to="/" class="dscvr_logo items-center flex space-x-2 cursor-pointer">
           <img src="@/static/logo/dscvr-logo.png" class="max-w-[38px] rounded-full object-cover" alt="logo">
           <span class="text-white font-semibold text-lg">DCOMM</span>
@@ -51,7 +52,6 @@
           </div>
         </nuxt-link>
       </div>
-      <AppMenu />
       <button class="relative pr-2" @focusout="hideDropDown">
         <div class="flex justify-center items-center gap-[6px] btn-avatar h-12 px-1" @click="showDropDown()">
           <img v-if="isLoaded" :src="user.avatar || imageData" alt="avatar" class="w-[40px] h-[40px] min-w-[40px] rounded-full object-cover">

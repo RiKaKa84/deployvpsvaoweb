@@ -256,22 +256,8 @@
           </div>
         </div>
       </div>
-      <div class="flex mt-8 gap-2">
-        <div class="relative flex gap-[6px]  px-4 py-1 rounded-lg justify-center items-center hover:bg-indigo-500 cursor-pointer transition-all max-w-[80px] max-h-[40px]" :class="post?.isReactions ? 'upvoted': 'bg-indigo-600'" title="Upvote" @click="reactionPost(post._id)" @contextmenu="handler">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="28"
-            height="28"
-            fill="currentColor"
-            class="bi bi-arrow-up-short text-white min-w-[28px]"
-            viewBox="0 0 16 16"
-          >
-            <path fill-rule="evenodd" d="M8 12a.5.5 0 0 0 .5-.5V5.707l2.146 2.147a.5.5 0 0 0 .708-.708l-3-3a.5.5 0 0 0-.708 0l-3 3a.5.5 0 1 0 .708.708L7.5 5.707V11.5a.5.5 0 0 0 .5.5z" />
-          </svg>
-          <p class="text-[14px]">
-            {{ post?.countReaction }}
-          </p>
-        </div>
+      <div class="flex flex-wrap items-center mt-5 gap-1 sm:gap-2">
+        <ReactionButton :post="post" />
         <nuxt-link tag="div" :to="`/post/${post._id}`" class=" flex justify-center cursor-pointer hover:bg-btn_hover items-center gap-2 px-4  rounded-lg">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -377,12 +363,12 @@ import ReportModal from './ReportModal.vue'
 import StakeToken from '@/components/modal/StakeToken.vue'
 import ConfirmDialogue from '@/components/modal/ConfirmDialogue.vue'
 import { PostPrivacy, PostType } from '~/constants/post'
-import { ReactionOn, ReactionType } from '~/constants/reaction'
+import ReactionButton from './ReactionButton.vue'
 import SharePost from '~/components/modal/SharePost.vue'
 import EditPost from '@/components/modal/EditPost.vue'
 
 export default {
-  components: { Lightbox, Comment, ConfirmDialogue, SharePost, EditPost, UserView, StakeToken, ReportModal },
+  components: { Lightbox, Comment, ConfirmDialogue, SharePost, EditPost, UserView, StakeToken, ReportModal, ReactionButton },
   props: {
     post: {
       type: Object,
@@ -550,9 +536,6 @@ export default {
       }
       const dateResult = this.$dayjs(time).format('DD YYYY')
       return `${monthNames[getMonth]} ${dateResult}`
-    },
-    reactionPost (postId) {
-      this.$store.dispatch('post/reactionPost', { on: ReactionOn.POST, type: ReactionType.OK, postId })
     },
     async  deletePost () {
       try {

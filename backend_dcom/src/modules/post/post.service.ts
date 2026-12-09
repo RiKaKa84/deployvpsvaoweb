@@ -57,7 +57,7 @@ import { ALBUM_FILE_DETAIL } from '../album-file/schemas/album-files-detail.sche
 import { FILES_MODEL } from '../album-file/schemas/file.schema';
 import { COMMENT_MODEL } from '../comment/schemas/comment.schema';
 import { REACTION_MODEL } from '../reaction/schemas/reaction.schema';
-import { ReactionOn } from '../reaction/reaction.constants';
+import { ReactionOn, ReactionTypes } from '../reaction/reaction.constants';
 import { AuthService } from '../auth/auth.service';
 import { SearchGlobalDto } from '../users/dtos/search-global.dto';
 import { TOKEN_TRANSACTION_MODEL } from '../token/schemas/token-transaction.schema';
@@ -1539,6 +1539,29 @@ export class PostService {
           countShared: 1,
           countComment: 1,
           countReaction: 1,
+          // Cảm xúc của người đang xem (OK, LOVE_IT, U_FUNNY, WOW, SAD, NOT_OK) hoặc null
+          myReaction: { $ifNull: ['$isReactions.type', null] },
+          // Số lượng từng loại cảm xúc để hiển thị biểu tượng nổi bật
+          reactionStats: {
+            $arrayToObject: {
+              $map: {
+                input: Object.values(ReactionTypes),
+                as: 't',
+                in: {
+                  k: '$$t',
+                  v: {
+                    $size: {
+                      $filter: {
+                        input: { $ifNull: ['$reactions', []] },
+                        as: 'r',
+                        cond: { $eq: ['$$r.type', '$$t'] },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
           isReactions: {
             $cond: {
               if: '$isReactions',
@@ -2541,6 +2564,29 @@ export class PostService {
                 countShared: 1,
                 countComment: 1,
                 countReaction: 1,
+                // Cảm xúc của người đang xem (OK, LOVE_IT, U_FUNNY, WOW, SAD, NOT_OK) hoặc null
+                myReaction: { $ifNull: ['$isReactions.type', null] },
+                // Số lượng từng loại cảm xúc để hiển thị biểu tượng nổi bật
+                reactionStats: {
+                  $arrayToObject: {
+                    $map: {
+                      input: Object.values(ReactionTypes),
+                      as: 't',
+                      in: {
+                        k: '$$t',
+                        v: {
+                          $size: {
+                            $filter: {
+                              input: { $ifNull: ['$reactions', []] },
+                              as: 'r',
+                              cond: { $eq: ['$$r.type', '$$t'] },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
                 isReactions: {
                   $cond: {
                     if: '$isReactions',
@@ -3424,6 +3470,29 @@ export class PostService {
           countComment: 1,
           comments: 1,
           countReaction: 1,
+          // Cảm xúc của người đang xem (OK, LOVE_IT, U_FUNNY, WOW, SAD, NOT_OK) hoặc null
+          myReaction: { $ifNull: ['$isReactions.type', null] },
+          // Số lượng từng loại cảm xúc để hiển thị biểu tượng nổi bật
+          reactionStats: {
+            $arrayToObject: {
+              $map: {
+                input: Object.values(ReactionTypes),
+                as: 't',
+                in: {
+                  k: '$$t',
+                  v: {
+                    $size: {
+                      $filter: {
+                        input: { $ifNull: ['$reactions', []] },
+                        as: 'r',
+                        cond: { $eq: ['$$r.type', '$$t'] },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
           isOwner: {
             $cond: {
               if: '$isOwner',
@@ -4268,6 +4337,29 @@ export class PostService {
           countComment: 1,
           comments: 1,
           countReaction: 1,
+          // Cảm xúc của người đang xem (OK, LOVE_IT, U_FUNNY, WOW, SAD, NOT_OK) hoặc null
+          myReaction: { $ifNull: ['$isReactions.type', null] },
+          // Số lượng từng loại cảm xúc để hiển thị biểu tượng nổi bật
+          reactionStats: {
+            $arrayToObject: {
+              $map: {
+                input: Object.values(ReactionTypes),
+                as: 't',
+                in: {
+                  k: '$$t',
+                  v: {
+                    $size: {
+                      $filter: {
+                        input: { $ifNull: ['$reactions', []] },
+                        as: 'r',
+                        cond: { $eq: ['$$r.type', '$$t'] },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
           isOwner: {
             $cond: {
               if: '$isOwner',
@@ -5351,6 +5443,29 @@ export class PostService {
                 countShared: 1,
                 countComment: 1,
                 countReaction: 1,
+                // Cảm xúc của người đang xem (OK, LOVE_IT, U_FUNNY, WOW, SAD, NOT_OK) hoặc null
+                myReaction: { $ifNull: ['$isReactions.type', null] },
+                // Số lượng từng loại cảm xúc để hiển thị biểu tượng nổi bật
+                reactionStats: {
+                  $arrayToObject: {
+                    $map: {
+                      input: Object.values(ReactionTypes),
+                      as: 't',
+                      in: {
+                        k: '$$t',
+                        v: {
+                          $size: {
+                            $filter: {
+                              input: { $ifNull: ['$reactions', []] },
+                              as: 'r',
+                              cond: { $eq: ['$$r.type', '$$t'] },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
                 totalToken: 1,
                 isReactions: {
                   $cond: {
@@ -6419,6 +6534,29 @@ export class PostService {
             countShared: 1,
             countComment: 1,
             countReaction: 1,
+            // Cảm xúc của người đang xem (OK, LOVE_IT, U_FUNNY, WOW, SAD, NOT_OK) hoặc null
+            myReaction: { $ifNull: ['$isReactions.type', null] },
+            // Số lượng từng loại cảm xúc để hiển thị biểu tượng nổi bật
+            reactionStats: {
+              $arrayToObject: {
+                $map: {
+                  input: Object.values(ReactionTypes),
+                  as: 't',
+                  in: {
+                    k: '$$t',
+                    v: {
+                      $size: {
+                        $filter: {
+                          input: { $ifNull: ['$reactions', []] },
+                          as: 'r',
+                          cond: { $eq: ['$$r.type', '$$t'] },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
             isReactions: {
               $cond: {
                 if: '$isReactions',

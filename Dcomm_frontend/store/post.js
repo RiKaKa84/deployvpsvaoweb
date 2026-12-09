@@ -1,3 +1,5 @@
+import Vue from 'vue'
+
 export const state = () => ({
   feeds: [],
   pageDetail: {},
@@ -126,61 +128,27 @@ export const mutations = {
       }
     })
   },
-  toggleLikePost: (state, postId) => {
-    state.feeds.forEach((el) => {
-      if (el._id.toString() === postId.toString()) {
-        if (el.isReactions) {
-          if (el.countReaction > 0) {
-            el.isReactions = false
-            el.countReaction -= 1
-          }
-        } else {
-          el.isReactions = true
-          el.countReaction += 1
-        }
-      }
-    })
-
-    state.feedProfile.forEach((el) => {
-      if (el._id.toString() === postId.toString()) {
-        if (el.isReactions) {
-          if (el.countReaction > 0) {
-            el.isReactions = false
-            el.countReaction -= 1
-          }
-        } else {
-          el.isReactions = true
-          el.countReaction += 1
-        }
-      }
-    })
-    state.postSearch.forEach((el) => {
-      if (el._id.toString() === postId.toString()) {
-        if (el.isReactions) {
-          if (el.countReaction > 0) {
-            el.isReactions = false
-            el.countReaction -= 1
-          }
-        } else {
-          el.isReactions = true
-          el.countReaction += 1
-        }
-      }
-    })
-
-    if (Object.keys(state.postDetail).length) {
-      if (state.postDetail._id.toString() === postId.toString()) {
-        if (state.postDetail.isReactions) {
-          if (state.postDetail.countReaction > 0) {
-            state.postDetail.isReactions = false
-            state.postDetail.countReaction -= 1
-          }
-        } else {
-          state.postDetail.isReactions = true
-          state.postDetail.countReaction += 1
-        }
-      }
+  // Cập nhật cảm xúc ngay trên giao diện (trước khi máy chủ trả lời)
+  // type: loại cảm xúc mới, hoặc null nếu bỏ cảm xúc
+  applyReaction: (state, { postId, type }) => {
+    const update = (el) => {
+      if (!el || !el._id || el._id.toString() !== postId.toString()) { return }
+      const prev = el.myReaction || (el.isReactions ? (el.isReactions.type || 'OK') : null)
+      const stats = { ...(el.reactionStats || {}) }
+      if (prev) { stats[prev] = Math.max(0, (stats[prev] || 0) - 1) }
+      if (type) { stats[type] = (stats[type] || 0) + 1 }
+      let count = el.countReaction || 0
+      if (prev && !type) { count = Math.max(0, count - 1) }
+      if (!prev && type) { count += 1 }
+      Vue.set(el, 'myReaction', type || null)
+      Vue.set(el, 'reactionStats', stats)
+      Vue.set(el, 'countReaction', count)
+      Vue.set(el, 'isReactions', type ? { type } : null)
     }
+    state.feeds.forEach(update)
+    state.feedProfile.forEach(update)
+    state.postSearch.forEach(update)
+    if (state.postDetail && Object.keys(state.postDetail).length) { update(state.postDetail) }
   },
   toggleLikeComment: (state, data) => {
     const { postId, commentId } = data
@@ -338,15 +306,18 @@ export const actions = {
       //
     }
   },
-  async reactionPost ({ commit, state }, { on, type, postId }) {
+  // current: cảm xúc hiện tại của người dùng; bấm lại đúng loại đó = bỏ cảm xúc
+  async reactionPost ({ commit }, { on, type, postId, current }) {
+    const next = current === type ? null : type
+    commit('applyReaction', { postId, type: next })
     try {
-      commit('toggleLikePost', postId)
       await this.$api.reaction.reactionPost({ on, type, postId })
     } catch (err) {
-      //
-      commit('toggleLikePost', postId)
+      commit('applyReaction', { postId, type: current || null })
+      this.$toast.error(this.$language ? this.$language.t('Không gửi được cảm xúc, thử lại sau', 'Could not react, please try again') : 'Error', { timeout: 2000 })
     }
   },
+
   async getPostById ({ commit, state }, { postId }) {
     try {
       const postData = await this.$api.post.getPostById(postId)
