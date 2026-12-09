@@ -117,6 +117,31 @@ html.theme-light {
     color: #4f46e5 !important;
   }
 
+  // Navigation labels/icons need stronger contrast on the light surface.
+  .dl-left {
+    color: $l-text !important;
+  }
+  .dl-left .dl-item,
+  .dl-left .dl-theme {
+    color: $l-text !important;
+  }
+  .dl-left .dl-section {
+    color: #4b5563 !important;
+  }
+  .dl-left .dl-icon {
+    color: #1f2937 !important;
+  }
+  .mobile-nav__item {
+    color: #374151 !important;
+  }
+  .mobile-nav__item .anticon {
+    color: inherit !important;
+  }
+  .mobile-nav__item--active,
+  .mobile-nav__item--active .anticon {
+    color: #4338ca !important;
+  }
+
   // Ô nhập liệu
   input,
   textarea,
