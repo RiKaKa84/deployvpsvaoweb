@@ -1,6 +1,6 @@
 <template>
   <div class="grid grid-cols-8 w-full">
-    <div class="col-span-6 w-full bg-gray-800 rounded-xl">
+    <div class="col-span-8 lg:col-span-6 lg:col-start-2 w-full bg-gray-800 rounded-xl">
       <Notification :notifications="listNotification" class="w-full" @unread="showUnreadNotification" />
     </div>
   </div>

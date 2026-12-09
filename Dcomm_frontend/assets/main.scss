@@ -1,3 +1,27 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ---------- Khung trang ---------- */
+.app-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10; /* bằng header cũ: modal (z-10/z-20) vẫn nổi trên */
+}
+.app-content {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 142px 16px 40px;
+}
+.app-content--setting {
+  padding-top: 142px;
+  padding-bottom: 40px;
+}
+@media (max-width: 767px) {
+  .app-content { padding: 138px 8px 24px; }
+}

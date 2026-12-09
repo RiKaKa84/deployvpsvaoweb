@@ -1,7 +1,7 @@
 <template>
   <div class="text-white w-full flex flex-col rounded-2xl">
     <div class=" w-full h-full rounded-lg grid grid-cols-8">
-      <div class="col-span-6  rounded-xl">
+      <div class="col-span-8 lg:col-span-6 lg:col-start-2 rounded-xl">
         <div class="flex h-[60px] items-center   w-full rounded-xl space-x-2  mb-2">
           <div class="flex hover:bg-gray-700 rounded-lg justify-between gap-2 py-2 px-2 text-white font-medium cursor-pointer text-base " :class="$route.path.split('/')[1]==='search' && $route.path.split('/')[2]!=='people' && $route.path.split('/')[2]!=='post' ? 'bg-gray-700': ''" @click="changeRoute('ALL')">
             <div>

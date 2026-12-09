@@ -12,7 +12,7 @@
       </div>
     </div>
     <div class="col-span-2 lg:flex hidden">
-      <MainRight class="rounded-2xl sticky top-24 self-start" />
+      <MainRight class="rounded-2xl sticky top-[142px] self-start" />
     </div>
   </div>
 </template>

@@ -1,6 +1,6 @@
 <template>
   <div class="grid grid-cols-8 w-full gap-6 mb-24 h-auto">
-    <div class="col-span-6">
+    <div class="col-span-8 lg:col-span-6 lg:col-start-2">
       <Post v-if="isLoaded" :post="post" class="w-full" :comment-list="comments" @fetchPostEdited="fetchPostById" />
       <div v-else class="border border-gray-700 shadow rounded-md p-4 mx-auto  w-full">
         <div class="animate-pulse flex space-x-4">

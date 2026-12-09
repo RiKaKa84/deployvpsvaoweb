@@ -11,7 +11,7 @@
         <SearchHeader />
       </div>
     </div>
-    <div class="flex items-center col-span-2 lg:gap-6 gap-2 justify-end">
+    <div class="flex items-center col-span-2 lg:gap-3 gap-2 justify-end">
       <div class="flex space-x-4">
         <button class="bg-main-color btn-notification focus:outline-none lg:h-12 lg:w-12 w-10 h-10 flex items-center justify-center relative" title="Notifications" :disabled="$route.path.split('/')[1]==='notification'? true : false" :class="[$route.path.split('/')[1] === 'notification' ? 'bg-btn_hover rounded-lg':'',isLoadNotification ?'bg-btn_hover rounded-lg':'' ]" @click="showNotification">
           <svg
@@ -51,10 +51,7 @@
           </div>
         </nuxt-link>
       </div>
-      <div class="flex items-center gap-2">
-        <ThemeToggle />
-        <LanguageSwitch variant="dropdown" />
-      </div>
+      <AppMenu />
       <button class="relative pr-2" @focusout="hideDropDown">
         <div class="flex justify-center items-center gap-[6px] btn-avatar h-12 px-1" @click="showDropDown()">
           <img v-if="isLoaded" :src="user.avatar || imageData" alt="avatar" class="w-[40px] h-[40px] min-w-[40px] rounded-full object-cover">
@@ -146,10 +143,9 @@
 <script>
 import Notification from '../notification/Notification.vue'
 import SearchHeader from '../search/SearchHeader.vue'
-import LanguageSwitch from '../common/LanguageSwitch.vue'
-import ThemeToggle from '../common/ThemeToggle.vue'
+import AppMenu from './AppMenu.vue'
 export default {
-  components: { SearchHeader, Notification, LanguageSwitch, ThemeToggle },
+  components: { SearchHeader, Notification, AppMenu },
   data: () => {
     return {
       isShowDropDown: false,
