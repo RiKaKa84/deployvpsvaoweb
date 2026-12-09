@@ -61,6 +61,7 @@ export default {
     '@/plugins/safe-html.js',
     { src: '~/plugins/img-fallback.client.js', mode: 'client' },
     { src: '~/plugins/theme.client.js', mode: 'client' },
+    { src: '~/plugins/language.client.js', mode: 'client' },
     { src: '~/plugins/chart.js', mode: 'client' }
   ],
 

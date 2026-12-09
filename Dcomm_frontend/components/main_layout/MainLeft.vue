@@ -39,18 +39,24 @@
 
     <div class="dl-theme">
       <a-icon :type="isLight ? 'bulb' : 'eye-invisible'" class="dl-icon" />
-      <span class="flex-1">Giao diện {{ isLight ? 'sáng' : 'tối' }}</span>
+      <span class="flex-1">{{ tr(isLight ? 'Giao diện sáng' : 'Giao diện tối', isLight ? 'Light mode' : 'Dark mode') }}</span>
       <a-switch size="small" :checked="isLight" @change="toggleTheme" />
     </div>
+    <button class="dl-theme text-left" type="button" @click="toggleLanguage">
+      <a-icon type="global" class="dl-icon" />
+      <span class="flex-1">{{ languageLabel }}</span>
+      <span class="text-xs font-semibold">{{ languageCode }}</span>
+    </button>
   </aside>
 </template>
 
 <script>
 export default {
   data () {
-    return { isAdmin: false, isLight: false }
+    return { isAdmin: false, isLight: false, languageCode: 'VI' }
   },
   computed: {
+    languageLabel () { return this.tr('Ngôn ngữ', 'Language') },
     userInfo () {
       return this.$store.getters.userInfo
     },
@@ -63,41 +69,47 @@ export default {
     groups () {
       const id = this.userInfo && this.userInfo._id
       const system = [
-        { to: '/user-setting/profile', label: 'Cài đặt', icon: 'setting', match: p => p.startsWith('/user-setting/profile') },
-        { to: '/user-setting/security', label: 'Bảo mật tài khoản', icon: 'safety-certificate' },
-        { to: '/policy', label: 'Chính sách & An toàn', icon: 'read' }
+        { to: '/user-setting/profile', label: this.tr('Cài đặt', 'Settings'), icon: 'setting', match: p => p.startsWith('/user-setting/profile') },
+        { to: '/user-setting/security', label: this.tr('Bảo mật tài khoản', 'Account security'), icon: 'safety-certificate' },
+        { to: '/policy', label: this.tr('Chính sách & An toàn', 'Policy & Safety'), icon: 'read' }
       ]
       if (this.isAdmin) {
-        system.splice(2, 0, { to: '/admin', label: 'Trang quản trị', icon: 'crown', match: p => p.startsWith('/admin') })
+        system.splice(2, 0, { to: '/admin', label: this.tr('Trang quản trị', 'Admin'), icon: 'crown', match: p => p.startsWith('/admin') })
       }
       return [
         {
-          title: 'Bảng tin',
+          title: this.tr('Bảng tin', 'Feed'),
           items: [
-            { to: '/', label: 'Trang chủ', icon: 'home', match: p => p === '/' },
-            { to: '/following', label: 'Đang theo dõi', icon: 'team' },
-            { to: '/global', label: 'Tất cả bài viết', icon: 'global' },
-            { to: '/explore', label: 'Khám phá', icon: 'compass' }
+            { to: '/', label: this.tr('Trang chủ', 'Home'), icon: 'home', match: p => p === '/' },
+            { to: '/following', label: this.tr('Đang theo dõi', 'Following'), icon: 'team' },
+            { to: '/global', label: this.tr('Tất cả bài viết', 'All posts'), icon: 'global' },
+            { to: '/explore', label: this.tr('Khám phá', 'Explore'), icon: 'compass' }
           ]
         },
         {
-          title: 'Cá nhân',
+          title: this.tr('Cá nhân', 'Personal'),
           items: [
-            { to: id ? `/profile_detail/${id}` : '/', label: 'Trang cá nhân', icon: 'user', match: p => p.startsWith('/profile_detail') && !p.endsWith('/friends') },
-            { to: id ? `/profile_detail/${id}/friends` : '/', label: 'Bạn bè', icon: 'usergroup-add', match: p => p.endsWith('/friends') },
-            { to: '/conversation', label: 'Tin nhắn', icon: 'message', badge: this.countMessage },
-            { to: '/notification', label: 'Thông báo', icon: 'bell', badge: this.countNotification }
+            { to: id ? `/profile_detail/${id}` : '/', label: this.tr('Trang cá nhân', 'Profile'), icon: 'user', match: p => p.startsWith('/profile_detail') && !p.endsWith('/friends') },
+            { to: id ? `/profile_detail/${id}/friends` : '/', label: this.tr('Bạn bè', 'Friends'), icon: 'usergroup-add', match: p => p.endsWith('/friends') },
+            { to: '/conversation', label: this.tr('Tin nhắn', 'Messages'), icon: 'message', badge: this.countMessage },
+            { to: '/notification', label: this.tr('Thông báo', 'Notifications'), icon: 'bell', badge: this.countNotification }
           ]
         },
-        { title: 'Hệ thống', items: system }
+        { title: this.tr('Hệ thống', 'System'), items: system }
       ]
     }
   },
   mounted () {
     this.isAdmin = localStorage.getItem('isAdmin') === 'true'
     this.isLight = !!(this.$theme && this.$theme.isLight)
+    this.languageCode = this.$language.current.toUpperCase()
+    window.addEventListener('dcomm-language-change', this.onLanguageChange)
+  },
+  beforeDestroy () {
+    window.removeEventListener('dcomm-language-change', this.onLanguageChange)
   },
   methods: {
+    tr (vi, en) { return this.languageCode === 'EN' ? en : vi },
     isActive (item) {
       const p = this.$route.path
       return item.match ? item.match(p) : p.startsWith(item.to)
@@ -105,6 +117,12 @@ export default {
     toggleTheme (checked) {
       if (this.$theme) { this.$theme.set(checked ? 'light' : 'dark') }
       this.isLight = checked
+    },
+    toggleLanguage () {
+      this.$language.set(this.languageCode === 'VI' ? 'en' : 'vi')
+    },
+    onLanguageChange (event) {
+      this.languageCode = event.detail.toUpperCase()
     }
   }
 }
