@@ -121,6 +121,14 @@ html.theme-light {
   .dl-left {
     color: $l-text !important;
   }
+  .dl-left .dl-user {
+    background-color: #ffffff !important;
+    border-color: $l-border !important;
+    color: $l-text !important;
+  }
+  .dl-left .dl-user .text-gray-400 {
+    color: $l-text-3 !important;
+  }
   .dl-left .dl-item,
   .dl-left .dl-theme {
     color: $l-text !important;
