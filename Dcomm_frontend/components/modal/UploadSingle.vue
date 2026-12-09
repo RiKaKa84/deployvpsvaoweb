@@ -28,8 +28,8 @@
           v-show="false"
           ref="fileInput"
           type="file"
-          accept="image/jpeg,video/mp4"
-          multiple="false"
+          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+          :multiple="false"
           @change="uploadImage"
         >
       </div>
@@ -106,6 +106,7 @@ export default {
     },
     uploadImage (e) {
       const image = e.target.files
+      if (!image || !image.length) { return }
       const reader = new FileReader()
       reader.readAsDataURL(image[0])
       this.file = image[0]
