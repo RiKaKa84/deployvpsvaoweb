@@ -96,6 +96,13 @@ html.theme-light {
   .conversation .bg-\[\#263951\] {
     background-color: #e5e7eb !important;
   }
+  .conversation .bg-\[\#3a3b3c\] {
+    background-color: #dbeafe !important;
+    color: #1d4ed8 !important;
+  }
+  .conversation .bg-\[\#3a3b3c\]:hover {
+    background-color: #bfdbfe !important;
+  }
   .welcome-card {
     background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.10), rgba(236, 72, 153, 0.05) 60%, transparent) !important;
   }
