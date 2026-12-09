@@ -31,6 +31,7 @@ import { NotificationModule } from './modules/notification/notification.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { TokenModule } from './modules/token/token.module';
 import { PaypalModule } from './modules/paypal/paypal.module';
+import { SecurityModule } from './modules/security/security.module';
 @Module({
   imports: [
     EventEmitterModule.forRoot(),
@@ -77,7 +78,8 @@ import { PaypalModule } from './modules/paypal/paypal.module';
     NotificationModule,
     AdminModule,
     TokenModule,
-    PaypalModule
+    PaypalModule,
+    SecurityModule,
   ],
   controllers: [AppController],
   providers: [AppService],

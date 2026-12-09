@@ -104,6 +104,14 @@ export class RoleService {
     return { userId, roles: await this.getRolesByUserId(userId) };
   }
 
+  /** Danh sách user đang có một vai trò (vd: BANNED) */
+  async listUsersByRole(role: RoleEnum) {
+    return await this.RoleModel.find({ name: role, isDeleted: false })
+      .sort({ updatedAt: -1 })
+      .populate({ path: 'userId', select: 'email fullname avatar createdAt' })
+      .lean();
+  }
+
   async checkRoleAdminByUserId(userId: string) {
     return await this.RoleModel.findOne({
       userId,

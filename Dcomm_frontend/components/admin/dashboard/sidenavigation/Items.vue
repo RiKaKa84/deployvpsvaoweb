@@ -28,6 +28,10 @@
       <terminal-icon />
     </sidenav-item> -->
 
+    <sidenav-item title="Security" to="/admin/security">
+      <shield-icon />
+    </sidenav-item>
+
     <sidenav-item title="Recycle Bin" to="/admin/recycle-bin">
       <recycle-bin-icon />
     </sidenav-item>
@@ -49,6 +53,7 @@ import ServersIcon from './icons/Servers.vue'
 // import TerminalIcon from './icons/Terminal.vue'
 // import SettingsIcon from './icons/Settings.vue'
 import RecycleBinIcon from './icons/RecycleBin.vue'
+import ShieldIcon from '../../security/ShieldIcon.vue'
 // import DocumentationIcon from './icons/Documentation.vue'
 
 export default {
@@ -61,7 +66,8 @@ export default {
     ServersIcon,
     // TerminalIcon,
     // SettingsIcon,
-    RecycleBinIcon
+    RecycleBinIcon,
+    ShieldIcon
     // DocumentationIcon
   }
 }

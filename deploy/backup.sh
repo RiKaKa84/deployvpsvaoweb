@@ -55,4 +55,18 @@ if [ -n "${RCLONE_REMOTE:-}" ] && command -v rclone >/dev/null 2>&1; then
   rclone copy "$DEST" "$RCLONE_REMOTE/$TS" && log "Đã đẩy off-site: $RCLONE_REMOTE/$TS"
 fi
 
+# 8) Ghi trạng thái backup cho trang Admin (container đọc qua thư mục log)
+STATUS_FILE="$APP_DIR/logs/backend/backup-status.json"
+{
+  echo '{"updatedAt":"'"$(date -Iseconds)"'","items":['
+  first=1
+  for d in $(ls -1dt "$BACKUP_ROOT"/daily/* "$BACKUP_ROOT"/weekly/* 2>/dev/null | head -20); do
+    [ $first -eq 1 ] || echo ','
+    first=0
+    sz=$(du -sm "$d" | cut -f1)
+    echo '{"type":"'"$(basename "$(dirname "$d")")"'","name":"'"$(basename "$d")"'","sizeMB":'"$sz"',"time":"'"$(date -Iseconds -r "$d")"'"}'
+  done
+  echo ']}'
+} > "$STATUS_FILE" 2>/dev/null && chown 1000:1000 "$STATUS_FILE" 2>/dev/null || true
+
 log "Backup hoàn tất: $(du -sh "$DEST" | cut -f1)"

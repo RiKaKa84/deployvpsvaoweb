@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Put, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Request } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-guards';
@@ -33,6 +41,12 @@ export class RoleController {
 
   @Put('/set-role')
   async setRole(@Body() input: SetRoleDto, @Request() req: any) {
+    if (String(input.userId) === String(req.user?._id) && input.role === RoleEnum.BANNED) {
+      throw new BadRequestException('Không thể tự khóa tài khoản của chính mình.');
+    }
+    if (String(input.userId) === String(req.user?._id) && input.role === RoleEnum.ADMIN && !input.enabled) {
+      throw new BadRequestException('Không thể tự gỡ quyền ADMIN của chính mình.');
+    }
     const result = await this.roleService.setRole(
       input.userId,
       input.role,

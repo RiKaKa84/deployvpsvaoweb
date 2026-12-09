@@ -9,6 +9,10 @@
 #  Chạy tay:  sudo deploy/update.sh        (FORCE=1 để build lại dù không có commit mới)
 # =============================================================================
 set -euo pipefail
+# Chạy từ bản sao để `git pull` không thay đổi script đang chạy
+if [ -z "${DCOMM_UPDATE_COPY:-}" ]; then
+  cp "$0" /tmp/dcomm-update.sh && DCOMM_UPDATE_COPY=1 exec bash /tmp/dcomm-update.sh "$@"
+fi
 APP_DIR="${APP_DIR:-/opt/dcomm}"
 cd "$APP_DIR"
 log() { echo "[$(date '+%F %T')] $*"; }

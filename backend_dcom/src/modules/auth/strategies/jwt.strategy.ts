@@ -24,6 +24,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!userFound || !userFound._id) {
       throw new UnauthorizedException('UNAUTHORIZED');
     }
+    // Token phát hành trước lần "đăng xuất mọi thiết bị" / đổi mật khẩu → hết hiệu lực
+    const revokedAt: any = (userFound as any).sessionsRevokedAt;
+    if (revokedAt && (payload as any).iat && (payload as any).iat < Math.floor(new Date(revokedAt).getTime() / 1000)) {
+      throw new UnauthorizedException('Phiên đăng nhập đã hết hiệu lực.');
+    }
     // Tài khoản bị admin khóa (role BANNED) không được gọi API
     if (await this.roleService.isBanned(String(payload._id))) {
       throw new ForbiddenException('Tài khoản đã bị khóa.');

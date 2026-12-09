@@ -117,6 +117,14 @@ export class UsersService {
     });
     return user.toObject();
   }
+  /** Đăng xuất mọi thiết bị: token cũ hơn mốc này bị từ chối */
+  async revokeSessions(userId: string) {
+    return await this.UserModel.updateOne(
+      { _id: userId },
+      { $set: { sessionsRevokedAt: new Date() } },
+    );
+  }
+
   async findUserById(userId: string): Promise<IUser> {
     return await this.UserModel.findOne({
       _id: userId,

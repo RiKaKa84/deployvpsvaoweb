@@ -68,6 +68,12 @@ const UserSchema = new mongoose.Schema(
       required: false,
       default: null,
     },
+    // Mọi token phát hành trước mốc này bị vô hiệu (đăng xuất mọi thiết bị)
+    sessionsRevokedAt: {
+      type: Date,
+      required: false,
+      default: null,
+    },
   },
   { timestamps: true, collection: USER_MODEL },
 );

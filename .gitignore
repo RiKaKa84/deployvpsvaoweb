@@ -7,3 +7,4 @@ dist/
 *.log
 push-to-github.bat
 push-update.bat
+*.tgz

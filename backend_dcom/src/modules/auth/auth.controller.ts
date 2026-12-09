@@ -11,6 +11,7 @@ import { UserSigninDto } from './dtos/user-signin.dto';
 import { JwtAuthGuard } from './guards/jwt-guards';
 import { TokenService } from './token.service';
 import { VerifyOtpDto } from '../otp/dtos/verify-otp.dto';
+import { requestMeta } from 'src/common/logger/app-logger.service';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -26,8 +27,16 @@ export class AuthController {
   }
 
   @Post('/signin')
-  async signin(@Body() userSigninInput: UserSigninDto) {
-    return await this.authService.signin(userSigninInput);
+  async signin(@Body() userSigninInput: UserSigninDto, @Request() req: any) {
+    return await this.authService.signin(userSigninInput, requestMeta(req));
+  }
+
+  /** Đăng xuất khỏi mọi thiết bị (vô hiệu mọi access/refresh token hiện có) */
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post('/logout-all')
+  async logoutAll(@Request() req: any) {
+    return await this.authService.logoutAll(req.user._id, requestMeta(req));
   }
 
   @Post('/logout')
@@ -44,8 +53,14 @@ export class AuthController {
     return await this.authService.sendMailOtp(sendMailOtpInput);
   }
   @Post('/forgot-password')
-  async forgotPassword(@Body() forgotPasswordInput: ForgotPasswordDto) {
-    return await this.authService.forgotPassword(forgotPasswordInput);
+  async forgotPassword(
+    @Body() forgotPasswordInput: ForgotPasswordDto,
+    @Request() req: any,
+  ) {
+    return await this.authService.forgotPassword(
+      forgotPasswordInput,
+      requestMeta(req),
+    );
   }
 
   @ApiBearerAuth()
@@ -58,6 +73,7 @@ export class AuthController {
     return await this.authService.changePassword(
       req.user._id,
       changePasswordInput,
+      requestMeta(req),
     );
   }
 

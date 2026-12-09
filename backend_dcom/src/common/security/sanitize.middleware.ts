@@ -7,6 +7,17 @@ import { AppLogger, clientIp } from '../logger/app-logger.service';
  * Đồng thời chặn prototype pollution (__proto__, constructor, prototype).
  */
 const FORBIDDEN = ['__proto__', 'constructor', 'prototype'];
+// Trường chứa HTML do người dùng nhập (bài viết, bình luận, tin nhắn)
+const HTML_FIELDS = ['content', 'description', 'aboutMe', 'text', 'message'];
+
+/** Lớp phòng thủ XSS phía server (frontend còn lọc thêm bằng v-safe-html) */
+function stripDangerousHtml(v: string): string {
+  return v
+    .replace(/<\s*(script|iframe|object|embed|style|link|meta|base)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+    .replace(/<\s*(script|iframe|object|embed|style|link|meta|base)[^>]*\/?>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(href|src)\s*=\s*("|')\s*javascript:[^"']*\2/gi, '$1="#"');
+}
 
 function clean(value: any, found: string[], depth = 0): any {
   if (depth > 10 || value === null || typeof value !== 'object') return value;
@@ -15,6 +26,10 @@ function clean(value: any, found: string[], depth = 0): any {
     if (key.startsWith('$') || key.includes('.') || FORBIDDEN.includes(key)) {
       found.push(key);
       delete value[key];
+    } else if (typeof value[key] === 'string' && HTML_FIELDS.includes(key)) {
+      const cleaned = stripDangerousHtml(value[key]);
+      if (cleaned !== value[key]) found.push(`xss:${key}`);
+      value[key] = cleaned;
     } else {
       value[key] = clean(value[key], found, depth + 1);
     }

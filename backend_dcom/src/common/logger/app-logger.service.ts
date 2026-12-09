@@ -81,9 +81,21 @@ export class AppLogger implements LoggerService {
     }
   }
 
-  /** Ghi sự kiện bảo mật (audit trail) */
+  private static auditSink: ((event: string, data: Record<string, any>) => void) | null = null;
+
+  /** Đăng ký nơi lưu thêm sự kiện audit (SecurityService → MongoDB) */
+  static setAuditSink(fn: (event: string, data: Record<string, any>) => void) {
+    AppLogger.auditSink = fn;
+  }
+
+  /** Ghi sự kiện bảo mật (audit trail): file audit.log + MongoDB */
   static audit(event: string, data: Record<string, any> = {}) {
     AppLogger.write('audit', 'info', { event, ...data });
+    try {
+      if (AppLogger.auditSink) AppLogger.auditSink(event, maskSensitive(data));
+    } catch {
+      /* không để lỗi lưu log ảnh hưởng request */
+    }
   }
 
   log(message: any, context?: string) {
@@ -102,6 +114,15 @@ export class AppLogger implements LoggerService {
   verbose(message: any, context?: string) {
     this.debug(message, context);
   }
+}
+
+/** IP, trình duyệt, quốc gia của request (dùng cho lịch sử đăng nhập) */
+export function requestMeta(req: any) {
+  return {
+    ip: clientIp(req),
+    userAgent: req?.headers?.['user-agent'],
+    country: req?.headers?.['cf-ipcountry'],
+  };
 }
 
 /** Lấy IP thật của client khi đi qua Cloudflare + Nginx */

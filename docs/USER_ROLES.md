@@ -38,6 +38,12 @@ curl -X PUT https://api.<domain>/role/set-role \
   -d '{"userId":"6571...","role":"BANNED","enabled":true}'
 ```
 
+## Phiên đăng nhập
+
+- **Đăng xuất mọi thiết bị** (`POST /auth/logout-all`, nút trong trang Bảo mật): ghi mốc `sessionsRevokedAt` và vô hiệu refresh token. Mọi access token phát hành trước mốc đó bị `JwtStrategy` từ chối.
+- **Đổi / đặt lại mật khẩu** cũng tự đăng xuất mọi thiết bị.
+- Admin khóa/mở khóa tài khoản ngay trên trang **Nhật ký bảo mật** (`/admin/security`). Admin không thể tự khóa mình hoặc tự gỡ quyền ADMIN của mình.
+
 ## Tài khoản demo
 
 | Vai trò | Email | Mật khẩu |

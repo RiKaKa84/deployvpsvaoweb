@@ -76,7 +76,7 @@ Nội dung hiển thị/hướng dẫn cho người dùng:
 |---|---|
 | A01 Broken Access Control | `JwtAuthGuard` + `RolesGuard` (ADMIN), chặn tài khoản `BANNED`, API `/role` chỉ dành cho admin |
 | A02 Cryptographic Failures | HTTPS bắt buộc (Cloudflare + HSTS), bcrypt, JWT secret ngẫu nhiên 48 byte |
-| A03 Injection | `ValidationPipe` + DTO, `SanitizeMiddleware` lọc toán tử `$`, Cloudflare Managed Rules |
+| A03 Injection | `ValidationPipe` + DTO, `SanitizeMiddleware` lọc toán tử `$` và thẻ/thuộc tính HTML nguy hiểm, frontend hiển thị nội dung qua `v-safe-html` (whitelist) thay cho `v-html` để chống XSS, Cloudflare Managed Rules |
 | A04 Insecure Design | Rate limit 3 lớp (Cloudflare → Nginx → backend), OTP hết hạn 5 phút |
 | A05 Security Misconfiguration | Swagger tắt trên production, port nội bộ bind 127.0.0.1, header bảo mật, `server_tokens off` |
 | A06 Vulnerable Components | Dependabot, `npm audit` (GitHub Actions), `update.sh` hằng tuần, unattended-upgrades |

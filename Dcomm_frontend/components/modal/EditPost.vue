@@ -217,7 +217,7 @@
                 </div>
               </div>
             </div>
-            <div class="p-2 mb-2" v-html="post.originPost.normal.content" />
+            <div class="p-2 mb-2" v-safe-html="post.originPost.normal.content" />
           </div>
         </div>
       </div>

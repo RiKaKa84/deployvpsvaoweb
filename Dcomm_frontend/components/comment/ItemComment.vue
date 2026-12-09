@@ -16,7 +16,7 @@
           <p class="cursor-pointer font-medium">
             {{ comment?.owner?.fullname }}
           </p>
-          <div v-if="comment && comment.content && !isEditComment" class="font-light text-comment" v-html="content" />
+          <div v-if="comment && comment.content && !isEditComment" class="font-light text-comment" v-safe-html="content" />
           <div v-if="isEditComment===true">
             <div
               ref="textareaEditComment"
@@ -25,7 +25,7 @@
               @input="resize()"
               @keyup.ctrl.enter="breakLine"
               @keydown.enter.exact="onSubmit"
-              v-html="comment?.content"
+              v-safe-html="comment?.content"
             />
           </div>
         </div>

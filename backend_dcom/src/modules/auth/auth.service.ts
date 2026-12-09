@@ -64,7 +64,7 @@ export class AuthService {
     });
   }
 
-  async signin(userSigninInput: UserSigninDto) {
+  async signin(userSigninInput: UserSigninDto, meta: Record<string, any> = {}) {
     const userFound = await this.userService.findUserByEmail(
       userSigninInput.email.trim().toLocaleLowerCase(),
     );
@@ -72,6 +72,7 @@ export class AuthService {
     const LOGIN_FAILED = 'Email hoặc mật khẩu không đúng.';
     if (!userFound || !userFound._id) {
       AppLogger.audit('LOGIN_FAILED', {
+        ...meta,
         email: userSigninInput.email,
         reason: 'EMAIL_NOT_FOUND',
       });
@@ -84,6 +85,7 @@ export class AuthService {
     );
     if (!isPassword) {
       AppLogger.audit('LOGIN_FAILED', {
+        ...meta,
         email: userFound.email,
         userId: userFound._id,
         reason: 'WRONG_PASSWORD',
@@ -91,7 +93,11 @@ export class AuthService {
       throw new HttpException(LOGIN_FAILED, HttpStatus.BAD_REQUEST);
     }
     if (await this.roleService.isBanned(String(userFound._id))) {
-      AppLogger.audit('LOGIN_BLOCKED_BANNED', { userId: userFound._id });
+      AppLogger.audit('LOGIN_BLOCKED_BANNED', {
+        ...meta,
+        userId: userFound._id,
+        email: userFound.email,
+      });
       throw new HttpException('Tài khoản đã bị khóa.', HttpStatus.FORBIDDEN);
     }
 
@@ -134,6 +140,7 @@ export class AuthService {
       isAdmin = true;
     }
     AppLogger.audit('LOGIN_SUCCESS', {
+      ...meta,
       userId: userFound._id,
       email: userFound.email,
       isAdmin,
@@ -154,7 +161,10 @@ export class AuthService {
     });
   }
 
-  async forgotPassword(forgotPasswordInput: ForgotPasswordDto) {
+  async forgotPassword(
+    forgotPasswordInput: ForgotPasswordDto,
+    meta: Record<string, any> = {},
+  ) {
     const { email, otp, newPassword } = forgotPasswordInput;
     const userFound = await this.userService.findUserByEmail(email);
     if (!userFound || !userFound._id) {
@@ -168,7 +178,7 @@ export class AuthService {
       throw new BadRequestException('Cannot found otp.');
     }
     if (otp !== otpFound.otp) {
-      AppLogger.audit('OTP_INCORRECT', { userId: userFound._id });
+      AppLogger.audit('OTP_INCORRECT', { ...meta, userId: userFound._id, email: userFound.email });
       throw new BadRequestException('Otp incorrect.');
     }
     const otpDate = new Date(otpFound['createdAt']).getTime();
@@ -184,7 +194,10 @@ export class AuthService {
       throw new BadRequestException('Cannot forgot password.');
     }
     await this.otpService.deleteOtpByUserId(userFound._id, OTP.FORGOT, otp);
-    AppLogger.audit('PASSWORD_RESET', { userId: userFound._id });
+    // Đặt lại mật khẩu → đăng xuất mọi thiết bị đang đăng nhập
+    await this.userService.revokeSessions(userFound._id);
+    await this.tokenService.revokeAll(userFound._id);
+    AppLogger.audit('PASSWORD_RESET', { ...meta, userId: userFound._id, email: userFound.email });
     return CommonReturn({
       status: EReturnStatus.SUCCESS,
       statusCode: HttpStatus.OK,
@@ -244,7 +257,11 @@ export class AuthService {
     return createOtpDoc;
   }
 
-  async changePassword(userId: string, changePasswordInput: ChangePasswordDto) {
+  async changePassword(
+    userId: string,
+    changePasswordInput: ChangePasswordDto,
+    meta: Record<string, any> = {},
+  ) {
     const userFound = await this.userService.findUserById(userId);
     if (!userFound) {
       throw new BadRequestException('User not found.');
@@ -255,7 +272,7 @@ export class AuthService {
       userFound['password'],
     );
     if (!checkPassword) {
-      AppLogger.audit('CHANGE_PASSWORD_FAILED', { userId });
+      AppLogger.audit('CHANGE_PASSWORD_FAILED', { ...meta, userId, email: userFound.email });
       throw new BadRequestException('current password incorrect.');
     }
     const changePass = await this.userService.updatePasswordByUserId(
@@ -265,12 +282,31 @@ export class AuthService {
     if (!changePass) {
       throw new BadRequestException('Changs password failed.');
     }
-    AppLogger.audit('PASSWORD_CHANGED', { userId });
+    // Đổi mật khẩu → đăng xuất mọi thiết bị khác
+    await this.userService.revokeSessions(userId);
+    await this.tokenService.revokeAll(userId);
+    AppLogger.audit('PASSWORD_CHANGED', { ...meta, userId, email: userFound.email });
     return CommonReturn({
       status: EReturnStatus.SUCCESS,
       statusCode: HttpStatus.OK,
       data: { user: { _id: changePass['_id'], email: changePass['email'] } },
       message: 'Change password successully.',
+    });
+  }
+
+  async logoutAll(userId: string, meta: Record<string, any> = {}) {
+    const userFound = await this.userService.findUserById(userId);
+    if (!userFound) {
+      throw new BadRequestException('User not found.');
+    }
+    await this.userService.revokeSessions(userId);
+    await this.tokenService.revokeAll(userId);
+    AppLogger.audit('SESSIONS_REVOKED', { ...meta, userId, email: userFound.email });
+    return CommonReturn({
+      status: EReturnStatus.SUCCESS,
+      statusCode: HttpStatus.OK,
+      data: {},
+      message: 'Đã đăng xuất khỏi mọi thiết bị.',
     });
   }
 

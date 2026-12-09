@@ -10,6 +10,7 @@ import Conversation from '@/api/conversation'
 import Token from '@/api/token'
 import Notification from '~/api/notification'
 import Admin from '~/api/admin'
+import Security from '~/api/security'
 
 export default (context, inject) => {
   // Initialize API factories
@@ -25,7 +26,8 @@ export default (context, inject) => {
     conversation: Conversation(context.$axios),
     token: Token(context.$axios),
     notification: Notification(context.$axios),
-    admin: Admin(context.$axios)
+    admin: Admin(context.$axios),
+    security: Security(context.$axios)
   }
 
   // Inject $api

@@ -53,9 +53,9 @@ services:
     networks:
       - dcomm-net
 
-  # Tự động tạo bucket khi khởi động lần đầu
+  # Tự động tạo bucket + nạp ảnh đại diện mặc định (avatars/defaultavatar.jpg)
   minio-init:
-    image: cgr.dev/chainguard/minio:latest
+    image: minio/mc:latest
     container_name: dcomm-minio-init
     depends_on:
       - minio
@@ -63,12 +63,14 @@ services:
       - MINIO_ROOT_USER=${MINIO_ROOT_USER:-minioadmin}
       - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-minioadmin123}
       - BUCKETS=${BUCKETS:-dcomm}
+    volumes:
+      - ./deploy/seed:/seed:ro
     entrypoint: >
       /bin/sh -c "
-        sleep 5;
-        mc alias set local http://minio:9000 $${MINIO_ROOT_USER} $${MINIO_ROOT_PASSWORD};
+        for i in 1 2 3 4 5 6 7 8 9 10; do mc alias set local http://minio:9000 $${MINIO_ROOT_USER} $${MINIO_ROOT_PASSWORD} && break; sleep 3; done;
         mc mb --ignore-existing local/$${BUCKETS};
         mc anonymous set download local/$${BUCKETS};
+        mc cp /seed/defaultavatar.jpg local/$${BUCKETS}/avatars/defaultavatar.jpg;
         echo 'Bucket ready.';
       "
     networks:

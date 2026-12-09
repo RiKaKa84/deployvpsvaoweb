@@ -57,8 +57,8 @@
           <div> <span class="nav_item ">People</span></div>
         </div>
       </nuxt-link>
-      <!-- <nuxt-link to="/user-setting/changePassword" tag="a" class="nav_left-menu">
-        <div ref="home" class="flex" :class="$route.path === '/follow' ? 'focus_item_nav' : ''">
+      <nuxt-link to="/user-setting/security" tag="a" class="nav_left-menu">
+        <div ref="security" class="flex" :class="$route.path.split('/')[2] === 'security' ? 'focus_item_nav' : ''">
           <div>
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -72,9 +72,9 @@
               <path d="M9.5 6.5a1.5 1.5 0 0 1-1 1.415l.385 1.99a.5.5 0 0 1-.491.595h-.788a.5.5 0 0 1-.49-.595l.384-1.99a1.5 1.5 0 1 1 2-1.415z" />
             </svg>
           </div>
-          <div> <span class="nav_item ">Security</span></div>
+          <div> <span class="nav_item ">Bảo mật</span></div>
         </div>
-      </nuxt-link> -->
+      </nuxt-link>
     </nav>
   </div>
 </template>

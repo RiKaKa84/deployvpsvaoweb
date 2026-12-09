@@ -123,6 +123,14 @@ export class TokenService {
     );
   }
 
+  /** Vô hiệu mọi refresh token của user */
+  async revokeAll(userId: string) {
+    return await this.RefreshTokenModel.updateMany(
+      { userId, isDeleted: { $ne: true } },
+      { $set: { isDeleted: true } },
+    );
+  }
+
   async refreshToken(refreshTokenInput: RefreshTokenDto) {
     const decode = await this.decode(refreshTokenInput.refreshToken);
     const userId = decode['_id'];

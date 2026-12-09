@@ -160,7 +160,7 @@
                 </div>
               </div>
             </div>
-            <div class="p-2 mb-2" v-html="postShare.normal.content" />
+            <div class="p-2 mb-2" v-safe-html="postShare.normal.content" />
           </div>
         </div>
       </div>

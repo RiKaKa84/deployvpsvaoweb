@@ -30,6 +30,17 @@ Mọi log ứng dụng ở dạng **JSON Lines**, mỗi dòng một sự kiện,
 | `UPLOAD_REJECTED` / `FILE_UPLOADED` | Upload bị từ chối / thành công |
 | `WS_INVALID_TOKEN` | Kết nối socket với token giả/hết hạn |
 
+## Lưu vào MongoDB & giao diện xem log
+
+Mỗi sự kiện audit còn được lưu vào collection `security_events` (tự xóa sau 180 ngày, TTL index), dùng cho 2 giao diện:
+
+| Giao diện | Đường dẫn | Ai xem |
+|---|---|---|
+| Bảo mật tài khoản | `/user-setting/security` | Người dùng: điểm an toàn, lần đăng nhập trước, thiết bị đã đăng nhập, lịch sử hoạt động, đổi mật khẩu có đồng hồ độ mạnh, nút **Đăng xuất mọi thiết bị** |
+| Nhật ký bảo mật | `/admin/security` | ADMIN: thẻ thống kê, biểu đồ đăng nhập/mối đe dọa theo giờ/ngày, top IP đáng ngờ, top tài khoản bị dò mật khẩu, bảng sự kiện có lọc, khóa/mở khóa tài khoản, trạng thái hệ thống và bản sao lưu gần nhất |
+
+API: `GET /security/me/summary`, `GET /security/me/events`, `POST /auth/logout-all`, `GET /security/admin/events|stats|system|banned` (ADMIN).
+
 ## Lưu trữ & xoay vòng
 
 - `logrotate` (`/etc/logrotate.d/dcomm`): xoay hằng ngày, giữ **30 ngày**, nén gzip.

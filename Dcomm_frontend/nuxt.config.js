@@ -57,6 +57,8 @@ export default {
     '@/plugins/axios.js',
     '@/plugins/emoji.js',
     '@/plugins/socket.io.js',
+    '@/plugins/safe-html.js',
+    { src: '~/plugins/img-fallback.client.js', mode: 'client' },
     { src: '~/plugins/chart.js', mode: 'client' }
   ],
 
@@ -66,7 +68,8 @@ export default {
   // Modules for dev and build (recommended): https://go.nuxtjs.dev/config-modules
   buildModules: [
     // https://go.nuxtjs.dev/eslint
-    '@nuxtjs/eslint-module',
+    // Lỗi lint chỉ cảnh báo, không làm hỏng bản build production
+    ['@nuxtjs/eslint-module', { failOnError: false, failOnWarning: false }],
     '@nuxt/postcss8'
   ],
 

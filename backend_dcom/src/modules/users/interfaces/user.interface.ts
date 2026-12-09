@@ -11,6 +11,7 @@ export interface IUser {
   readonly password?: string;
   readonly gender?: string;
   readonly isDeleted?: boolean;
+  readonly sessionsRevokedAt?: Date | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
