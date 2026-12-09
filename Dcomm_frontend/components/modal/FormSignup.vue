@@ -33,8 +33,11 @@
     </a-form-model>
 
     <a-form-model v-if="isShowLayoutOtp" ref="ruleForm2" :model="ruleForm2" :rules="rules2" class="w-full text-white max-w-[100%]">
+      <div class="text-sm mb-4" style="color:#838487">
+        Mã gồm 6 chữ số đã được gửi tới <b class="text-white">{{ ruleForm.email }}</b>. Nếu chưa thấy, hãy kiểm tra cả mục <b>Spam</b>.
+      </div>
       <a-form-model-item has-feedback label="Otp" prop="otp">
-        <a-input v-model="ruleForm2.otp" placeholder="Enter a code..." />
+        <a-input v-model="ruleForm2.otp" :max-length="6" inputmode="numeric" autocomplete="one-time-code" placeholder="Nhập mã 6 chữ số..." />
       </a-form-model-item>
       <a-form-model-item has-feedback label="Password" prop="pass" class="login-pass">
         <a-input v-model="ruleForm2.pass" :type="typeInput" autocomplete="off" placeholder="Write here...">
@@ -43,9 +46,16 @@
         </a-input>
       </a-form-model-item>
       <a-form-model-item class="flex justify-center flex-col mx-0 text-center">
-        <button class="mt-4 text-base px-6 py-[12px] w-full  text-white font-semibold rounded-md hover:bg-indigo-600 transition-all bg-indigo-500 shadow-lg shadow-indigo-500/50" @click="submitForm2('ruleForm2')">
-          Sign up
-        </button>
+        <a-spin :spinning="spinningSignup" :delay="delayTime" size="default" class="h-full">
+          <button class="mt-4 text-base px-6 py-[12px] w-full  text-white font-semibold rounded-md hover:bg-indigo-600 transition-all bg-indigo-500 shadow-lg shadow-indigo-500/50" @click="submitForm2('ruleForm2')">
+            Sign up
+          </button>
+        </a-spin>
+        <div class="flex justify-between items-center text-sm mt-4">
+          <span class="cursor-pointer hover:text-white" style="color:#838487" @click="backToInfo">← Đổi email</span>
+          <span v-if="countdown > 0" style="color:#838487">Gửi lại mã sau {{ countdown }}s</span>
+          <span v-else class="cursor-pointer text-indigo-400 hover:text-indigo-300" @click="resendOtp">Gửi lại mã</span>
+        </div>
       </a-form-model-item>
     </a-form-model>
   </div>
@@ -125,6 +135,9 @@ export default {
       isShowLayoutOtp: false,
       isShowPassword: false,
       spinning: false,
+      spinningSignup: false,
+      countdown: 0,
+      timer: null,
       delayTime: 200,
       typeInput: 'password',
       ruleForm: {
@@ -151,60 +164,82 @@ export default {
       }
     }
   },
+  beforeDestroy () {
+    clearInterval(this.timer)
+  },
   methods: {
     submitForm (formName) {
       this.$refs[formName].validate(async (valid) => {
-        try {
-          if (valid) {
-            this.spinning = true
-            await this.$api.auth.sentMailOtp({ email: this.ruleForm.email, type: 'SIGNUP' })
-            this.spinning = false
-            this.$toast.success('Otp has been sent to your email.')
-            this.isShowLayoutOtp = true
-          } else {
-            return false
-          }
-        } catch (err) {
-          this.spinning = false
-          const message = err && err.data
-            ? err.data.message
-            : 'Cannot send OTP. Please try again.'
-          this.$toast.error(message, { timeout: 1500 })
-        }
+        if (!valid) { return false }
+        await this.requestOtp(true)
       })
+    },
+    // Gửi (hoặc gửi lại) mã OTP về email
+    async requestOtp (firstTime) {
+      try {
+        this.spinning = true
+        await this.$api.auth.sentMailOtp({ email: this.ruleForm.email, type: 'SIGNUP' })
+        this.$toast.success('Mã OTP đã được gửi tới email của bạn.')
+        this.isShowLayoutOtp = true
+        this.startCountdown(60)
+      } catch (err) {
+        const message = err && err.data && err.data.message
+          ? err.data.message
+          : 'Không gửi được mã OTP. Vui lòng thử lại.'
+        this.$toast.error(message, { timeout: 3000 })
+        // Server báo phải đợi (429): vẫn cho nhập mã đã gửi trước đó
+        if (!firstTime && err && err.data && err.data.retryAfter) {
+          this.startCountdown(err.data.retryAfter)
+        }
+      } finally {
+        this.spinning = false
+      }
+    },
+    resendOtp () {
+      if (this.countdown > 0) { return }
+      this.requestOtp(false)
+    },
+    startCountdown (seconds) {
+      clearInterval(this.timer)
+      this.countdown = seconds
+      this.timer = setInterval(() => {
+        this.countdown -= 1
+        if (this.countdown <= 0) { clearInterval(this.timer) }
+      }, 1000)
+    },
+    backToInfo () {
+      clearInterval(this.timer)
+      this.countdown = 0
+      this.ruleForm2.otp = ''
+      this.isShowLayoutOtp = false
     },
     submitForm2 (formName) {
       this.$refs[formName].validate(async (valid) => {
+        if (!valid) {
+          this.$toast.error('Vui lòng nhập đủ mã OTP và mật khẩu hợp lệ.')
+          return false
+        }
         try {
-          if (valid) {
-            const verifyOtp = {
-              otp: this.ruleForm2.otp,
-              email: this.ruleForm.email,
-              type: 'SIGNUP'
-            }
-            await this.$api.auth.verifyOtp(verifyOtp)
-            let genderUser = 'MALE'
-            if (this.ruleForm.gender) {
-              genderUser = this.ruleForm.gender
-            }
-            const signupParam = {
-              firstName: this.ruleForm.firstName,
-              lastName: this.ruleForm.lastName,
-              email: this.ruleForm.email,
-              password: this.ruleForm2.pass,
-              gender: genderUser
-            }
-            await this.$api.auth.signup(signupParam)
-            this.$toast.success('Sign up successfully.')
-            this.$router.push('/auth/login')
-          } else {
-            this.$toast.error('Sign up error')
-            return false
+          this.spinningSignup = true
+          const signupParam = {
+            firstName: this.ruleForm.firstName,
+            lastName: this.ruleForm.lastName,
+            email: this.ruleForm.email,
+            password: this.ruleForm2.pass,
+            gender: this.ruleForm.gender || 'MALE',
+            // Server kiểm tra lại OTP khi tạo tài khoản
+            otp: String(this.ruleForm2.otp || '').trim()
           }
+          await this.$api.auth.signup(signupParam)
+          this.$toast.success('Đăng ký thành công.')
+          this.$router.push('/auth/login')
         } catch (err) {
-          if (err.data && err.data.message) {
-            this.$toast.error(err.data.message, { timeout: 1500 })
-          }
+          const message = err && err.data && err.data.message
+            ? err.data.message
+            : 'Đăng ký thất bại. Vui lòng thử lại.'
+          this.$toast.error(Array.isArray(message) ? message.join(', ') : message, { timeout: 3000 })
+        } finally {
+          this.spinningSignup = false
         }
       })
     },

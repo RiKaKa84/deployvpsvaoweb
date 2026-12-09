@@ -1,41 +1,133 @@
 import { MailerService } from '@nestjs-modules/mailer';
-import { Injectable } from '@nestjs/common';
-import { join } from 'path';
-import { EmailDto } from './dtos/Email.dto';
+import {
+  Injectable,
+  OnModuleInit,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { AppLogger } from 'src/common/logger/app-logger.service';
+
+const PURPOSE_TEXT: Record<string, { subject: string; title: string }> = {
+  SIGNUP: {
+    subject: 'Mã xác thực đăng ký tài khoản DCOMM',
+    title: 'Xác thực đăng ký tài khoản',
+  },
+  FORGOT: {
+    subject: 'Mã đặt lại mật khẩu DCOMM',
+    title: 'Đặt lại mật khẩu',
+  },
+  WITHDRAW: {
+    subject: 'Mã xác thực giao dịch DCOMM',
+    title: 'Xác thực giao dịch',
+  },
+};
+
+/** Chuyển mã lỗi SMTP thành gợi ý dễ hiểu cho người quản trị (chỉ ghi log, không trả cho client) */
+function explainSmtpError(err: any): string {
+  const code = err?.code;
+  const resp = String(err?.response || err?.message || '');
+  if (code === 'EAUTH' || /535|Username and Password not accepted/i.test(resp)) {
+    return 'Sai USER_EMAIL/PASS_EMAIL. Gmail cần App Password 16 ký tự (bật xác minh 2 bước), không dùng mật khẩu đăng nhập.';
+  }
+  if (code === 'ETIMEDOUT' || code === 'ECONNECTION' || code === 'ESOCKET') {
+    return 'Không kết nối được SMTP — VPS có thể chặn cổng 587. Thử SMTP_PORT=465 và SMTP_SECURE=true, hoặc dùng nhà cung cấp SMTP khác.';
+  }
+  if (code === 'ENOTFOUND' || code === 'EDNS') {
+    return 'Không phân giải được tên miền SMTP — kiểm tra SMTP_HOST và DNS của VPS.';
+  }
+  if (code === 'ENETUNREACH') {
+    return 'VPS không có đường ra mạng cho địa chỉ SMTP (thường là IPv6).';
+  }
+  return 'Lỗi SMTP không xác định — xem trường "message" trong error.log.';
+}
+
+const maskEmail = (e: string) => e.replace(/^(.).*(@.*)$/, '$1***$2');
 
 @Injectable()
-export class MailService {
+export class MailService implements OnModuleInit {
   constructor(private readonly mailerService: MailerService) {}
 
-  async sendMail(emailInput: EmailDto) {
-    return await this.mailerService.sendMail({
-      to: emailInput.email, // list of receivers
-      from: process.env.USER_EMAIL, // sender address
-      subject: 'OTP', // Subject line
-      template: './confirmation.hbs',
-      context: {
-        otp: '137179',
-        url: 'iahdiahdi',
-      },
-    });
+  isConfigured(): boolean {
+    return !!(process.env.USER_EMAIL?.trim() && process.env.PASS_EMAIL?.trim());
   }
-  async sendMailForgotPass(emailInput: EmailDto, otp: string) {
+
+  /** Kiểm tra SMTP ngay khi khởi động để lỗi cấu hình hiện lên log, không đợi người dùng đăng ký mới biết */
+  async onModuleInit() {
+    if (!this.isConfigured()) {
+      AppLogger.write('app', 'warn', {
+        context: 'MailService',
+        message:
+          'SMTP CHƯA cấu hình (USER_EMAIL / PASS_EMAIL trống) — không thể gửi OTP. Chạy: sudo bash deploy/setup-mail.sh',
+      });
+      return;
+    }
     try {
-      return await this.mailerService.sendMail({
-        to: emailInput.email, // list of receivers
-        from: process.env.USER_EMAIL, // sender address
-        subject: 'OTP', // Subject line
+      await (this.mailerService as any).transporter.verify();
+      AppLogger.write('app', 'info', {
+        context: 'MailService',
+        message: `SMTP sẵn sàng (${process.env.SMTP_HOST || 'smtp.gmail.com'}:${process.env.SMTP_PORT || 587}, tài khoản ${maskEmail(process.env.USER_EMAIL!)})`,
+      });
+    } catch (err) {
+      AppLogger.write('error', 'error', {
+        context: 'MailService',
+        message: `SMTP verify thất bại: ${err?.message}`,
+        code: err?.code,
+        hint: explainSmtpError(err),
+      });
+    }
+  }
+
+  /**
+   * Gửi email chứa mã OTP. Thất bại → ném 503 (KHÔNG giả vờ đã gửi) để
+   * người dùng biết và hệ thống huỷ mã vừa tạo. Không bao giờ ghi mã OTP ra log.
+   */
+  async sendOtpMail(email: string, otp: string, purpose: string, ttlSeconds = 300) {
+    if (!this.isConfigured()) {
+      // Chỉ cho phép chạy thử cục bộ không có SMTP; production luôn báo lỗi
+      if (process.env.NODE_ENV !== 'production') {
+        // eslint-disable-next-line no-console
+        console.warn(`[DEV] SMTP chưa cấu hình — OTP ${purpose} cho ${email}: ${otp}`);
+        return { accepted: [email], devMode: true };
+      }
+      AppLogger.write('error', 'error', {
+        context: 'MailService',
+        message: 'Không gửi được OTP: USER_EMAIL / PASS_EMAIL chưa được cấu hình.',
+        to: maskEmail(email),
+      });
+      throw new ServiceUnavailableException(
+        'Hệ thống gửi email chưa được cấu hình. Vui lòng liên hệ quản trị viên.',
+      );
+    }
+
+    const text = PURPOSE_TEXT[purpose] || PURPOSE_TEXT.SIGNUP;
+    try {
+      const info = await this.mailerService.sendMail({
+        to: email,
+        subject: text.subject,
         template: './confirmation.hbs',
         context: {
           otp,
+          title: text.title,
+          minutes: Math.round(ttlSeconds / 60),
+          year: new Date().getFullYear(),
         },
       });
-    } catch (error) {
-      console.warn(
-        `SMTP OTP delivery failed for ${emailInput.email}: ${error.message}`,
+      if (!info?.accepted?.length) {
+        throw new Error(`SMTP từ chối địa chỉ nhận: ${JSON.stringify(info?.rejected)}`);
+      }
+      AppLogger.audit('OTP_EMAIL_SENT', { purpose, to: maskEmail(email) });
+      return info;
+    } catch (err) {
+      AppLogger.write('error', 'error', {
+        context: 'MailService',
+        message: `Gửi OTP ${purpose} tới ${maskEmail(email)} thất bại: ${err?.message}`,
+        code: err?.code,
+        responseCode: err?.responseCode,
+        hint: explainSmtpError(err),
+      });
+      AppLogger.audit('OTP_EMAIL_FAILED', { purpose, to: maskEmail(email), code: err?.code });
+      throw new ServiceUnavailableException(
+        'Không gửi được email OTP lúc này. Vui lòng thử lại sau ít phút.',
       );
-      console.warn(`Local signup OTP for ${emailInput.email}: ${otp}`);
-      return { accepted: [emailInput.email], fallback: true };
     }
   }
 }

@@ -26,7 +26,7 @@ import { ForgotPasswordDto } from './dtos/forgot-password.dto';
 import { SendMailOtpDto } from './dtos/send-mail-otp.dto';
 import { MailService } from '../mail/mail.service';
 import { OtpService } from '../otp/otp.service';
-import { CreateOtpDto } from '../otp/dtos/create-otp.dto';
+import { timingSafeEqual } from 'crypto';
 import { OTP } from '../otp/enums/otp.enum';
 import { ChangePasswordDto } from './dtos/change-password.dto';
 import { RefreshTokenDocument } from './interfaces/refresh-token.interface';
@@ -49,12 +49,49 @@ export class AuthService {
     private readonly roleService: RoleService,
   ) {}
 
-  async signup(createUserInPut: CreateUserDto) {
-    const newUser = await this.userService.create(createUserInPut);
+  /** Khoá cấp tài khoản (PROVISION_KEY) cho script triển khai/seed — bỏ qua OTP khi trùng khớp */
+  private isProvisionKey(key?: string): boolean {
+    const expected = process.env.PROVISION_KEY;
+    if (!expected || !key) return false;
+    const a = Buffer.from(String(key));
+    const b = Buffer.from(expected);
+    return a.length === b.length && timingSafeEqual(a, b);
+  }
+
+  async signup(
+    createUserInPut: CreateUserDto,
+    meta: Record<string, any> = {},
+    provisionKey?: string,
+  ) {
+    const { otp, ...userData } = createUserInPut;
+    const provisioned = this.isProvisionKey(provisionKey);
+    // Bắt buộc xác thực email bằng OTP ở SERVER (trước đây chỉ kiểm tra ở trình duyệt nên có thể bỏ qua)
+    if (!provisioned && process.env.REQUIRE_SIGNUP_OTP !== 'false') {
+      if (!otp) {
+        throw new BadRequestException(
+          'Vui lòng nhập mã OTP đã gửi tới email của bạn.',
+        );
+      }
+      try {
+        await this.otpService.verify(
+          { email: userData.email, type: OTP.SIGNUP, otp },
+          true,
+        );
+      } catch (err) {
+        AppLogger.audit('SIGNUP_OTP_REJECTED', { ...meta, email: userData.email });
+        throw err;
+      }
+    }
+    const newUser = await this.userService.create(userData as CreateUserDto);
     if (!newUser || !newUser._id) {
       throw new HttpException('cannot create user !', HttpStatus.BAD_REQUEST);
     }
-    AppLogger.audit('USER_SIGNUP', { userId: newUser._id, email: newUser.email });
+    AppLogger.audit('USER_SIGNUP', {
+      ...meta,
+      userId: newUser._id,
+      email: newUser.email,
+      provisioned,
+    });
     // Không trả mật khẩu (dù đã hash) về client
     delete (newUser as any).password;
     return CommonReturn({
@@ -170,21 +207,15 @@ export class AuthService {
     if (!userFound || !userFound._id) {
       throw new BadRequestException('Email not exist.');
     }
-    const otpFound = await this.otpService.findOtpByUserId(
-      userFound._id,
-      OTP.FORGOT,
-    );
-    if (!otpFound) {
-      throw new BadRequestException('Cannot found otp.');
-    }
-    if (otp !== otpFound.otp) {
+    try {
+      // consume = true: mã chỉ dùng được 1 lần, có hạn dùng và giới hạn số lần nhập sai
+      await this.otpService.verify(
+        { email: userFound.email, type: OTP.FORGOT, otp },
+        true,
+      );
+    } catch (err) {
       AppLogger.audit('OTP_INCORRECT', { ...meta, userId: userFound._id, email: userFound.email });
-      throw new BadRequestException('Otp incorrect.');
-    }
-    const otpDate = new Date(otpFound['createdAt']).getTime();
-    const currentDate = new Date().getTime();
-    if (currentDate - otpDate > 5 * 1000 * 60) {
-      throw new BadRequestException('Otp has expired');
+      throw err;
     }
     const changePassword = await this.userService.updatePasswordByUserId(
       userFound._id,
@@ -193,7 +224,6 @@ export class AuthService {
     if (!changePassword) {
       throw new BadRequestException('Cannot forgot password.');
     }
-    await this.otpService.deleteOtpByUserId(userFound._id, OTP.FORGOT, otp);
     // Đặt lại mật khẩu → đăng xuất mọi thiết bị đang đăng nhập
     await this.userService.revokeSessions(userFound._id);
     await this.tokenService.revokeAll(userFound._id);
@@ -206,55 +236,55 @@ export class AuthService {
     });
   }
 
-  async sendMailOtp(sendMailOtpInput: SendMailOtpDto) {
-    const { email, type } = sendMailOtpInput;
-    if (type === OTP.SIGNUP) {
-      const userFound = await this.userService.findUserByEmail(email);
-      if (userFound) {
-        throw new BadRequestException('Email existed.');
-      }
-      const otp = this.otpService.randomOtp();
-      const newOtpDoc: CreateOtpDto = {
-        email,
-        otp,
-        type,
-      };
-      const createOtpDoc = await this.otpService.create(newOtpDoc);
-      if (!createOtpDoc) {
-        throw new BadRequestException('Cannot create otp.');
-      }
-      const isSendmail = await this.mailService.sendMailForgotPass(
-        { email },
-        otp,
-      );
-      if (isSendmail && isSendmail.accepted && !isSendmail.accepted.length) {
-        throw new BadRequestException('cannot send otp.');
-      }
-      return createOtpDoc;
-    }
+  async sendMailOtp(
+    sendMailOtpInput: SendMailOtpDto,
+    meta: Record<string, any> = {},
+  ) {
+    const { type } = sendMailOtpInput;
+    let email = sendMailOtpInput.email.trim().toLowerCase();
+    let userId: string | null = null;
+
     const userFound = await this.userService.findUserByEmail(email);
-    if (!userFound) {
-      throw new BadRequestException('Email not existed.');
+    if (type === OTP.SIGNUP) {
+      if (userFound) {
+        throw new BadRequestException('Email này đã được đăng ký.');
+      }
+    } else {
+      if (!userFound) {
+        throw new BadRequestException('Email không tồn tại trong hệ thống.');
+      }
+      userId = userFound._id;
+      email = userFound.email;
     }
-    const otp = this.otpService.randomOtp();
-    const newOtpDoc: CreateOtpDto = {
-      userId: userFound._id,
-      email: userFound.email,
-      otp,
-      type,
-    };
-    const createOtpDoc = await this.otpService.create(newOtpDoc);
-    if (!createOtpDoc) {
-      throw new BadRequestException('Cannot create otp.');
+
+    // Tạo mã (huỷ mã cũ, chặn xin mã dồn dập) rồi GỬI EMAIL THẬT
+    const otpDoc = await this.otpService.issue({ email, userId, type });
+    try {
+      await this.mailService.sendOtpMail(
+        email,
+        otpDoc.otp,
+        type,
+        this.otpService.ttlSeconds,
+      );
+    } catch (err) {
+      // Gửi lỗi → huỷ mã vừa tạo để người dùng xin lại ngay, không bị chặn 60 giây
+      await this.otpService.invalidate(otpDoc._id);
+      AppLogger.audit('OTP_SEND_FAILED', { ...meta, email, type });
+      throw err;
     }
-    const isSendmail = await this.mailService.sendMailForgotPass(
-      { email },
-      otp,
-    );
-    if (isSendmail && isSendmail.accepted && !isSendmail.accepted.length) {
-      throw new BadRequestException('cannot send otp.');
-    }
-    return createOtpDoc;
+    AppLogger.audit('OTP_SENT', { ...meta, email, type });
+
+    // TUYỆT ĐỐI không trả mã OTP về client (trước đây trả nguyên document chứa mã)
+    return CommonReturn({
+      status: EReturnStatus.SUCCESS,
+      statusCode: HttpStatus.OK,
+      data: {
+        email,
+        expiresInSeconds: this.otpService.ttlSeconds,
+        resendAfterSeconds: this.otpService.resendSeconds,
+      },
+      message: 'Mã OTP đã được gửi tới email của bạn.',
+    });
   }
 
   async changePassword(

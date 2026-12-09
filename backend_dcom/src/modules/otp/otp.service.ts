@@ -1,110 +1,178 @@
-import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+import { randomInt, timingSafeEqual } from 'crypto';
 import { Model } from 'mongoose';
-import { CreateOtpDto, CreateOtpForgotDto } from './dtos/create-otp.dto';
 import { OtpDocument } from './interfaces/otp.interface';
 import { OTP_MODEL } from './schemas/otp.schema';
-import { OTP } from './enums/otp.enum';
 import { CommonReturn } from 'src/common/helpers';
 import { EReturnStatus } from 'src/common/common.constant';
 import { VerifyOtpDto } from './dtos/verify-otp.dto';
 
+const normalizeEmail = (email: string) => String(email || '').trim().toLowerCase();
+
+function safeEqual(a: string, b: string): boolean {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+export interface IssueOtpInput {
+  email: string;
+  type: string;
+  userId?: string | null;
+}
+
+/**
+ * Quản lý mã OTP (đăng ký / quên mật khẩu / rút tiền).
+ *  - Mã 6 chữ số sinh bằng crypto.randomInt (không dùng Math.random).
+ *  - Mỗi (email, loại) chỉ có 1 mã còn hiệu lực; xin mã mới phải chờ OTP_RESEND_SECONDS.
+ *  - Mã hết hạn sau OTP_TTL_SECONDS; nhập sai quá OTP_MAX_ATTEMPTS lần thì mã bị huỷ.
+ */
 @Injectable()
 export class OtpService {
   constructor(
     @InjectModel(OTP_MODEL) private readonly OtpModel: Model<OtpDocument>,
   ) {}
 
-  randomOtp() {
-    const digits = '0123qwertyui678913opas32dfg112hjklzx45313cvbnm';
-    let OTP = '';
-    for (let i = 0; i < 6; i++) {
-      OTP += digits[Math.floor(Math.random() * digits.length)];
-    }
-    return OTP;
+  get ttlSeconds() {
+    return Number(process.env.OTP_TTL_SECONDS || 300);
+  }
+  get resendSeconds() {
+    return Number(process.env.OTP_RESEND_SECONDS || 60);
+  }
+  get maxAttempts() {
+    return Number(process.env.OTP_MAX_ATTEMPTS || 5);
   }
 
-  async create(createOtpInput: CreateOtpDto) {
-    const { type, userId, email } = createOtpInput;
-    if (type === OTP.SIGNUP) {
-      const otpFound = await this.OtpModel.findOne({
-        email,
-        type,
-        isDeleted: false,
-      }).lean();
-      if (otpFound) {
-        const currentDate = new Date().getTime();
-        const otpCreatedAt = new Date(otpFound['createdAt']).getTime();
-        if (currentDate - otpCreatedAt < 2 * 60 * 1000) {
-          throw new BadRequestException(
-            'Please wait 2 minutes to request the next code',
-          );
-        }
-        await this.OtpModel.findOneAndUpdate(
-          { email, type, isDeleted: false },
-          { isDeleted: true },
-          { new: true },
-        );
-        return await this.OtpModel.create({ ...createOtpInput });
-      }
-    }
-    const otpFound = await this.OtpModel.findOne({
-      userId,
+  randomOtp(): string {
+    return randomInt(0, 1_000_000).toString().padStart(6, '0');
+  }
+
+  /** Tạo mã OTP mới (huỷ mã cũ). Ném 429 nếu xin mã quá nhanh. */
+  async issue(input: IssueOtpInput): Promise<OtpDocument> {
+    const email = normalizeEmail(input.email);
+    const { type } = input;
+    const now = Date.now();
+
+    const active: any = await this.OtpModel.findOne({
+      email,
       type,
       isDeleted: false,
-    }).lean();
-    if (otpFound) {
-      const currentDate = new Date().getTime();
-      const otpCreatedAt = new Date(otpFound['createdAt']).getTime();
-      if (currentDate - otpCreatedAt < 2 * 60 * 1000) {
-        throw new BadRequestException(
-          'Please wait 2 minutes to request the next code',
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+    if (active) {
+      const age = now - new Date(active.createdAt).getTime();
+      const resendMs = this.resendSeconds * 1000;
+      if (age < resendMs) {
+        const wait = Math.ceil((resendMs - age) / 1000);
+        throw new HttpException(
+          {
+            statusCode: HttpStatus.TOO_MANY_REQUESTS,
+            message: `Vui lòng đợi ${wait} giây trước khi yêu cầu mã mới.`,
+            retryAfter: wait,
+          },
+          HttpStatus.TOO_MANY_REQUESTS,
         );
       }
-      await this.OtpModel.findOneAndUpdate(
-        { userId, type, isDeleted: false },
+      await this.OtpModel.updateMany(
+        { email, type, isDeleted: false },
+        { isDeleted: true },
+      );
+    }
+
+    return await this.OtpModel.create({
+      email,
+      type,
+      userId: input.userId ?? null,
+      otp: this.randomOtp(),
+      attempts: 0,
+      expiresAt: new Date(now + this.ttlSeconds * 1000),
+    });
+  }
+
+  /** Huỷ một mã (dùng khi gửi email thất bại để người dùng xin lại ngay) */
+  async invalidate(id: any) {
+    await this.OtpModel.updateOne({ _id: id }, { isDeleted: true });
+  }
+
+  /**
+   * Kiểm tra mã. consume=true → mã chỉ dùng được 1 lần (đánh dấu đã dùng).
+   * Ném BadRequestException (message tiếng Việt) nếu sai / hết hạn / bị khoá.
+   */
+  async verify(
+    input: { email: string; type: string; otp: string },
+    consume = false,
+  ): Promise<OtpDocument> {
+    const email = normalizeEmail(input.email);
+    const { type } = input;
+    const otp = String(input.otp || '').trim();
+
+    const doc = await this.OtpModel.findOne({ email, type, isDeleted: false }).sort({
+      createdAt: -1,
+    });
+    if (!doc) {
+      throw new BadRequestException('Mã OTP không đúng hoặc đã hết hạn.');
+    }
+
+    const created = new Date(doc.createdAt as Date).getTime();
+    const expires = doc.expiresAt
+      ? new Date(doc.expiresAt).getTime()
+      : created + this.ttlSeconds * 1000;
+    if (Date.now() > expires) {
+      await this.invalidate(doc._id);
+      throw new BadRequestException(
+        'Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.',
+      );
+    }
+
+    if ((doc.attempts || 0) >= this.maxAttempts) {
+      await this.invalidate(doc._id);
+      throw new BadRequestException(
+        'Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.',
+      );
+    }
+
+    if (!safeEqual(otp, doc.otp)) {
+      const updated = await this.OtpModel.findOneAndUpdate(
+        { _id: doc._id, isDeleted: false },
+        { $inc: { attempts: 1 } },
+        { new: true },
+      );
+      const used = updated?.attempts ?? this.maxAttempts;
+      if (used >= this.maxAttempts) {
+        await this.invalidate(doc._id);
+        throw new BadRequestException(
+          'Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.',
+        );
+      }
+      throw new BadRequestException(
+        `Mã OTP không đúng. Bạn còn ${this.maxAttempts - used} lần thử.`,
+      );
+    }
+
+    if (consume) {
+      // Đánh dấu đã dùng bằng thao tác nguyên tử: 2 request song song chỉ 1 request thắng
+      const used = await this.OtpModel.findOneAndUpdate(
+        { _id: doc._id, isDeleted: false },
         { isDeleted: true },
         { new: true },
       );
+      if (!used) {
+        throw new BadRequestException('Mã OTP không đúng hoặc đã hết hạn.');
+      }
     }
-    return await this.OtpModel.create({ ...createOtpInput });
-  }
-  async findOtpByUserId(userId: string, type: string) {
-    return await this.OtpModel.findOne({
-      isDeleted: false,
-      userId,
-      type,
-    });
-  }
-  createOtpForgotPassword(createOtpForgotInput: CreateOtpForgotDto) {
-    return createOtpForgotInput.email;
+    return doc;
   }
 
-  async deleteOtpByUserId(userId: string, type: string, otp: string) {
-    return await this.OtpModel.findOneAndUpdate(
-      {
-        isDeleted: false,
-        userId,
-        otp,
-        type,
-      },
-      {
-        isDeleted: true,
-      },
-      { new: true },
-    );
-  }
+  /** Endpoint POST /auth/verify-otp — chỉ kiểm tra, KHÔNG huỷ mã */
   async verifyOtp(verifyOtpInput: VerifyOtpDto) {
-    const { email, otp, type } = verifyOtpInput;
-    const otpFound = await this.OtpModel.findOne({
-      email,
-      otp,
-      type,
-      isDeleted: false,
-    });
-    if (!otpFound) {
-      throw new BadRequestException('Otp incorrect.');
-    }
+    await this.verify(verifyOtpInput, false);
     return CommonReturn({
       status: EReturnStatus.SUCCESS,
       statusCode: HttpStatus.OK,

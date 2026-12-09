@@ -9,6 +9,7 @@ import {
   Matches,
   MaxLength,
   IsUrl,
+  Length,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 import {
@@ -22,6 +23,13 @@ import {
 import { USER_GENDER } from '../enums/gender.enum';
 
 export class CreateUserDto {
+  // Mã OTP email (bắt buộc khi đăng ký công khai — được kiểm tra ở AuthService.signup)
+  @ApiProperty({ example: '123456', required: false })
+  @IsOptional()
+  @IsString()
+  @Length(6, 6, { message: 'Mã OTP phải gồm đúng 6 ký tự.' })
+  readonly otp?: string;
+
   @ApiProperty({
     example: 'admin@gmail.com',
   })

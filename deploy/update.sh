@@ -50,5 +50,9 @@ if [ "$ok" != "1" ]; then
   exit 1
 fi
 
+if ! grep -qE '^USER_EMAIL=.+' .env 2>/dev/null || ! grep -qE '^PASS_EMAIL=.+' .env 2>/dev/null; then
+  log "[!] Chưa cấu hình gửi email OTP — đăng ký tài khoản sẽ báo lỗi. Chạy: sudo bash deploy/setup-mail.sh"
+fi
+
 docker image prune -f >/dev/null
 log "=== Cập nhật thành công (commit $(git rev-parse --short HEAD)) ==="

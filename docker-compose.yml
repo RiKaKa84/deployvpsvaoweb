@@ -111,8 +111,21 @@ services:
       - JWT_REFRESH_TOKEN_EXPIRES_IN=${JWT_REFRESH_TOKEN_EXPIRES_IN:-30d}
       - salt=${SALT:-10}
       - salt_crypto=${SALT_CRYPTO}
-      - USER_EMAIL=${USER_EMAIL}
-      - PASS_EMAIL=${PASS_EMAIL}
+      # Gửi email OTP (Gmail App Password hoặc SMTP khác) — chạy: sudo bash deploy/setup-mail.sh
+      - USER_EMAIL=${USER_EMAIL:-}
+      - PASS_EMAIL=${PASS_EMAIL:-}
+      - SMTP_HOST=${SMTP_HOST:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_SECURE=${SMTP_SECURE:-false}
+      - MAIL_FROM_NAME=${MAIL_FROM_NAME:-DCOMM}
+      # Chính sách OTP: hiệu lực (giây), thời gian chờ gửi lại, số lần nhập sai tối đa
+      - OTP_TTL_SECONDS=${OTP_TTL_SECONDS:-300}
+      - OTP_RESEND_SECONDS=${OTP_RESEND_SECONDS:-60}
+      - OTP_MAX_ATTEMPTS=${OTP_MAX_ATTEMPTS:-5}
+      # true: đăng ký công khai bắt buộc có OTP (kiểm tra ở server)
+      - REQUIRE_SIGNUP_OTP=${REQUIRE_SIGNUP_OTP:-true}
+      # Khoá để script triển khai tạo tài khoản demo không cần OTP (không công bố)
+      - PROVISION_KEY=${PROVISION_KEY:-}
       # MinIO — AWS SDK dùng endpoint nội bộ để upload
       - AWS_S3_ENDPOINT=http://minio:9000
       - AWS_S3_ACCESS_KEY=${MINIO_ROOT_USER:-minioadmin}

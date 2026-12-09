@@ -25,6 +25,10 @@ const OtpSchema = new mongoose.Schema(
       enum: OTP,
       required: true,
     },
+    // Số lần nhập sai — vượt OTP_MAX_ATTEMPTS thì mã bị huỷ (chống dò mã)
+    attempts: { type: Number, required: false, default: 0 },
+    // Thời điểm hết hạn — MongoDB tự xoá document sau mốc này (TTL index)
+    expiresAt: { type: Date, required: false },
     isDeleted: {
       type: Boolean,
       required: false,
@@ -36,4 +40,8 @@ const OtpSchema = new mongoose.Schema(
     collection: OTP_MODEL,
   },
 );
+
+OtpSchema.index({ email: 1, type: 1, isDeleted: 1 });
+OtpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
 export { OTP_MODEL, OtpSchema };

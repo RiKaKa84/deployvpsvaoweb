@@ -87,9 +87,18 @@ JWT_REFRESH_TOKEN_EXPIRES_IN=7d
 SALT=12
 SALT_CRYPTO=$(rnd 16)
 
-# Điền SMTP (Gmail App Password) để gửi OTP đăng ký / quên mật khẩu
+# Gửi OTP đăng ký / quên mật khẩu — điền bằng: sudo bash deploy/setup-mail.sh
 USER_EMAIL=
 PASS_EMAIL=
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+MAIL_FROM_NAME=DCOMM
+OTP_TTL_SECONDS=300
+OTP_RESEND_SECONDS=60
+OTP_MAX_ATTEMPTS=5
+REQUIRE_SIGNUP_OTP=true
+PROVISION_KEY=$(rnd 24)
 CLIENT_ID=
 CLIENT_SECRET=
 
@@ -215,9 +224,12 @@ for i in $(seq 1 60); do
 done
 curl -fsS http://127.0.0.1:8000/health || warn "Backend chưa phản hồi — xem: docker compose logs backend"
 
+PROVISION_KEY="$(grep -E '^PROVISION_KEY=' .env | head -1 | cut -d= -f2- || true)"
 signup() {
+  # PROVISION_KEY cho phép tạo tài khoản demo mà không cần OTP email
   curl -s -o /dev/null -w "%{http_code}" -X POST http://127.0.0.1:8000/auth/signup \
     -H 'Content-Type: application/json' \
+    -H "x-provision-key: ${PROVISION_KEY}" \
     -d "{\"email\":\"$1\",\"password\":\"$2\",\"firstName\":\"$3\",\"lastName\":\"$4\"}" || true
 }
 echo "   signup admin: $(signup "$DEMO_ADMIN_EMAIL" "$DEMO_ADMIN_PASS" Admin Dcomm)"
@@ -251,7 +263,7 @@ cat <<EOF
 ---------------------------------------------------------------------
  VIỆC CẦN LÀM THÊM:
   - Đổi mật khẩu root:  passwd
-  - Điền USER_EMAIL / PASS_EMAIL trong ${APP_DIR}/.env rồi: docker compose up -d backend
+  - Bật gửi email OTP:  sudo bash ${APP_DIR}/deploy/setup-mail.sh
   - Đổi mật khẩu 2 tài khoản demo sau khi chấm bài.
 =====================================================================
 EOF

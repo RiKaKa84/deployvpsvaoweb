@@ -1,5 +1,5 @@
 import { Controller } from '@nestjs/common';
-import { Body, Post, Request, UseGuards } from '@nestjs/common/decorators';
+import { Body, Headers, Post, Request, UseGuards } from '@nestjs/common/decorators';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CreateUserDto } from '../users/dtos/create-user.dto';
 import { AuthService } from './auth.service';
@@ -22,8 +22,16 @@ export class AuthController {
   ) {}
 
   @Post('/signup')
-  async signup(@Body() createUserInPut: CreateUserDto) {
-    return await this.authService.signup(createUserInPut);
+  async signup(
+    @Body() createUserInPut: CreateUserDto,
+    @Request() req: any,
+    @Headers('x-provision-key') provisionKey?: string,
+  ) {
+    return await this.authService.signup(
+      createUserInPut,
+      requestMeta(req),
+      provisionKey,
+    );
   }
 
   @Post('/signin')
@@ -49,8 +57,11 @@ export class AuthController {
     return await this.tokenService.refreshToken(refreshToken);
   }
   @Post('/send-mail-otp')
-  async sendMailOtp(@Body() sendMailOtpInput: SendMailOtpDto) {
-    return await this.authService.sendMailOtp(sendMailOtpInput);
+  async sendMailOtp(
+    @Body() sendMailOtpInput: SendMailOtpDto,
+    @Request() req: any,
+  ) {
+    return await this.authService.sendMailOtp(sendMailOtpInput, requestMeta(req));
   }
   @Post('/forgot-password')
   async forgotPassword(
