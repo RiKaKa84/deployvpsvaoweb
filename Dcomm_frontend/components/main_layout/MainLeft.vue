@@ -1,5 +1,5 @@
 <template>
-  <aside class="dl-left flex flex-col gap-1 text-white pb-6">
+  <aside class="dl-left flex flex-col gap-1 text-white pb-24">
     <!-- Thẻ người dùng -->
     <nuxt-link v-if="userInfo" :to="`/profile_detail/${userInfo._id}`" class="dl-user">
       <img :src="userInfo.avatar" alt="avatar" class="w-11 h-11 rounded-full object-cover ring-2 ring-indigo-500/40">
@@ -130,6 +130,13 @@ export default {
 
 <style lang="scss">
 .dl-left {
+  scrollbar-width: thin;
+  scrollbar-color: #4b5563 transparent;
+  overscroll-behavior: contain;
+  &::-webkit-scrollbar { width: 8px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 9999px; border: 2px solid #131720; }
+  &::-webkit-scrollbar-thumb:hover { background: #6b7280; }
   .dl-user { @apply flex items-center gap-3 p-3 mb-2 rounded-xl bg-gray_850 border border-gray-700 hover:border-indigo-500 transition-colors; }
   .dl-section { @apply text-[11px] uppercase tracking-wider text-gray-500 font-semibold px-3 mt-4 mb-1; }
   .dl-item { @apply flex items-center gap-3 px-3 py-[9px] rounded-lg text-[15px] text-gray-200 hover:bg-gray-700 hover:text-white transition-colors; }
