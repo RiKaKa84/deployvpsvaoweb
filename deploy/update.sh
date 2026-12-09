@@ -18,7 +18,7 @@ cd "$APP_DIR"
 log() { echo "[$(date '+%F %T')] $*"; }
 
 log "=== Bắt đầu cập nhật ==="
-APP_DIR="$APP_DIR" deploy/backup.sh
+APP_DIR="$APP_DIR" bash deploy/backup.sh
 
 OLD=$(git rev-parse HEAD)
 git fetch origin main

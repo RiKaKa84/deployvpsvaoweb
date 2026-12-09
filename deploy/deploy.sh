@@ -67,6 +67,7 @@ else
   git clone -b "$BRANCH" "$REPO_URL" "$APP_DIR"
 fi
 cd "$APP_DIR"
+git config core.fileMode false
 chmod +x deploy/*.sh
 
 # -----------------------------------------------------------------------------
@@ -197,11 +198,11 @@ cat > /etc/cron.d/dcomm <<EOF
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 # Sao lưu dữ liệu hằng ngày 02:30
-30 2 * * * root APP_DIR=${APP_DIR} ${APP_DIR}/deploy/backup.sh >> /var/log/dcomm-backup.log 2>&1
+30 2 * * * root APP_DIR=${APP_DIR} bash ${APP_DIR}/deploy/backup.sh >> /var/log/dcomm-backup.log 2>&1
 # Cập nhật ứng dụng + image Docker mỗi Chủ nhật 03:30 (có backup & rollback)
-30 3 * * 0 root APP_DIR=${APP_DIR} ${APP_DIR}/deploy/update.sh >> /var/log/dcomm-update.log 2>&1
+30 3 * * 0 root APP_DIR=${APP_DIR} bash ${APP_DIR}/deploy/update.sh >> /var/log/dcomm-update.log 2>&1
 # Kiểm tra sức khỏe mỗi 5 phút, tự khởi động lại nếu backend chết
-*/5 * * * * root APP_DIR=${APP_DIR} ${APP_DIR}/deploy/healthcheck.sh >> /var/log/dcomm-health.log 2>&1
+*/5 * * * * root APP_DIR=${APP_DIR} bash ${APP_DIR}/deploy/healthcheck.sh >> /var/log/dcomm-health.log 2>&1
 EOF
 chmod 644 /etc/cron.d/dcomm
 systemctl restart cron
@@ -231,7 +232,7 @@ docker exec dcomm-mongo mongosh dcomm --quiet --eval "
 " || warn "Không gán được quyền ADMIN"
 
 # Backup lần đầu
-APP_DIR="$APP_DIR" "$APP_DIR/deploy/backup.sh" || warn "Backup lần đầu lỗi"
+APP_DIR="$APP_DIR" bash "$APP_DIR/deploy/backup.sh" || warn "Backup lần đầu lỗi"
 
 cat <<EOF
 

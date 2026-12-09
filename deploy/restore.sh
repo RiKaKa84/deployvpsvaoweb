@@ -27,7 +27,7 @@ fi
 
 cd "$APP_DIR"
 echo "Tạo bản backup an toàn trước khi phục hồi..."
-APP_DIR="$APP_DIR" "$APP_DIR/deploy/backup.sh" || true
+APP_DIR="$APP_DIR" bash "$APP_DIR/deploy/backup.sh" || true
 
 echo "Dừng backend & frontend..."
 docker compose stop backend frontend
