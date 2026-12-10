@@ -48,6 +48,9 @@ import {
   isRecoveryCodeFormat,
 } from './two-factor.util';
 
+/** Khóa IP khi nhập sai mật khẩu liên tiếp (có thể đổi qua .env) */
+const LOGIN_MAX_FAILS = Number(process.env.LOGIN_MAX_FAILS || 5);
+const LOGIN_LOCK_MS = Number(process.env.LOGIN_LOCK_MINUTES || 5) * 60 * 1000;
 const TFA_MAX_FAILS = 5;
 const TFA_LOCK_MS = 10 * 60 * 1000;
 const TFA_CHALLENGE_TTL = '5m';
@@ -120,6 +123,8 @@ export class AuthService {
   }
 
   async signin(userSigninInput: UserSigninDto, meta: Record<string, any> = {}) {
+    const ip = String(meta.ip || 'unknown');
+    this.assertIpNotLocked(ip, meta, userSigninInput.email);
     const userFound = await this.userService.findUserByEmail(
       userSigninInput.email.trim().toLocaleLowerCase(),
     );
@@ -131,7 +136,7 @@ export class AuthService {
         email: userSigninInput.email,
         reason: 'EMAIL_NOT_FOUND',
       });
-      throw new HttpException(LOGIN_FAILED, HttpStatus.BAD_REQUEST);
+      this.registerLoginFail(ip, meta, userSigninInput.email, LOGIN_FAILED);
     }
 
     const isPassword = await bcrypt.compareSync(
@@ -145,7 +150,12 @@ export class AuthService {
         userId: userFound._id,
         reason: 'WRONG_PASSWORD',
       });
-      throw new HttpException(LOGIN_FAILED, HttpStatus.BAD_REQUEST);
+      this.registerLoginFail(
+        ip,
+        { ...meta, userId: userFound._id },
+        userFound.email,
+        LOGIN_FAILED,
+      );
     }
     if (await this.roleService.isBanned(String(userFound._id))) {
       AppLogger.audit('LOGIN_BLOCKED_BANNED', {
@@ -155,6 +165,7 @@ export class AuthService {
       });
       throw new HttpException('Tài khoản đã bị khóa.', HttpStatus.FORBIDDEN);
     }
+    this.loginFails.delete(ip);
 
     // Bật 2FA → chưa cấp token, trả "thẻ thử thách" ngắn hạn để nhập mã 6 số ở bước 2
     if (userFound.twoFactorEnabled) {
@@ -396,6 +407,76 @@ export class AuthService {
 
   async verifyOtp(verifyOtpInput: VerifyOtpDto) {
     return this.otpService.verifyOtp(verifyOtpInput);
+  }
+
+  // ============ Khóa IP khi sai mật khẩu nhiều lần ============
+  private loginFails = new Map<string, { n: number; until: number; last: number }>();
+
+  private lockResponse(until: number) {
+    const seconds = Math.max(1, Math.ceil((until - Date.now()) / 1000));
+    const mins = Math.ceil(seconds / 60);
+    return new HttpException(
+      {
+        statusCode: HttpStatus.TOO_MANY_REQUESTS,
+        message: `Bạn đã nhập sai mật khẩu quá ${LOGIN_MAX_FAILS} lần. Địa chỉ IP này bị tạm khóa đăng nhập, vui lòng thử lại sau ${mins} phút.`,
+        retryAfterSeconds: seconds,
+      },
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
+  }
+
+  /** Dọn các mục đã hết hạn để Map không phình to */
+  private cleanupLoginFails(now: number) {
+    if (this.loginFails.size < 5000) return;
+    for (const [k, v] of this.loginFails) {
+      if (v.until < now && now - v.last > LOGIN_LOCK_MS) this.loginFails.delete(k);
+    }
+  }
+
+  private assertIpNotLocked(ip: string, meta: Record<string, any>, email?: string) {
+    const e = this.loginFails.get(ip);
+    if (e && e.until > Date.now()) {
+      AppLogger.audit('LOGIN_BLOCKED_IP', { ...meta, email, until: new Date(e.until) });
+      throw this.lockResponse(e.until);
+    }
+  }
+
+  /** Ghi nhận 1 lần sai; đủ LOGIN_MAX_FAILS lần thì khóa IP trong LOGIN_LOCK_MS */
+  private registerLoginFail(
+    ip: string,
+    meta: Record<string, any>,
+    email: string,
+    message: string,
+  ): never {
+    const now = Date.now();
+    this.cleanupLoginFails(now);
+    let e = this.loginFails.get(ip);
+    // Hết khóa, hoặc lần sai trước đã quá lâu → đếm lại từ đầu
+    if (!e || (e.until && e.until <= now) || now - e.last > LOGIN_LOCK_MS) {
+      e = { n: 0, until: 0, last: now };
+    }
+    e.n += 1;
+    e.last = now;
+    this.loginFails.set(ip, e);
+    if (e.n >= LOGIN_MAX_FAILS) {
+      e.until = now + LOGIN_LOCK_MS;
+      AppLogger.audit('LOGIN_IP_LOCKED', {
+        ...meta,
+        email,
+        fails: e.n,
+        lockMinutes: LOGIN_LOCK_MS / 60000,
+      });
+      throw this.lockResponse(e.until);
+    }
+    const left = LOGIN_MAX_FAILS - e.n;
+    throw new HttpException(
+      {
+        statusCode: HttpStatus.BAD_REQUEST,
+        message: `${message} Bạn còn ${left} lần thử trước khi bị tạm khóa ${LOGIN_LOCK_MS / 60000} phút.`,
+        attemptsLeft: left,
+      },
+      HttpStatus.BAD_REQUEST,
+    );
   }
 
   // ===================== 2FA (TOTP) =====================

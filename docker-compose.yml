@@ -102,6 +102,9 @@ services:
       - SWAGGER_ENABLED=${SWAGGER_ENABLED:-true}
       - AUTH_RATE_LIMIT=${AUTH_RATE_LIMIT:-10}
       - API_RATE_LIMIT=${API_RATE_LIMIT:-300}
+      # Sai mật khẩu LOGIN_MAX_FAILS lần → khóa IP đăng nhập LOGIN_LOCK_MINUTES phút
+      - LOGIN_MAX_FAILS=${LOGIN_MAX_FAILS:-5}
+      - LOGIN_LOCK_MINUTES=${LOGIN_LOCK_MINUTES:-5}
       - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb:27017/dcomm}
       - REDIS_HOST=redis
       - REDIS_PORT=6379

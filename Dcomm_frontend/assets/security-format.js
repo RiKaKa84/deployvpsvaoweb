@@ -3,6 +3,8 @@
 export const EVENT_INFO = {
   LOGIN_SUCCESS: { label: 'Đăng nhập thành công', tone: 'good', icon: 'login' },
   LOGIN_FAILED: { label: 'Đăng nhập thất bại', tone: 'bad', icon: 'close-circle' },
+  LOGIN_IP_LOCKED: { label: 'Khóa IP 5 phút do sai mật khẩu nhiều lần', tone: 'bad', icon: 'lock' },
+  LOGIN_BLOCKED_IP: { label: 'Đăng nhập từ IP đang bị khóa', tone: 'bad', icon: 'stop' },
   LOGIN_BLOCKED_BANNED: { label: 'Tài khoản bị khóa cố đăng nhập', tone: 'bad', icon: 'stop' },
   LOGIN_2FA_REQUIRED: { label: 'Đăng nhập: chờ mã 2FA', tone: 'info', icon: 'safety' },
   LOGIN_2FA_SUCCESS: { label: 'Đăng nhập bằng mã 2FA', tone: 'good', icon: 'login' },

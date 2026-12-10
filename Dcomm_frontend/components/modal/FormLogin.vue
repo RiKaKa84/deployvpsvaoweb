@@ -44,9 +44,19 @@
             Forgot password?
           </nuxt-link>
         </div>
+        <p v-if="lockSeconds > 0" class="mt-3 mb-0 text-sm text-red-400 text-left">
+          Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau <b class="notranslate">{{ lockText }}</b>.
+        </p>
+        <p v-else-if="attemptsLeft !== null" class="mt-3 mb-0 text-sm text-yellow-400 text-left">
+          Còn {{ attemptsLeft }} lần thử trước khi bị tạm khóa.
+        </p>
         <a-spin :spinning="spinning" :delay="delayTime" size="default" class="h-full">
-          <button class="mt-3 text-base px-6 py-[12px] w-full  text-white font-semibold rounded-md hover:bg-indigo-600 transition-all bg-indigo-500 shadow-lg shadow-indigo-500/50" @click="submitForm('ruleForm')">
-            Log in
+          <button
+            class="mt-3 text-base px-6 py-[12px] w-full  text-white font-semibold rounded-md hover:bg-indigo-600 transition-all bg-indigo-500 shadow-lg shadow-indigo-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+            :disabled="lockSeconds > 0"
+            @click.prevent="submitForm('ruleForm')"
+          >
+            {{ lockSeconds > 0 ? `Thử lại sau ${lockText}` : 'Log in' }}
           </button>
         </a-spin>
       </a-form-model-item>
@@ -77,6 +87,9 @@ export default {
     }
     return {
       step: 'password',
+      lockSeconds: 0,
+      lockTimer: null,
+      attemptsLeft: null,
       twoFactorToken: '',
       code: '',
       spinning: false,
@@ -93,9 +106,40 @@ export default {
       }
     }
   },
+  computed: {
+    lockText () {
+      const m = Math.floor(this.lockSeconds / 60)
+      const sec = String(this.lockSeconds % 60).padStart(2, '0')
+      return `${m}:${sec}`
+    }
+  },
+  mounted () {
+    // Giữ trạng thái khóa khi tải lại trang
+    try {
+      const until = Number(localStorage.getItem('dcomm_login_lock_until') || 0)
+      if (until > Date.now()) { this.startLock(Math.ceil((until - Date.now()) / 1000)) }
+    } catch (e) {}
+  },
+  beforeDestroy () {
+    clearInterval(this.lockTimer)
+  },
   methods: {
+    startLock (seconds) {
+      clearInterval(this.lockTimer)
+      this.lockSeconds = seconds
+      this.attemptsLeft = null
+      try { localStorage.setItem('dcomm_login_lock_until', String(Date.now() + seconds * 1000)) } catch (e) {}
+      this.lockTimer = setInterval(() => {
+        this.lockSeconds -= 1
+        if (this.lockSeconds <= 0) {
+          this.lockSeconds = 0
+          clearInterval(this.lockTimer)
+          try { localStorage.removeItem('dcomm_login_lock_until') } catch (e) {}
+        }
+      }, 1000)
+    },
     submitForm (formName) {
-      if (this.spinning) { return }
+      if (this.spinning || this.lockSeconds > 0) { return }
       this.$refs[formName].validate(async (valid) => {
         try {
           if (valid) {
@@ -117,12 +161,20 @@ export default {
           }
         } catch (err) {
           this.spinning = false
-          const m = err && err.data && err.data.message
-          this.$toast.error(Array.isArray(m) ? m[0] : (m || 'Không đăng nhập được, vui lòng thử lại'), { timeout: 2500 })
+          const d = (err && err.data) || {}
+          const m = d.message
+          if (err && err.status === 429 && d.retryAfterSeconds) {
+            this.startLock(Number(d.retryAfterSeconds))
+          } else if (typeof d.attemptsLeft === 'number') {
+            this.attemptsLeft = d.attemptsLeft
+          }
+          this.$toast.error(Array.isArray(m) ? m[0] : (m || 'Không đăng nhập được, vui lòng thử lại'), { timeout: 3000 })
         }
       })
     },
     finishLogin (dataLogin) {
+      this.attemptsLeft = null
+      try { localStorage.removeItem('dcomm_login_lock_until') } catch (e) {}
       window.localStorage.setItem('access_token', dataLogin.data.access_token)
       window.localStorage.setItem('refresh_token', dataLogin.data.refresh_token)
       window.localStorage.setItem('isAdmin', dataLogin.data.isAdmin)
