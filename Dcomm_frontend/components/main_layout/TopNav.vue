@@ -32,8 +32,7 @@ export default {
       return [
         { key: 'home', to: '/', label: t('Trang chủ', 'Home'), icon: 'home', match: p => p === '/' || p.startsWith('/following') || p.startsWith('/global') },
         { key: 'friends', to: id ? `/profile_detail/${id}/friends` : '/', label: t('Bạn bè', 'Friends'), icon: 'team', match: p => p.endsWith('/friends') },
-        { key: 'explore', to: '/explore', label: t('Khám phá', 'Explore'), icon: 'compass', match: p => p.startsWith('/explore') || p.startsWith('/hashtag') || p.startsWith('/search') },
-        { key: 'me', to: id ? `/profile_detail/${id}` : '/', label: t('Tôi', 'Me'), icon: 'user', match: p => (p.startsWith('/profile_detail') && !p.endsWith('/friends')) || p.startsWith('/user-setting') }
+        { key: 'explore', to: '/explore', label: t('Khám phá', 'Explore'), icon: 'compass', match: p => p.startsWith('/explore') || p.startsWith('/hashtag') || p.startsWith('/search') }
       ]
     }
   },
@@ -61,7 +60,7 @@ export default {
   display: flex;
   align-items: stretch;
   height: 100%;
-  max-width: 640px;
+  max-width: 520px;
   margin: 0 auto;
   padding: 0 8px;
 }
