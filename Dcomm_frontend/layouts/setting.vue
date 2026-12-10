@@ -7,8 +7,8 @@
       <TopNav />
     </header>
     <div class="grid grid-cols-10 max-w-[1280px] mx-auto app-content--setting gap-4 lg:gap-8 w-full px-2 lg:px-4">
-      <div class="hidden lg:block lg:col-span-2 shrink">
-        <LeftBar class="overflow-y-auto sticky top-[142px] xl:w-[250px] md:w-[220px]" />
+      <div class="st-side col-span-10 lg:col-span-2 shrink">
+        <LeftBar class="overflow-y-auto lg:sticky lg:top-[142px] xl:w-[250px] md:w-[220px]" />
       </div>
       <div class="col-span-10 lg:col-span-8 flex min-w-0">
         <nuxt />

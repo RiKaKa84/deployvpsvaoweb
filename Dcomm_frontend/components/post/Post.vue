@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col bg-gray_850 rounded-xl text-white px-6  pt-5 pb-4 text-base outline-none border-gray-700 border" :class="$route.path==='/' || $route.path.split('/')[1]==='following' || $route.path.split('/')[1]==='global' ? 'mt-4' :'mt-[0.2px]'">
+  <div class="post-card flex flex-col bg-gray_850 rounded-xl text-white px-6  pt-5 pb-4 text-base outline-none border-gray-700 border" :class="$route.path==='/' || $route.path.split('/')[1]==='following' || $route.path.split('/')[1]==='global' ? 'mt-4' :'mt-[0.2px]'">
     <header class="flex justify-between cursor-pointer">
       <div class="flex w-fit">
         <div class="relative" @mouseover="getUserHover" @mouseleave="hiddenUserHover">
@@ -256,7 +256,7 @@
           </div>
         </div>
       </div>
-      <div class="flex flex-wrap items-center mt-5 gap-1 sm:gap-2">
+      <div class="post-actions flex flex-wrap items-center mt-5 gap-1 sm:gap-2">
         <ReactionButton :post="post" />
         <nuxt-link tag="div" :to="`/post/${post._id}`" class=" flex justify-center cursor-pointer hover:bg-btn_hover items-center gap-2 px-4  rounded-lg">
           <svg

@@ -1,8 +1,12 @@
 <template>
-  <div class="grid grid-cols-8">
-    <div class="flex max-h-[100vh] flex-col border-[1.5px] border-[#303030] relative" :class="isHiddenRight ? 'col-span-8' :'col-span-6'">
-      <div class="h-[72px] border-b-[1.5px] border-[#303030] flex items-center justify-between">
-        <div class="flex">
+  <div class="chat-page grid grid-cols-8">
+    <div class="chat-main flex max-h-[100vh] flex-col border-[1.5px] border-[#303030] relative" :class="isHiddenRight ? 'col-span-8' :'col-span-6'">
+      <div class="chat-head h-[72px] border-b-[1.5px] border-[#303030] flex items-center justify-between">
+        <div class="flex min-w-0">
+          <!-- Điện thoại: quay lại danh sách đoạn chat -->
+          <nuxt-link to="/conversation" class="chat-back" :aria-label="$language.t('Quay lại', 'Back')">
+            <a-icon type="arrow-left" />
+          </nuxt-link>
           <div class="flex justify-center items-center pl-4 relative">
             <img :src="userReceiverMessage.avatar || avatar" alt="photo" class="w-11 h-11 rounded-full">
             <div v-if="checkIsOnline(userReceiverMessage._id)" class="w-3 h-3 right-1 bottom-0  bg-green-600 absolute rounded-full border-[1.8px] border-black" />
@@ -35,7 +39,7 @@
         </div>
       </div>
       <!-- list message -->
-      <div ref="chatContent" class="overflow-y-scroll h-full conversation_left px-4 overflow-hidden flex flex-col max-h-[79.7vh] min-h-[79.7vh]">
+      <div ref="chatContent" class="chat-messages overflow-y-scroll h-full conversation_left px-4 overflow-hidden flex flex-col max-h-[79.7vh] min-h-[79.7vh]">
         <div v-for="(item,index) in listMessage" :key="`${item._id}+${index}`">
           <div v-if="index%10===0" class="flex justify-center text-gray-200">
             {{ $dayjs(item.createdAt).format('MMM D, YYYY h:mm A') }}
@@ -46,7 +50,7 @@
       </div>
       <!-- input chat -->
 
-      <div class="w-full absolute -bottom-[46px] max-h-[42px]">
+      <div class="chat-input w-full absolute -bottom-[46px] max-h-[42px]">
         <div class="flex items-center space-x-[2px]">
           <!-- upload file -->
           <div class="flex w-10 h-10 rounded-full justify-center items-center hover:bg-gray-600 mb-[6px] cursor-pointer">
@@ -172,7 +176,7 @@
         </div>
       </div>
     </div>
-    <div v-if="!isHiddenRight" class="col-span-2  rounded-r-lg border-l-[1.5px] border-[#303030]">
+    <div v-if="!isHiddenRight" class="chat-info col-span-2  rounded-r-lg border-l-[1.5px] border-[#303030]">
       <RightConversation :user="userReceiverMessage" :is-online="checkIsOnline(userReceiverMessage._id) ? true :false" />
     </div>
   </div>
@@ -238,6 +242,8 @@ export default {
     }
   },
   mounted () {
+    // Điện thoại: ẩn khung thông tin bên phải, bấm nút (i) để mở
+    if (window.innerWidth < 768) { this.isHiddenRight = true }
     // this.$nextTick(() => {
     //   // this.$refs.chatContent.scrollTop = this.$refs.chatContent.offsetHeight
     //   console.log(this.$refs.chatContent.scrollTop, this.$refs.chatContent.offsetHeight)

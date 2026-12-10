@@ -1,19 +1,27 @@
 <template>
-  <div class="bg-[#121212] h-[74px] grid grid-cols-10 gap-4  w-full z-50" style="box-shadow:rgb(0 0 0 / 8%) 0px 4px 20px 0px">
-    <div class="col-span-8 grid grid-cols-4">
-      <div class="flex justify-start items-center gap-1 col-span-1">
+  <div class="mh bg-[#121212] h-[74px] grid grid-cols-10 gap-4  w-full z-50" :class="{ 'mh--search-open': mobileSearch }" style="box-shadow:rgb(0 0 0 / 8%) 0px 4px 20px 0px">
+    <div class="mh-left col-span-8 grid grid-cols-4">
+      <div class="mh-brand flex justify-start items-center gap-1 col-span-1">
         <AppMenu />
         <nuxt-link tag="h1" to="/" class="dscvr_logo items-center flex space-x-2 cursor-pointer">
           <img src="@/static/logo/dscvr-logo.png" class="max-w-[38px] rounded-full object-cover" alt="logo">
-          <span class="text-white font-semibold text-lg">DCOMM</span>
+          <span class="mh-brand__text text-white font-semibold text-lg">DCOMM</span>
         </nuxt-link>
       </div>
-      <div class="search_header flex justify-start items-center w-full col-span-3 px-2">
+      <div class="mh-search search_header flex justify-start items-center w-full col-span-3 px-2">
+        <!-- Điện thoại: nút quay lại khi đang mở ô tìm kiếm -->
+        <button type="button" class="mh-search__back" :aria-label="$language.t('Đóng tìm kiếm', 'Close search')" @click="mobileSearch = false">
+          <a-icon type="arrow-left" />
+        </button>
         <SearchHeader />
       </div>
     </div>
-    <div class="flex items-center col-span-2 lg:gap-3 gap-2 justify-end">
-      <div class="flex space-x-4">
+    <div class="mh-right flex items-center col-span-2 lg:gap-3 gap-2 justify-end">
+      <!-- Điện thoại: biểu tượng kính lúp mở ô tìm kiếm -->
+      <button type="button" class="mh-search-btn" :aria-label="$language.t('Tìm kiếm', 'Search')" @click="openMobileSearch">
+        <a-icon type="search" />
+      </button>
+      <div class="mh-icons flex space-x-4">
         <button class="bg-main-color btn-notification focus:outline-none lg:h-12 lg:w-12 w-10 h-10 flex items-center justify-center relative" title="Notifications" :disabled="$route.path.split('/')[1]==='notification'? true : false" :class="[$route.path.split('/')[1] === 'notification' ? 'bg-btn_hover rounded-lg':'',isLoadNotification ?'bg-btn_hover rounded-lg':'' ]" @click="showNotification">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -156,7 +164,8 @@ export default {
       isLoadNotification: false,
       isLoadMore: false,
       type: 'ALL',
-      isAdmin: false
+      isAdmin: false,
+      mobileSearch: false
 
     }
   },
@@ -177,6 +186,7 @@ export default {
   },
   watch: {
     $route () {
+      this.mobileSearch = false
       setTimeout(() => {
         this.isLoadNotification = false
       }, 30)
@@ -199,6 +209,13 @@ export default {
     await this.getCountNotification()
   },
   methods: {
+    openMobileSearch () {
+      this.mobileSearch = true
+      this.$nextTick(() => {
+        const input = this.$el.querySelector('.mh-search input')
+        if (input) { input.focus() }
+      })
+    },
     test () {
       console.log('ok')
     },

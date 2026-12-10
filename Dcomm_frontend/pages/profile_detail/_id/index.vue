@@ -1,11 +1,11 @@
 <template>
   <div class="flex flex-col w-full min-h-screen">
-    <div class="header-profile bg-gray_850 h-[520px] w-full rounded-2xl  relative">
+    <div class="pf-header header-profile bg-gray_850 h-[520px] w-full rounded-2xl  relative">
       <div v-if="!isLoaded" class=" shadow  w-full h-full rounded-2xl">
         <div class="animate-pulse flex space-x-4" />
       </div>
-      <div v-if="isLoaded" class="w-full relative object-cover cover-img h-full cursor-pointer rounded-2xl rounded-b-3xl" :style="user.coverImage ? { backgroundImage :`url(${user.coverImage})`}:cssProps" @click="showSingleCoverImg(user.coverImage)">
-        <button v-if="isYourProfile" class="absolute bottom-40 text-white font-semibold right-10 bg-gray-500/30 rounded-md py-[6px] px-2 flex space-x-2" @click.stop="showUploadCover">
+      <div v-if="isLoaded" class="pf-cover w-full relative object-cover cover-img h-full cursor-pointer rounded-2xl rounded-b-3xl" :style="user.coverImage ? { backgroundImage :`url(${user.coverImage})`}:cssProps" @click="showSingleCoverImg(user.coverImage)">
+        <button v-if="isYourProfile" class="pf-cover-btn absolute bottom-40 text-white font-semibold right-10 bg-gray-500/30 rounded-md py-[6px] px-2 flex space-x-2" @click.stop="showUploadCover">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="18"
@@ -22,7 +22,7 @@
           </p>
         </button>
       </div>
-      <div class="w-full bg-gray_850 grid grid-cols-5 h-36 z-[2] absolute bottom-0 text-white rounded-b-2xl">
+      <div class="pf-info w-full bg-gray_850 grid grid-cols-5 h-36 z-[2] absolute bottom-0 text-white rounded-b-2xl">
         <div v-if="!isLoaded" class=" shadow rounded-md p-4 w-full mx-auto grid grid-cols-3 col-span-3">
           <div class="animate-pulse flex space-x-4">
             <div class="rounded-full bg-slate-200 h-10 w-10" />
@@ -38,8 +38,8 @@
             </div>
           </div>
         </div>
-        <div v-if="isLoaded" class="grid grid-cols-3 col-span-3 ">
-          <div class="relative w-full h-full flex ml-10 col-span-1">
+        <div v-if="isLoaded" class="pf-identity grid grid-cols-3 col-span-3 ">
+          <div class="pf-avatar relative w-full h-full flex ml-10 col-span-1">
             <img :src="user.avatar || defaultAvatar" alt="" class="w-36 h-36 rounded-full -top-10 absolute object-cover cursor-pointer" @click="showSingleAvatarImg(user.avatar)">
             <div v-if="!isYourProfile" class="w-4 h-4 rounded-full  absolute left-[108px] bottom-12" :class="isOnline? 'bg-green-500' :''" />
             <div v-if="isYourProfile" class="absolute left-24 bottom-11 w-8 h-8 bg-gray-600 rounded-full flex justify-center items-center cursor-pointer" @click="showUploadAvatar">
@@ -56,7 +56,7 @@
               </svg>
             </div>
           </div>
-          <div class="flex flex-col text-white  justify-start col-span-2 py-4  space-y-2">
+          <div class="pf-meta flex flex-col text-white  justify-start col-span-2 py-4  space-y-2">
             <p class="font-semibold text-xl mt-[1px]">
               {{ user.fullname }}
             </p>
@@ -121,7 +121,7 @@
             </div>
           </div>
         </div>
-        <div class="flex justify-end col-span-2 py-4 px-8">
+        <div class="pf-actions flex justify-end col-span-2 py-4 px-8">
           <div v-if="isLoaded" class="flex space-x-4">
             <button v-if="!isFriend && !isYourProfile && !isPending && !isReceiver" :disabled="isDisable" class="relative overflow-hidden flex items-center rounded-lg px-3 py-2 h-11  duration-300 bg-indigo-600 hover:bg-indigo-500 transition-all ease-in-out border-indigo-600 gap-x-3 text-white text-[16px]" @click="createFriendRequest">
               <svg
@@ -216,7 +216,7 @@
                 class="pointer-events-none"
                 data-v-1ebbdd90=""
               ><path d="M8.0001 4.80001C7.57575 4.80001 7.16878 4.63144 6.86873 4.33138C6.56867 4.03132 6.4001 3.62435 6.4001 3.20001C6.4001 2.77566 6.56867 2.36869 6.86873 2.06864C7.16879 1.76858 7.57575 1.60001 8.0001 1.60001C8.42444 1.60001 8.83141 1.76858 9.13147 2.06864C9.43153 2.36869 9.6001 2.77566 9.6001 3.20001C9.6001 3.62435 9.43153 4.03132 9.13147 4.33138C8.83141 4.63144 8.42444 4.80001 8.0001 4.80001ZM8.0001 9.60001C7.57575 9.60001 7.16878 9.43143 6.86873 9.13138C6.56867 8.83132 6.4001 8.42435 6.4001 8.00001C6.4001 7.57566 6.56867 7.16869 6.86873 6.86864C7.16878 6.56858 7.57575 6.40001 8.0001 6.40001C8.42444 6.40001 8.83141 6.56858 9.13147 6.86864C9.43153 7.16869 9.6001 7.57566 9.6001 8.00001C9.6001 8.42435 9.43153 8.83132 9.13147 9.13138C8.83141 9.43143 8.42444 9.60001 8.0001 9.60001ZM6.4001 12.8C6.4001 13.2244 6.56867 13.6313 6.86873 13.9314C7.16878 14.2314 7.57575 14.4 8.0001 14.4C8.42444 14.4 8.83141 14.2314 9.13147 13.9314C9.43153 13.6313 9.6001 13.2244 9.6001 12.8C9.6001 12.3757 9.43153 11.9687 9.13147 11.6686C8.83141 11.3686 8.42444 11.2 8.0001 11.2C7.57575 11.2 7.16878 11.3686 6.86873 11.6686C6.56867 11.9687 6.4001 12.3757 6.4001 12.8Z" fill="white" class="fill-current" /></svg>
-              <div v-if="isSettingShow" class="flex flex-col py-2  absolute w-56 bg-gray-900 border-gray-700 border -left-[230px] top-0 rounded-xl z-10 ">
+              <div v-if="isSettingShow" class="pf-menu flex flex-col py-2  absolute w-56 bg-gray-900 border-gray-700 border -left-[230px] top-0 rounded-xl z-10 ">
                 <div v-if="isYourProfile" class="text-white flex gap-2 text-[16px]  items-center hover:bg-gray-700 py-3 px-5 transition-all ease-in-out duration-300" @click="goToSetting">
                   <svg
                     width="22"
@@ -294,8 +294,8 @@
         </div>
       </div>
     </div>
-    <div class="h-20 flex bg-[#131720] text-white font-medium text-[18px] px-4">
-      <div class="flex gap-8 items-center">
+    <div class="pf-tabs h-20 flex bg-[#131720] text-white font-medium text-[18px] px-4">
+      <div class="pf-tabs__inner flex gap-8 items-center">
         <nuxt-link tag="button" class="flex items-center gap-2 pb-2 " :to="`/profile_detail/${$route.params.id}`" :class="$route.path.split('/')[1] === 'profile_detail' && $route.path.split('/').length === 3 ? 'border-b-[3px] border-white' :''">
           <svg
             width="24"
@@ -372,8 +372,8 @@
         </nuxt-link>
       </div>
     </div>
-    <div class="w-full grid grid-cols-8 gap-2">
-      <div class=" w-full" :class="['friends', 'medias'].includes($route.path.split('/')[3]) ? 'col-span-8' :'col-span-6'">
+    <div class="pf-body w-full grid grid-cols-8 gap-2">
+      <div class="pf-main w-full" :class="['friends', 'medias'].includes($route.path.split('/')[3]) ? 'col-span-8' :'col-span-6'">
         <div v-if="$route.path.split('/')[1] === 'profile_detail' && $route.path.split('/').length === 3 " class="text-white px-2">
           <div v-if="feedProfile.length>0 && isLoadFeedProfile">
             <Post v-for="item in feedProfile" :key="item._id" :post="item" class="mb-4" />
@@ -401,7 +401,7 @@
         </div>
         <NuxtChild class="px-4" />
       </div>
-      <div :class="['friends', 'medias'].includes($route.path.split('/')[3]) ? 'hidden' :''" class="col-span-2 text-white flex flex-col">
+      <div :class="['friends', 'medias'].includes($route.path.split('/')[3]) ? 'hidden' :''" class="pf-side col-span-2 text-white flex flex-col">
         <div class="w-full h-40 rounded-xl text-white bg-gray_850 px-3 py-3 flex flex-col space-y-3 border border-gray-700">
           <p class=" font-semibold">
             About

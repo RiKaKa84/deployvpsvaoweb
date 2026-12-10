@@ -626,6 +626,7 @@ export const PAIRS = [
 
   // ---------------------------------------------------------- Menu trượt, cảm xúc
   ['Mở menu', 'Open menu'],
+  ['Đóng tìm kiếm', 'Close search'],
   ['Điều hướng chính', 'Main navigation'],
   ['Lối tắt của bạn', 'Your shortcuts'],
   ['Ẩn bớt', 'See less'],

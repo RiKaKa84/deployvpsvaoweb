@@ -80,7 +80,7 @@
       </div>
     </div>
     <div class="flex flex-col space-y-4 mb-4">
-      <div class="pr-10 pl-11 ml-11 grid gap-6 mt-1 grid-cols-2 max-h-[56vh]  grid-img" :class="previewImage.length>4 ? 'overflow-y-scroll':''">
+      <div class="cp-preview pr-10 pl-11 ml-11 grid gap-6 mt-1 grid-cols-2 max-h-[56vh]  grid-img" :class="previewImage.length>4 ? 'overflow-y-scroll':''">
         <div v-for="(item,index) in previewImage" :key="index" class="py-2 h-[25vh] rounded-xl flex justify-center flex-col relative ">
           <video v-if="['mp4'].includes(item.name.split('.')[item.name.split('.').length-1])" controls class="h-full rounded-xl w-[100%] object-cover">
             <source :src="item.dataImg" type="video/mp4">
@@ -101,7 +101,7 @@
           </div>
         </div>
       </div>
-      <div class="px-10 grid grid-cols-3 gap-4">
+      <div class="cp-actions px-10 grid grid-cols-3 gap-4">
         <div class="border-r-[1px] flex justify-center text-center">
           <label for="file-input" class="flex"><svg
             xmlns="http://www.w3.org/2000/svg"

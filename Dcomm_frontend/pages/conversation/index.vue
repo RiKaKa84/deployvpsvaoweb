@@ -1,5 +1,5 @@
 <template>
-  <div class="grid grid-cols-12 lg:grid-cols-11 text-white h-[100vh] max-h-[100vh] conversation 2xl:grid-cols-10">
+  <div class="grid grid-cols-12 lg:grid-cols-11 text-white h-[100vh] max-h-[100vh] conversation 2xl:grid-cols-10" :class="{ 'conv--open': !!$route.params.id }">
     <div ref="listConversation" class="col-span-4  border-r-[1.5px] border-[#303030] rounded-lg overflow-y-scroll conversation_left lg:col-span-3  2xl:col-span-2">
       <div class="flex flex-col pr-8">
         <div class="flex h-16 leading-[64px] justify-between items-center">
@@ -24,7 +24,7 @@
         <ListDiscussion :list-conversation="listConversation" />
       </div>
     </div>
-    <div class="col-span-8">
+    <div class="conv-chat col-span-8">
       <nuxt-child class="max-h-[100vh]" />
     </div>
   </div>
@@ -55,7 +55,8 @@ export default {
     await this.getListConversation({ limit: 20, page: 1, isLoadMore: this.isLoadMore })
     await this.$store.dispatch('conversation/getCountMessage')
     this.isLoaded = true
-    if (this.listConversation && this.listConversation.length && this.$route.path.split('/').length < 4) {
+    // Điện thoại: giữ màn hình danh sách đoạn chat, không tự mở đoạn chat đầu tiên
+    if (window.innerWidth >= 768 && this.listConversation && this.listConversation.length && this.$route.path.split('/').length < 4) {
       this.$router.push({ path: `/conversation/direct/${this.listConversation[0]._id}` })
     }
   },
