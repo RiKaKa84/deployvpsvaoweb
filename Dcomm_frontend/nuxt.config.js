@@ -57,7 +57,8 @@ export default {
     '@/assets/main.scss',
     '@/assets/theme-light.scss',
     '@/assets/mobile.scss',
-    '@/assets/admin.scss'
+    '@/assets/admin.scss',
+    '@/assets/chat.scss'
   ],
 
   // Plugins to run before rendering page: https://go.nuxtjs.dev/config-plugins

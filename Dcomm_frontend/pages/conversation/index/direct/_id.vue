@@ -1,184 +1,152 @@
 <template>
-  <div class="chat-page grid grid-cols-8">
-    <div class="chat-main flex max-h-[100vh] flex-col border-[1.5px] border-[#303030] relative" :class="isHiddenRight ? 'col-span-8' :'col-span-6'">
-      <div class="chat-head h-[72px] border-b-[1.5px] border-[#303030] flex items-center justify-between">
-        <div class="flex min-w-0">
-          <!-- Điện thoại: quay lại danh sách đoạn chat -->
-          <nuxt-link to="/conversation" class="chat-back" :aria-label="$language.t('Quay lại', 'Back')">
-            <a-icon type="arrow-left" />
+  <div class="ch chat-page" :class="{ 'ch--info': !isHiddenRight }">
+    <section class="ch-main">
+      <!-- Tiêu đề: người đang trò chuyện -->
+      <header class="ch-head">
+        <nuxt-link to="/conversation" class="ch-icon ch-back" :aria-label="t('Quay lại', 'Back')">
+          <a-icon type="arrow-left" />
+        </nuxt-link>
+        <nuxt-link :to="`/profile_detail/${userReceiverMessage._id}`" class="ch-peer">
+          <span class="ch-peer__avatar">
+            <img :src="userReceiverMessage.avatar || avatar" alt="avatar">
+            <i v-if="isPeerOnline" class="ch-dot" />
+          </span>
+          <span class="ch-peer__text">
+            <strong class="notranslate">{{ userReceiverMessage.fullname }}</strong>
+            <small :class="{ 'ch-online': isPeerOnline }">{{ isPeerOnline ? t('Đang hoạt động', 'Active now') : t('Ngoại tuyến', 'Offline') }}</small>
+          </span>
+        </nuxt-link>
+        <div class="ch-head__actions">
+          <nuxt-link :to="`/profile_detail/${userReceiverMessage._id}`" class="ch-icon" :title="t('Trang cá nhân', 'Profile')">
+            <a-icon type="user" />
           </nuxt-link>
-          <div class="flex justify-center items-center pl-4 relative">
-            <img :src="userReceiverMessage.avatar || avatar" alt="photo" class="w-11 h-11 rounded-full">
-            <div v-if="checkIsOnline(userReceiverMessage._id)" class="w-3 h-3 right-1 bottom-0  bg-green-600 absolute rounded-full border-[1.8px] border-black" />
-          </div>
-          <div class="flex flex-col justify-start">
-            <p class="text-white font-medium text-[16px] ml-3">
-              {{ userReceiverMessage.fullname }}
-            </p>
-            <p v-if="checkIsOnline(userReceiverMessage._id)" class="text-white font-normal text-[14px] ml-3">
-              Active now
-            </p>
-            <p v-else class="text-white font-normal text-[14px] ml-3">
-              Offline
-            </p>
-          </div>
+          <button type="button" class="ch-icon" :class="{ 'ch-icon--on': !isHiddenRight }" :title="t('Thông tin hội thoại', 'Conversation info')" @click="hiddenRight">
+            <a-icon type="info-circle" />
+          </button>
         </div>
-        <div class="flex pr-10 space-x-2">
-          <div class="flex w-10 h-10 rounded-full hover:opacity-95 hover:bg-[#3a3b3c]/95  justify-center items-center cursor-pointer icon_warning" @click="hiddenRight">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              fill="currentColor"
-              class="bi bi-exclamation-square-fill text-red-700 w-6 h-6 rounded-full"
-              viewBox="0 0 16 16"
-            >
-              <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm6 4c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995A.905.905 0 0 1 8 4zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
-            </svg>
-          </div>
+      </header>
+
+      <!-- Danh sách tin nhắn -->
+      <div ref="chatContent" class="ch-messages" @scroll="onScroll">
+        <div v-if="isLoadMore" class="ch-loading">
+          <a-spin size="small" />
         </div>
-      </div>
-      <!-- list message -->
-      <div ref="chatContent" class="chat-messages overflow-y-scroll h-full conversation_left px-4 overflow-hidden flex flex-col max-h-[79.7vh] min-h-[79.7vh]">
-        <div v-for="(item,index) in listMessage" :key="`${item._id}+${index}`">
-          <div v-if="index%10===0" class="flex justify-center text-gray-200">
-            {{ $dayjs(item.createdAt).format('MMM D, YYYY h:mm A') }}
-          </div>
-          <MessageItem :is-owner="item.isOwner" :message="item" />
+        <div v-if="!pageDetailListMessage.nextPage" class="ch-intro">
+          <img :src="userReceiverMessage.avatar || avatar" alt="avatar">
+          <strong class="notranslate">{{ userReceiverMessage.fullname }}</strong>
+          <span>{{ listMessage.length ? t('Các bạn đã được kết nối trên DCOMM', 'You are now connected on DCOMM') : t('Hãy gửi lời chào để bắt đầu trò chuyện 👋', 'Say hi to start the conversation 👋') }}</span>
+          <nuxt-link :to="`/profile_detail/${userReceiverMessage._id}`" class="ch-intro__btn">
+            {{ t('Xem trang cá nhân', 'View profile') }}
+          </nuxt-link>
         </div>
+        <template v-for="(item, index) in listMessage">
+          <div v-if="showTime(index)" :key="`t-${item._id}-${index}`" class="ch-time">
+            {{ timeLabel(item.createdAt) }}
+          </div>
+          <MessageItem
+            :key="`${item._id}+${index}`"
+            :is-owner="item.isOwner"
+            :message="item"
+            :first="isGroupStart(index)"
+            :last="isGroupEnd(index)"
+          />
+        </template>
         <div ref="elementEnd" class="h-[1px]" />
       </div>
-      <!-- input chat -->
+      <button v-if="showJump" type="button" class="ch-jump" :aria-label="t('Xuống tin mới nhất', 'Jump to latest')" @click="scrollToEnd2">
+        <a-icon type="arrow-down" />
+      </button>
 
-      <div class="chat-input w-full absolute -bottom-[46px] max-h-[42px]">
-        <div class="flex items-center space-x-[2px]">
-          <!-- upload file -->
-          <div class="flex w-10 h-10 rounded-full justify-center items-center hover:bg-gray-600 mb-[6px] cursor-pointer">
-            <label for="file-chat">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                fill="currentColor"
-                class="bi bi-file-earmark-image text-blue-500 cursor-pointer"
-                viewBox="0 0 16 16"
-              >
-                <path d="M6.502 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />
-                <path d="M14 14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5V14zM4 1a1 1 0 0 0-1 1v10l2.224-2.224a.5.5 0 0 1 .61-.075L8 11l2.157-3.02a.5.5 0 0 1 .76-.063L13 10V4.5h-2A1.5 1.5 0 0 1 9.5 3V1H4z" />
-              </svg>
-            </label>
-            <input
-              id="file-chat"
-              class="file-comment"
-              type="file"
-              accept="image/jpeg,video/mp4"
-              multiple="multiple"
-              @change="uploadImage"
-            >
-          </div>
-          <div class="flex w-10 h-10 rounded-full justify-center items-center hover:bg-gray-600 mb-[6px] cursor-pointer relative">
-            <svg
-              class="w-6"
-              height="20px"
-              viewBox="0 0 17 16"
-              width="20px"
-              x="0px"
-              y="0px"
-              @click="getListSticker"
-            ><g fill-rule="evenodd"><circle cx="5.5" cy="5.5" fill="none" r="1" /><circle cx="11.5" cy="4.5" fill="none" r="1" /><path d="M5.3 9c-.2.1-.4.4-.3.7.4 1.1 1.2 1.9 2.3 2.3h.2c.2 0 .4-.1.5-.3.1-.3 0-.5-.3-.6-.8-.4-1.4-1-1.7-1.8-.1-.2-.4-.4-.7-.3z" fill="none" /><path d="M10.4 13.1c0 .9-.4 1.6-.9 2.2 4.1-1.1 6.8-5.1 6.5-9.3-.4.6-1 1.1-1.8 1.5-2 1-3.7 3.6-3.8 5.6z" fill="#0084ff" /><path d="M2.5 13.4c.1.8.6 1.6 1.3 2 .5.4 1.2.6 1.8.6h.6l.4-.1c1.6-.4 2.6-1.5 2.7-2.9.1-2.4 2.1-5.4 4.5-6.6 1.3-.7 1.9-1.6 1.9-2.8l-.2-.9c-.1-.8-.6-1.6-1.3-2-.7-.5-1.5-.7-2.4-.5L3.6 1.5C1.9 1.8.7 3.4 1 5.2l1.5 8.2zm9-8.9c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm-3.57 6.662c.3.1.4.4.3.6-.1.3-.3.4-.5.4h-.2c-1-.4-1.9-1.3-2.3-2.3-.1-.3.1-.6.3-.7.3-.1.5 0 .6.3.4.8 1 1.4 1.8 1.7zM5.5 5.5c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1z" fill="#0084ff" fill-rule="nonzero" /></g></svg>
-            <button v-if="isShowSticker" class="absolute grid grid-cols-4 bottom-12 w-[270px] sticker bg-gray-700 gap-1 rounded-lg py-2">
-              <div v-for="(item, index) in listSticker" :key="index" class="hover:bg-gray-500 p-1 rounded-md" @click="hiddenSticker(item.url)">
-                <img :src="item.url" alt="photo" class="object-cover">
-              </div>
+      <!-- Ô soạn tin -->
+      <footer class="ch-composer">
+        <div v-if="previewImage.length" class="ch-previews">
+          <div v-for="(item, index) in previewImage" :key="index" class="ch-preview">
+            <video v-if="['mp4', 'webm'].includes(fileExt(item.name))" class="ch-preview__media" muted>
+              <source :src="item.dataImg" type="video/mp4">
+            </video>
+            <img v-else-if="['png', 'jpg', 'webp', 'jpeg'].includes(fileExt(item.name))" :src="item.dataImg" class="ch-preview__media" alt="preview">
+            <span v-else class="ch-preview__doc"><a-icon type="file-text" /> {{ item.name }}</span>
+            <button type="button" class="ch-preview__remove" :aria-label="t('Bỏ tệp', 'Remove file')" @click="removeItemImage(item)">
+              <a-icon type="close" />
             </button>
           </div>
-          <!-- emoji -->
-          <div class="w-full relative">
-            <div v-if="isLoaded" class=" absolute w-full left-6 -top-[2px]">
-              <div class="loader-line" />
+        </div>
+        <div class="ch-row">
+          <label for="file-chat" class="ch-icon ch-icon--accent" :title="t('Gửi ảnh hoặc video', 'Send photos or videos')">
+            <a-icon type="picture" />
+          </label>
+          <input id="file-chat" class="hidden" type="file" accept="image/jpeg,image/png,image/webp,video/mp4" multiple="multiple" @change="uploadImage">
+          <div class="ch-sticker-wrap">
+            <button type="button" class="ch-icon ch-icon--accent" :title="t('Nhãn dán', 'Stickers')" @click="getListSticker">
+              <svg viewBox="0 0 17 16" width="20" height="20"><g fill-rule="evenodd"><circle cx="5.5" cy="5.5" fill="none" r="1" /><circle cx="11.5" cy="4.5" fill="none" r="1" /><path d="M5.3 9c-.2.1-.4.4-.3.7.4 1.1 1.2 1.9 2.3 2.3h.2c.2 0 .4-.1.5-.3.1-.3 0-.5-.3-.6-.8-.4-1.4-1-1.7-1.8-.1-.2-.4-.4-.7-.3z" fill="none" /><path d="M10.4 13.1c0 .9-.4 1.6-.9 2.2 4.1-1.1 6.8-5.1 6.5-9.3-.4.6-1 1.1-1.8 1.5-2 1-3.7 3.6-3.8 5.6z" fill="#0084ff" /><path d="M2.5 13.4c.1.8.6 1.6 1.3 2 .5.4 1.2.6 1.8.6h.6l.4-.1c1.6-.4 2.6-1.5 2.7-2.9.1-2.4 2.1-5.4 4.5-6.6 1.3-.7 1.9-1.6 1.9-2.8l-.2-.9c-.1-.8-.6-1.6-1.3-2-.7-.5-1.5-.7-2.4-.5L3.6 1.5C1.9 1.8.7 3.4 1 5.2l1.5 8.2zm9-8.9c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1zm-3.57 6.662c.3.1.4.4.3.6-.1.3-.3.4-.5.4h-.2c-1-.4-1.9-1.3-2.3-2.3-.1-.3.1-.6.3-.7.3-.1.5 0 .6.3.4.8 1 1.4 1.8 1.7zM5.5 5.5c.6 0 1 .4 1 1s-.4 1-1 1-1-.4-1-1 .4-1 1-1z" fill="#0084ff" fill-rule="nonzero" /></g></svg>
+            </button>
+            <div v-if="isShowSticker" class="ch-stickers">
+              <button v-for="(item, index) in listSticker" :key="index" type="button" class="ch-sticker" @click="hiddenSticker(item.url)">
+                <img :src="item.url" alt="sticker">
+              </button>
             </div>
+          </div>
+          <div class="ch-input">
+            <div v-if="isLoaded" class="ch-progress" />
             <textarea
               ref="textareaConversation"
-              class="w-full bg-gray-600 text-white rounded-3xl outline-none border-none pl-8 pr-9 pt-[9px] h-10 input-send-message"
-              placeholder="Aa"
-              @keyup.ctrl.enter.prevent="breakLine"
+              v-model="text"
+              rows="1"
+              class="ch-textarea notranslate"
+              :placeholder="t('Nhập tin nhắn...', 'Type a message...')"
+              @input="autoGrow"
               @keydown.enter.exact.prevent="onSubmit"
+              @keyup.ctrl.enter.prevent="breakLine"
             />
-            <div class="absolute top-0 right-0">
-              <emoji-picker :search="search" class="absolute top-0 right-1 w-full" @emoji="append">
-                <button
-                  slot="emoji-invoker"
-                  slot-scope="{ events: { click: clickEvent } }"
-                  class="emoji-invoker"
-                  @click.stop="clickEvent"
-                >
-                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 fill-current text-grey">
-                    <path d="M0 0h24v24H0z" fill="none" />
-                    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
-                  </svg>
-                </button>
-                <div slot="emoji-picker" slot-scope="{ emojis, insert }">
-                  <div class="emoji-picker absolute -top-[310px] right-7">
-                    <div class="emoji-picker__search">
-                      <input v-model="search" v-focus type="text">
-                    </div>
-                    <div>
-                      <div v-for="(emojiGroup, category) in emojis" :key="category">
-                        <h5>{{ category }}</h5>
-                        <div class="emojis">
-                          <span
-                            v-for="(emoji, emojiName) in emojiGroup"
-                            :key="emojiName"
-                            :title="emojiName"
-                            @click="insert(emoji)"
-                          >{{ emoji }}</span>
-                        </div>
+            <emoji-picker :search="search" class="ch-emoji" @emoji="append">
+              <button
+                slot="emoji-invoker"
+                slot-scope="{ events: { click: clickEvent } }"
+                type="button"
+                class="ch-emoji__btn"
+                :title="t('Biểu tượng cảm xúc', 'Emoji')"
+                @click.stop="clickEvent"
+              >
+                <a-icon type="smile" />
+              </button>
+              <div slot="emoji-picker" slot-scope="{ emojis, insert }">
+                <div class="emoji-picker ch-emoji__panel">
+                  <div class="emoji-picker__search">
+                    <input v-model="search" v-focus type="text">
+                  </div>
+                  <div>
+                    <div v-for="(emojiGroup, category) in emojis" :key="category">
+                      <h5>{{ category }}</h5>
+                      <div class="emojis">
+                        <span
+                          v-for="(emoji, emojiName) in emojiGroup"
+                          :key="emojiName"
+                          :title="emojiName"
+                          @click="insert(emoji)"
+                        >{{ emoji }}</span>
                       </div>
                     </div>
                   </div>
                 </div>
-              </emoji-picker>
-            </div>
-          </div>
-        </div>
-        <!-- show file -->
-        <div class="relative w-full">
-          <div class="grid-cols-4 absolute bottom-[46px] left-[72px] gap-2 rounded-xl grid px-7">
-            <div v-for="(item,index) in previewImage" :key="index" class="flex items-end h-full relative  max-h-[200px]">
-              <video v-if="['mp4','webm'].includes(item.name.split('.')[item.name.split('.').length-1])" controls class="h-full rounded-xl w-[100%] object-cover">
-                <source :src="item.dataImg" type="video/mp4">
-              </video>
-              <div v-if="['docx','pdf'].includes(item.name.split('.')[item.name.split('.').length-1])" class="py-6 px-4 max-h-[200px] bg-gray-500 flex items-end rounded-xl">
-                <div>
-                  <img src="@/static/file_icon.png" alt="photo" class="w-12">
-                </div>
-                <div class="max-w-[140px] truncate">
-                  {{ item.name }}
-                </div>
               </div>
-              <!-- <iframe v-if="['docx','pdf'].includes(item.name.split('.')[item.name.split('.').length-1])" :src="item.dataImg" style="width:600px; height:500px;" frameborder="0" /> -->
-              <img v-if="['png', 'jpg', 'webp', 'jpeg'].includes(item.name.split('.')[item.name.split('.').length-1])" :src="item.dataImg" class="h-full rounded-xl w-[100%] object-cover">
-              <div class="flex justify-center items-center w-6 h-6 absolute top-3 right-2 rounded-full bg-gray-800 cursor-pointer hover:bg-btn_hover">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  fill="currentColor"
-                  class="bi bi-x-lg text-white"
-                  viewBox="0 0 16 16"
-                  @click="removeItemImage(item)"
-                >
-                  <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z" />
-                </svg>
-              </div>
-            </div>
+            </emoji-picker>
           </div>
+          <button v-if="canSend" type="button" class="ch-send" :disabled="isLoaded" :title="t('Gửi (Enter)', 'Send (Enter)')" @click="onSubmit">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.39 10.2 15 12 3.39 13.8z" /></svg>
+          </button>
+          <button v-else type="button" class="ch-icon ch-like" :title="t('Gửi 👍', 'Send 👍')" @click="sendLike">
+            👍
+          </button>
         </div>
-      </div>
-    </div>
-    <div v-if="!isHiddenRight" class="chat-info col-span-2  rounded-r-lg border-l-[1.5px] border-[#303030]">
-      <RightConversation :user="userReceiverMessage" :is-online="checkIsOnline(userReceiverMessage._id) ? true :false" />
-    </div>
+        <p class="ch-hint">
+          {{ t('Enter để gửi · Shift + Enter để xuống dòng', 'Enter to send · Shift + Enter for a new line') }}
+        </p>
+      </footer>
+    </section>
+
+    <aside v-if="!isHiddenRight" class="ch-info chat-info">
+      <RightConversation :user="userReceiverMessage" :is-online="isPeerOnline" />
+    </aside>
   </div>
 </template>
 
@@ -211,7 +179,9 @@ export default {
       isDebounce2: null,
       isLoaded: false,
       isShowSticker: false,
-      listSticker: []
+      listSticker: [],
+      text: '',
+      showJump: false
     }
   },
   computed: {
@@ -229,6 +199,12 @@ export default {
     },
     listUserOnline () {
       return this.$store.getters['conversation/listUserOnline']
+    },
+    isPeerOnline () {
+      return !!this.checkIsOnline(this.userReceiverMessage && this.userReceiverMessage._id)
+    },
+    canSend () {
+      return !!(this.text.trim().length || this.imageUpload.length)
     }
   },
   watch: {
@@ -351,25 +327,74 @@ export default {
         //
       }
     },
+    t (vi, en) { return this.$language && this.$language.current === 'en' ? en : vi },
+    fileExt (name) { return String(name || '').split('.').pop().toLowerCase() },
+    // Gom nhóm tin liên tiếp của cùng người (cách nhau < 5 phút, không có mốc thời gian chen giữa)
+    sameGroup (a, b) {
+      if (!a || !b) { return false }
+      const senderA = a.isOwner ? 'me' : (a.userSender && a.userSender._id)
+      const senderB = b.isOwner ? 'me' : (b.userSender && b.userSender._id)
+      return senderA === senderB && Math.abs(new Date(b.createdAt) - new Date(a.createdAt)) < 5 * 60 * 1000
+    },
+    showTime (index) {
+      if (index === 0) { return true }
+      const prev = this.listMessage[index - 1]
+      const cur = this.listMessage[index]
+      return Math.abs(new Date(cur.createdAt) - new Date(prev.createdAt)) > 30 * 60 * 1000
+    },
+    isGroupStart (index) {
+      return this.showTime(index) || !this.sameGroup(this.listMessage[index - 1], this.listMessage[index])
+    },
+    isGroupEnd (index) {
+      const next = this.listMessage[index + 1]
+      return !next || this.showTime(index + 1) || !this.sameGroup(this.listMessage[index], next)
+    },
+    timeLabel (date) {
+      const d = new Date(date)
+      const pad = n => String(n).padStart(2, '0')
+      const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`
+      const today = new Date()
+      const yesterday = new Date(Date.now() - 86400000)
+      if (d.toDateString() === today.toDateString()) { return this.t(`Hôm nay ${hm}`, `Today ${hm}`) }
+      if (d.toDateString() === yesterday.toDateString()) { return this.t(`Hôm qua ${hm}`, `Yesterday ${hm}`) }
+      return `${hm} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`
+    },
+    onScroll () {
+      const el = this.$refs.chatContent
+      if (!el) { return }
+      this.showJump = el.scrollHeight - el.scrollTop - el.clientHeight > 300
+    },
+    autoGrow () {
+      const el = this.$refs.textareaConversation
+      if (!el) { return }
+      el.style.height = 'auto'
+      el.style.height = Math.min(el.scrollHeight, 128) + 'px'
+    },
+    sendLike () {
+      this.text = '👍'
+      this.onSubmit()
+    },
     breakLine () {
-      this.$refs.textareaConversation.value += '\r\n'
+      this.text += '\n'
+      this.$nextTick(this.autoGrow)
     },
     reset () {
-      this.$refs.textareaConversation.value = ''
+      this.text = ''
       this.previewImage = []
       this.imageUpload = []
+      this.$nextTick(this.autoGrow)
     },
     async onSubmit () {
       try {
-        if (!this.$refs.textareaConversation.value.trim().length && !this.imageUpload.length) {
+        if (this.isLoaded || (!this.text.trim().length && !this.imageUpload.length)) {
           return
         }
         this.isLoaded = true
         const messageBody = {
           conversationId: this.$route.params.id
         }
-        if (this.$refs.textareaConversation.value.length) {
-          messageBody.message = this.$refs.textareaConversation.value
+        if (this.text.trim().length) {
+          messageBody.message = this.text.trim()
         }
         let type = MessageType.TEXT
         if (this.imageUpload.length) {
@@ -399,14 +424,14 @@ export default {
           this.scrollToEnd2()
         }, 30)
       } catch (err) {
-        //
-        this.reset()
+        // Giữ nguyên nội dung đã gõ để người dùng gửi lại
         this.isLoaded = false
+        this.$toast.error(this.t('Không gửi được tin nhắn, thử lại sau', 'Could not send the message, please try again'))
       }
     },
     append (emoji) {
-      this.isCreatePost = false
-      this.$refs.textareaConversation.value += emoji
+      this.text += emoji
+      this.$nextTick(this.autoGrow)
     },
     hiddenRight () {
       this.isHiddenRight = !this.isHiddenRight
@@ -440,11 +465,11 @@ export default {
         maxSize += Number(image[i].size)
       }
       if (maxSize / 1024 / 1024 >= 10) {
-        this.$toast.error('File list must smaller than 10MB!')
+        this.$toast.error(this.t('Tổng dung lượng tệp phải nhỏ hơn 10MB!', 'Files must be smaller than 10MB in total!'))
         return
       }
       if (this.previewImage.length + image.length > 4) {
-        this.$toast.error('you can only choose 4 file.')
+        this.$toast.error(this.t('Chỉ được chọn tối đa 4 tệp.', 'You can choose up to 4 files.'))
       } else {
         for (let i = 0; i < image.length; i++) {
           let dem = 0
