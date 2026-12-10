@@ -47,13 +47,12 @@
         </div>
 
         <!-- Văn bản -->
-        <div v-if="message.message && message.message.length" class="mi__bubble text-content">
-          {{ message.message }}
-        </div>
+        <!-- Viết liền một dòng: bong bóng dùng white-space: pre-wrap nên khoảng trắng thừa sẽ hiện ra -->
+        <!-- eslint-disable-next-line vue/singleline-html-element-content-newline -->
+        <div v-if="message.message && message.message.length" class="mi__bubble text-content">{{ message.message.trim() }}</div>
       </template>
       <div v-else class="mi__bubble mi__bubble--deleted">
-        <a-icon type="stop" />
-        {{ isOwner ? t('Bạn đã thu hồi một tin nhắn', 'You unsent a message') : t(`${senderName} đã thu hồi một tin nhắn`, `${senderName} unsent a message`) }}
+        <a-icon type="stop" /> {{ isOwner ? t('Bạn đã thu hồi một tin nhắn', 'You unsent a message') : t(`${senderName} đã thu hồi một tin nhắn`, `${senderName} unsent a message`) }}
       </div>
     </div>
 

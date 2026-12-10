@@ -200,6 +200,8 @@ html.theme-light .conversation {
   line-height: 1.4;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  width: fit-content;
+  max-width: 100%;
 }
 .mi--me .mi__bubble { background-color: var(--ch-me); color: #fff; }
 .mi--them .mi__bubble { background-color: var(--ch-them); color: var(--ch-them-text); }
@@ -216,6 +218,7 @@ html.theme-light .conversation {
   color: var(--dc-text-3);
   font-size: 14px;
   font-style: italic;
+  white-space: normal;
 }
 .mi__sticker { max-width: 120px; max-height: 120px; }
 .mi__files { display: flex; flex-direction: column; gap: 4px; }
