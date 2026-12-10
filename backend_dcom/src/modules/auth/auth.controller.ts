@@ -1,5 +1,5 @@
 import { Controller } from '@nestjs/common';
-import { Body, Headers, Post, Request, UseGuards } from '@nestjs/common/decorators';
+import { Body, Get, Headers, Post, Request, UseGuards } from '@nestjs/common/decorators';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CreateUserDto } from '../users/dtos/create-user.dto';
 import { AuthService } from './auth.service';
@@ -10,6 +10,11 @@ import { SendMailOtpDto } from './dtos/send-mail-otp.dto';
 import { UserSigninDto } from './dtos/user-signin.dto';
 import { JwtAuthGuard } from './guards/jwt-guards';
 import { TokenService } from './token.service';
+import {
+  TwoFactorConfirmDto,
+  TwoFactorEnableDto,
+  TwoFactorLoginDto,
+} from './dtos/two-factor.dto';
 import { VerifyOtpDto } from '../otp/dtos/verify-otp.dto';
 import { requestMeta } from 'src/common/logger/app-logger.service';
 
@@ -91,5 +96,46 @@ export class AuthController {
   @Post('/verify-otp')
   async verifyOtp(@Body() verifyOtpInput: VerifyOtpDto) {
     return this.authService.verifyOtp(verifyOtpInput);
+  }
+
+  // ---------- Xác thực 2 lớp (TOTP) ----------
+  @Post('/2fa/login')
+  async twoFactorLogin(@Body() dto: TwoFactorLoginDto, @Request() req: any) {
+    return await this.authService.twoFactorLogin(dto, requestMeta(req));
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Get('/2fa/status')
+  async twoFactorStatus(@Request() req: any) {
+    return await this.authService.twoFactorStatus(req.user._id);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post('/2fa/setup')
+  async twoFactorSetup(@Request() req: any) {
+    return await this.authService.twoFactorSetup(req.user._id, requestMeta(req));
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post('/2fa/enable')
+  async twoFactorEnable(@Body() dto: TwoFactorEnableDto, @Request() req: any) {
+    return await this.authService.twoFactorEnable(req.user._id, dto, requestMeta(req));
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post('/2fa/disable')
+  async twoFactorDisable(@Body() dto: TwoFactorConfirmDto, @Request() req: any) {
+    return await this.authService.twoFactorDisable(req.user._id, dto, requestMeta(req));
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @Post('/2fa/recovery-codes')
+  async twoFactorRegenerate(@Body() dto: TwoFactorConfirmDto, @Request() req: any) {
+    return await this.authService.twoFactorRegenerate(req.user._id, dto, requestMeta(req));
   }
 }

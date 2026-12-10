@@ -8,3 +8,5 @@ dist/
 push-to-github.bat
 push-update.bat
 *.tgz
+
+backend_dcom/.vscode/

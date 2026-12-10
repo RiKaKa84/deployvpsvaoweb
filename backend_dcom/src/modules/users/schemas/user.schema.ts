@@ -74,6 +74,36 @@ const UserSchema = new mongoose.Schema(
       required: false,
       default: null,
     },
+
+    twoFactorEnabled: {
+      type: Boolean,
+      required: true,
+      default: false,
+    },
+    twoFactorSecret: {
+      type: String,
+      required: false,
+      default: null,
+      select: false,
+    },
+    twoFactorPendingSecret: {
+      type: String,
+      required: false,
+      default: null,
+      select: false,
+    },
+    twoFactorLastStep: {
+      type: Number,
+      required: false,
+      default: 0,
+      select: false,
+    },
+    twoFactorRecoveryCodes: {
+      type: [String],
+      required: false,
+      default: [],
+      select: false,
+    },
   },
   { timestamps: true, collection: USER_MODEL },
 );

@@ -1185,4 +1185,102 @@ export class UsersService {
     ]);
     return peoples;
   }
+
+
+  // ===================== 2FA (TOTP) =====================
+  async findUserWithTwoFactorSecrets(userId: string) {
+    return this.UserModel.findOne({
+      _id: userId,
+      isDeleted: { $ne: true },
+    }).select(
+      '+password +twoFactorSecret +twoFactorPendingSecret +twoFactorRecoveryCodes +twoFactorLastStep',
+    );
+  }
+
+  async saveTwoFactorPendingSecret(userId: string, encryptedSecret: string) {
+    // $ne: true để tài khoản cũ (chưa có trường này) vẫn thiết lập được
+    const result = await this.UserModel.updateOne(
+      {
+        _id: userId,
+        isDeleted: { $ne: true },
+        twoFactorEnabled: { $ne: true },
+      },
+      { $set: { twoFactorPendingSecret: encryptedSecret } },
+    );
+    if (result.matchedCount === 0) {
+      throw new BadRequestException(
+        'Không tìm thấy tài khoản hoặc 2FA đã được bật.',
+      );
+    }
+    return result;
+  }
+
+  async activateTwoFactor(
+    userId: string,
+    encryptedSecret: string,
+    recoveryHashes: string[],
+    lastStep: number,
+  ) {
+    return this.UserModel.updateOne(
+      { _id: userId },
+      {
+        $set: {
+          twoFactorEnabled: true,
+          twoFactorSecret: encryptedSecret,
+          twoFactorPendingSecret: null,
+          twoFactorRecoveryCodes: recoveryHashes,
+          twoFactorLastStep: lastStep,
+        },
+      },
+    );
+  }
+
+  async disableTwoFactor(userId: string) {
+    return this.UserModel.updateOne(
+      { _id: userId },
+      {
+        $set: {
+          twoFactorEnabled: false,
+          twoFactorSecret: null,
+          twoFactorPendingSecret: null,
+          twoFactorRecoveryCodes: [],
+          twoFactorLastStep: 0,
+        },
+      },
+    );
+  }
+
+  async setTwoFactorRecoveryCodes(userId: string, recoveryHashes: string[]) {
+    return this.UserModel.updateOne(
+      { _id: userId },
+      { $set: { twoFactorRecoveryCodes: recoveryHashes } },
+    );
+  }
+
+  /** Ghi nhận bước TOTP đã dùng — chỉ thành công nếu lớn hơn bước trước (chống dùng lại) */
+  async markTwoFactorStepUsed(userId: string, step: number): Promise<boolean> {
+    const r = await this.UserModel.updateOne(
+      {
+        _id: userId,
+        $or: [
+          { twoFactorLastStep: { $lt: step } },
+          { twoFactorLastStep: { $exists: false } },
+        ],
+      },
+      { $set: { twoFactorLastStep: step } },
+    );
+    return r.modifiedCount === 1;
+  }
+
+  /** Dùng mã khôi phục: xóa mã đó khỏi danh sách (mỗi mã chỉ dùng 1 lần) */
+  async consumeTwoFactorRecoveryCode(
+    userId: string,
+    hash: string,
+  ): Promise<boolean> {
+    const r = await this.UserModel.updateOne(
+      { _id: userId, twoFactorRecoveryCodes: hash },
+      { $pull: { twoFactorRecoveryCodes: hash } },
+    );
+    return r.modifiedCount === 1;
+  }
 }

@@ -23,5 +23,24 @@ export default axios => ({
   },
   changePassword (currentPassword, newPassword) {
     return axios.post('/auth/change-password', { currentPassword, newPassword })
+  },
+  // ----- Xác thực 2 lớp (2FA) -----
+  twoFactorLogin ({ twoFactorToken, code }) {
+    return axios.post('/auth/2fa/login', { twoFactorToken, code }).then(_ => _.data)
+  },
+  twoFactorStatus () {
+    return axios.get('/auth/2fa/status').then(_ => _.data)
+  },
+  twoFactorSetup () {
+    return axios.post('/auth/2fa/setup').then(_ => _.data)
+  },
+  twoFactorEnable (code) {
+    return axios.post('/auth/2fa/enable', { code }).then(_ => _.data)
+  },
+  twoFactorDisable ({ password, code }) {
+    return axios.post('/auth/2fa/disable', { password, code }).then(_ => _.data)
+  },
+  twoFactorRecoveryCodes ({ password, code }) {
+    return axios.post('/auth/2fa/recovery-codes', { password, code }).then(_ => _.data)
   }
 })

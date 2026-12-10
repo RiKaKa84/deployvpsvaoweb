@@ -111,6 +111,8 @@ services:
       - JWT_REFRESH_TOKEN_EXPIRES_IN=${JWT_REFRESH_TOKEN_EXPIRES_IN:-30d}
       - salt=${SALT:-10}
       - salt_crypto=${SALT_CRYPTO}
+      # Khóa AES-256 (64 ký tự hex) mã hóa secret 2FA trong database — KHÔNG đổi sau khi đã có người bật 2FA
+      - TOTP_ENCRYPTION_KEY=${TOTP_ENCRYPTION_KEY:-}
       # Gửi email OTP (Gmail App Password hoặc SMTP khác) — chạy: sudo bash deploy/setup-mail.sh
       - USER_EMAIL=${USER_EMAIL:-}
       - PASS_EMAIL=${PASS_EMAIL:-}

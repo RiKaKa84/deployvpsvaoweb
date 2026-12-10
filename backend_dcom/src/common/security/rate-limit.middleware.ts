@@ -14,6 +14,10 @@ const SENSITIVE_PREFIXES = [
   '/auth/send-mail-otp',
   '/auth/verify-otp',
   '/auth/change-password',
+  '/auth/2fa/login',
+  '/auth/2fa/enable',
+  '/auth/2fa/disable',
+  '/auth/2fa/recovery-codes',
 ];
 const WINDOW_MS = 60 * 1000;
 

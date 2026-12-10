@@ -33,6 +33,24 @@ import { RefreshTokenDocument } from './interfaces/refresh-token.interface';
 import { VerifyOtpDto } from '../otp/dtos/verify-otp.dto';
 import { RoleService } from '../role/role.service';
 import { AppLogger } from 'src/common/logger/app-logger.service';
+import {
+  TwoFactorConfirmDto,
+  TwoFactorEnableDto,
+  TwoFactorLoginDto,
+} from './dtos/two-factor.dto';
+import {
+  checkTotpCode,
+  createTotpSetup,
+  decryptTotpSecret,
+  encryptTotpSecret,
+  generateRecoveryCodes,
+  hashRecoveryCode,
+  isRecoveryCodeFormat,
+} from './two-factor.util';
+
+const TFA_MAX_FAILS = 5;
+const TFA_LOCK_MS = 10 * 60 * 1000;
+const TFA_CHALLENGE_TTL = '5m';
 
 @Injectable()
 export class AuthService {
@@ -138,6 +156,28 @@ export class AuthService {
       throw new HttpException('Tài khoản đã bị khóa.', HttpStatus.FORBIDDEN);
     }
 
+    // Bật 2FA → chưa cấp token, trả "thẻ thử thách" ngắn hạn để nhập mã 6 số ở bước 2
+    if (userFound.twoFactorEnabled) {
+      const twoFactorToken = this.jwtService.sign(
+        { _id: String(userFound._id), purpose: '2fa-login' },
+        { secret: this.twoFactorChallengeSecret(), expiresIn: TFA_CHALLENGE_TTL },
+      );
+      AppLogger.audit('LOGIN_2FA_REQUIRED', {
+        ...meta,
+        userId: userFound._id,
+        email: userFound.email,
+      });
+      return CommonReturn({
+        status: EReturnStatus.SUCCESS,
+        statusCode: HttpStatus.OK,
+        data: { requiresTwoFactor: true, twoFactorToken },
+      });
+    }
+    return this.issueSession(userFound, meta);
+  }
+
+  /** Cấp access/refresh token sau khi đã qua mọi bước xác thực */
+  private async issueSession(userFound: any, meta: Record<string, any> = {}) {
     const jwtPayload: IUserJWT = {
       _id: userFound._id,
       username: userFound.username,
@@ -356,5 +396,229 @@ export class AuthService {
 
   async verifyOtp(verifyOtpInput: VerifyOtpDto) {
     return this.otpService.verifyOtp(verifyOtpInput);
+  }
+
+  // ===================== 2FA (TOTP) =====================
+  private tfaFails = new Map<string, { n: number; until: number }>();
+
+  /** Khóa riêng cho "thẻ thử thách" 2FA — không dùng được làm access token */
+  private twoFactorChallengeSecret() {
+    return `${process.env.JWT_SECRET}:2fa-challenge`;
+  }
+
+  private assertNotLocked(userId: string) {
+    const e = this.tfaFails.get(userId);
+    if (e && e.until > Date.now()) {
+      const mins = Math.ceil((e.until - Date.now()) / 60000);
+      throw new HttpException(
+        `Nhập sai quá nhiều lần. Vui lòng thử lại sau ${mins} phút.`,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  private registerFail(userId: string, meta: Record<string, any>) {
+    const e = this.tfaFails.get(userId) || { n: 0, until: 0 };
+    if (e.until && e.until <= Date.now()) {
+      e.n = 0;
+      e.until = 0;
+    }
+    e.n += 1;
+    if (e.n >= TFA_MAX_FAILS) {
+      e.until = Date.now() + TFA_LOCK_MS;
+      e.n = 0;
+      AppLogger.audit('TWO_FACTOR_LOCKED', { ...meta, userId });
+    }
+    this.tfaFails.set(userId, e);
+  }
+
+  /** Kiểm tra mã 6 số (TOTP) hoặc mã khôi phục của một tài khoản. Trả true nếu hợp lệ. */
+  private async verifySecondFactor(user: any, code: string): Promise<boolean> {
+    const raw = String(code || '').trim();
+    if (/^\d{6}$/.test(raw)) {
+      if (!user.twoFactorSecret) return false;
+      const step = checkTotpCode(decryptTotpSecret(user.twoFactorSecret), raw);
+      if (step === null) return false;
+      return this.userService.markTwoFactorStepUsed(String(user._id), step);
+    }
+    if (isRecoveryCodeFormat(raw)) {
+      return this.userService.consumeTwoFactorRecoveryCode(
+        String(user._id),
+        hashRecoveryCode(raw),
+      );
+    }
+    return false;
+  }
+
+  private async newRecoveryCodes(userId: string) {
+    const codes = generateRecoveryCodes(8);
+    await this.userService.setTwoFactorRecoveryCodes(
+      userId,
+      codes.map(hashRecoveryCode),
+    );
+    return codes;
+  }
+
+  async twoFactorStatus(userId: string) {
+    const u: any = await this.userService.findUserWithTwoFactorSecrets(userId);
+    if (!u) throw new BadRequestException('User not found.');
+    return CommonReturn({
+      status: EReturnStatus.SUCCESS,
+      statusCode: HttpStatus.OK,
+      data: {
+        enabled: !!u.twoFactorEnabled,
+        recoveryCodesLeft: (u.twoFactorRecoveryCodes || []).length,
+      },
+    });
+  }
+
+  async twoFactorSetup(userId: string, meta: Record<string, any> = {}) {
+    const u: any = await this.userService.findUserWithTwoFactorSecrets(userId);
+    if (!u) throw new BadRequestException('User not found.');
+    if (u.twoFactorEnabled) {
+      throw new BadRequestException('2FA đã được bật. Hãy tắt trước khi cài lại.');
+    }
+    let setup;
+    try {
+      setup = await createTotpSetup(u.email);
+      await this.userService.saveTwoFactorPendingSecret(
+        userId,
+        encryptTotpSecret(setup.secret),
+      );
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      AppLogger.audit('TWO_FACTOR_SETUP_ERROR', { ...meta, userId, error: String(err?.message || err) });
+      throw new HttpException(
+        'Máy chủ chưa cấu hình khóa 2FA (TOTP_ENCRYPTION_KEY).',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+    return CommonReturn({
+      status: EReturnStatus.SUCCESS,
+      statusCode: HttpStatus.OK,
+      data: { secret: setup.secret, qrCodeDataUrl: setup.qrCodeDataUrl },
+    });
+  }
+
+  async twoFactorEnable(
+    userId: string,
+    dto: TwoFactorEnableDto,
+    meta: Record<string, any> = {},
+  ) {
+    this.assertNotLocked(userId);
+    const u: any = await this.userService.findUserWithTwoFactorSecrets(userId);
+    if (!u) throw new BadRequestException('User not found.');
+    if (u.twoFactorEnabled) throw new BadRequestException('2FA đã được bật.');
+    if (!u.twoFactorPendingSecret) {
+      throw new BadRequestException('Hãy tạo mã QR trước khi xác nhận.');
+    }
+    const step = checkTotpCode(decryptTotpSecret(u.twoFactorPendingSecret), dto.code);
+    if (step === null) {
+      this.registerFail(userId, meta);
+      AppLogger.audit('TWO_FACTOR_ENABLE_FAILED', { ...meta, userId });
+      throw new BadRequestException('Mã xác thực không đúng hoặc đã hết hạn.');
+    }
+    const codes = generateRecoveryCodes(8);
+    await this.userService.activateTwoFactor(
+      userId,
+      u.twoFactorPendingSecret,
+      codes.map(hashRecoveryCode),
+      step,
+    );
+    this.tfaFails.delete(userId);
+    AppLogger.audit('TWO_FACTOR_ENABLED', { ...meta, userId, email: u.email });
+    return CommonReturn({
+      status: EReturnStatus.SUCCESS,
+      statusCode: HttpStatus.OK,
+      data: { recoveryCodes: codes },
+      message: 'Đã bật xác thực 2 lớp.',
+    });
+  }
+
+  /** Dùng chung cho tắt 2FA / tạo lại mã khôi phục: cần mật khẩu + mã 2FA */
+  private async reauthenticate(
+    userId: string,
+    dto: TwoFactorConfirmDto,
+    meta: Record<string, any>,
+  ) {
+    this.assertNotLocked(userId);
+    const u: any = await this.userService.findUserWithTwoFactorSecrets(userId);
+    if (!u) throw new BadRequestException('User not found.');
+    if (!u.twoFactorEnabled) throw new BadRequestException('2FA chưa được bật.');
+    const okPass = bcrypt.compareSync(dto.password, u.password);
+    const okCode = okPass && (await this.verifySecondFactor(u, dto.code));
+    if (!okPass || !okCode) {
+      this.registerFail(userId, meta);
+      AppLogger.audit('TWO_FACTOR_REAUTH_FAILED', { ...meta, userId });
+      throw new BadRequestException('Mật khẩu hoặc mã xác thực không đúng.');
+    }
+    this.tfaFails.delete(userId);
+    return u;
+  }
+
+  async twoFactorDisable(
+    userId: string,
+    dto: TwoFactorConfirmDto,
+    meta: Record<string, any> = {},
+  ) {
+    const u = await this.reauthenticate(userId, dto, meta);
+    await this.userService.disableTwoFactor(userId);
+    AppLogger.audit('TWO_FACTOR_DISABLED', { ...meta, userId, email: u.email });
+    return CommonReturn({
+      status: EReturnStatus.SUCCESS,
+      statusCode: HttpStatus.OK,
+      data: {},
+      message: 'Đã tắt xác thực 2 lớp.',
+    });
+  }
+
+  async twoFactorRegenerate(
+    userId: string,
+    dto: TwoFactorConfirmDto,
+    meta: Record<string, any> = {},
+  ) {
+    const u = await this.reauthenticate(userId, dto, meta);
+    const codes = await this.newRecoveryCodes(userId);
+    AppLogger.audit('TWO_FACTOR_RECOVERY_REGENERATED', { ...meta, userId, email: u.email });
+    return CommonReturn({
+      status: EReturnStatus.SUCCESS,
+      statusCode: HttpStatus.OK,
+      data: { recoveryCodes: codes },
+    });
+  }
+
+  /** Bước 2 của đăng nhập: nhập mã 6 số (hoặc mã khôi phục) → cấp token */
+  async twoFactorLogin(dto: TwoFactorLoginDto, meta: Record<string, any> = {}) {
+    let payload: any;
+    try {
+      payload = this.jwtService.verify(dto.twoFactorToken, {
+        secret: this.twoFactorChallengeSecret(),
+      });
+    } catch {
+      throw new UnauthorizedException(
+        'Phiên xác thực đã hết hạn, vui lòng đăng nhập lại.',
+      );
+    }
+    if (payload?.purpose !== '2fa-login' || !payload._id) {
+      throw new UnauthorizedException('Phiên xác thực không hợp lệ.');
+    }
+    const userId = String(payload._id);
+    this.assertNotLocked(userId);
+    const u: any = await this.userService.findUserWithTwoFactorSecrets(userId);
+    if (!u || !u.twoFactorEnabled) {
+      throw new UnauthorizedException('Phiên xác thực không hợp lệ.');
+    }
+    if (await this.roleService.isBanned(userId)) {
+      throw new HttpException('Tài khoản đã bị khóa.', HttpStatus.FORBIDDEN);
+    }
+    const ok = await this.verifySecondFactor(u, dto.code);
+    if (!ok) {
+      this.registerFail(userId, meta);
+      AppLogger.audit('LOGIN_2FA_FAILED', { ...meta, userId, email: u.email });
+      throw new HttpException('Mã xác thực không đúng.', HttpStatus.BAD_REQUEST);
+    }
+    this.tfaFails.delete(userId);
+    AppLogger.audit('LOGIN_2FA_SUCCESS', { ...meta, userId, email: u.email });
+    return this.issueSession(u, meta);
   }
 }

@@ -1,6 +1,34 @@
 <template>
   <div class="flex w-full justify-center form-login px-8">
-    <a-form-model ref="ruleForm" :model="ruleForm" :rules="rules" class="w-full text-white max-w-[100%]">
+    <!-- Bước 2: nhập mã xác thực 2 lớp -->
+    <form v-if="step === 'code'" class="w-full text-white max-w-[100%]" @submit.prevent="submitCode">
+      <p class="text-[18px] font-semibold mb-1">
+        Xác thực 2 lớp
+      </p>
+      <p class="text-[#838487] mb-4">
+        Mở ứng dụng xác thực (Google Authenticator, Microsoft Authenticator, Authy…) và nhập mã 6 số của DCOMM.
+        Mất điện thoại? Nhập một mã khôi phục dạng <span class="notranslate">xxxxx-xxxxx</span>.
+      </p>
+      <a-input
+        ref="codeInput"
+        v-model="code"
+        class="tfa-input"
+        placeholder="123456"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        :maxLength="11"
+        @pressEnter="submitCode"
+      />
+      <a-spin :spinning="spinning" :delay="delayTime" size="default" class="h-full">
+        <button type="submit" class="mt-4 text-base px-6 py-[12px] w-full text-white font-semibold rounded-md hover:bg-indigo-600 transition-all bg-indigo-500 shadow-lg shadow-indigo-500/50">
+          Xác nhận
+        </button>
+      </a-spin>
+      <p class="mt-3 text-center text-[#838487] cursor-pointer hover:text-blue-500 transition-all" @click="backToPassword">
+        ← Quay lại đăng nhập
+      </p>
+    </form>
+    <a-form-model v-else ref="ruleForm" :model="ruleForm" :rules="rules" class="w-full text-white max-w-[100%]">
       <a-form-model-item has-feedback label="Email" prop="email">
         <a-input v-model="ruleForm.email" placeholder="Type your email" />
       </a-form-model-item>
@@ -12,7 +40,7 @@
       </a-form-model-item>
       <a-form-model-item class="flex justify-center flex-col mx-0 text-center">
         <div class="flex justify-end">
-          <nuxt-link to="/auth/forgot" tag="p" class="mt-1 text-white cursor-pointer hover:text-blue-600 transition-all" @click="emitForgotPassword(true)">
+          <nuxt-link to="/auth/forgot" tag="p" class="mt-1 text-white cursor-pointer hover:text-blue-600 transition-all">
             Forgot password?
           </nuxt-link>
         </div>
@@ -26,35 +54,31 @@
   </div>
 </template>
 <script>
-import { isValidPassword, isValidEmail } from '@/assets/validators'
+import { isValidEmail } from '@/assets/validators'
 export default {
   data () {
-    let checkPending
+    // Email: kiểm tra đồng bộ (trước đây trễ 1 giây và có thể không bao giờ trả kết quả)
     const checkEmail = (rule, value, callback) => {
-      clearTimeout(checkPending)
-      if (!value) {
+      if (!value || !value.trim()) {
         return callback(new Error('Please input the email'))
       }
-      checkPending = setTimeout(() => {
-        if (!isValidEmail(value)) {
-          callback(new Error('Invalid Emails'))
-        } else {
-          callback()
-        }
-      }, 1000)
-    }
-    const validatePass = (rule, value, callback) => {
-      if (value === '') {
-        callback(new Error('Please input the password'))
-      } else {
-        if (!isValidPassword(value)) {
-          this.$refs.ruleForm.validateField('checkPass')
-          callback(new Error('Invalid password'))
-        }
-        callback()
+      if (!isValidEmail(value.trim())) {
+        return callback(new Error('Invalid Emails'))
       }
+      callback()
+    }
+    // Đăng nhập chỉ cần có mật khẩu — KHÔNG ép đúng "độ mạnh" ở đây, nếu không tài khoản
+    // có mật khẩu cũ (tạo trước khi có quy tắc mới) sẽ bị chặn ngay ở trình duyệt.
+    const validatePass = (rule, value, callback) => {
+      if (!value) {
+        return callback(new Error('Please input the password'))
+      }
+      callback()
     }
     return {
+      step: 'password',
+      twoFactorToken: '',
+      code: '',
       spinning: false,
       delayTime: 200,
       isShowPassword: false,
@@ -71,37 +95,72 @@ export default {
   },
   methods: {
     submitForm (formName) {
+      if (this.spinning) { return }
       this.$refs[formName].validate(async (valid) => {
         try {
           if (valid) {
             this.spinning = true
-            const dataLogin = await this.$api.auth.login(this.ruleForm.email, this.ruleForm.pass)
-            window.localStorage.setItem('access_token', dataLogin.data.access_token)
-            window.localStorage.setItem('refresh_token', dataLogin.data.refresh_token)
-            window.localStorage.setItem('isAdmin', dataLogin.data.isAdmin)
-            this.$toast.success('Login successfully', {
-              timeout: 1500
-            })
-            setTimeout(() => {
-              this.$router.push({ path: '/' })
-            }, 1200)
+            const dataLogin = await this.$api.auth.login(this.ruleForm.email.trim(), this.ruleForm.pass)
+            if (dataLogin.data && dataLogin.data.requiresTwoFactor) {
+              // Mật khẩu đúng nhưng tài khoản bật 2FA → chuyển sang bước nhập mã
+              this.twoFactorToken = dataLogin.data.twoFactorToken
+              this.code = ''
+              this.step = 'code'
+              this.spinning = false
+              this.$nextTick(() => this.$refs.codeInput && this.$refs.codeInput.focus())
+              return
+            }
+            this.finishLogin(dataLogin)
             this.spinning = false
           } else {
             return false
           }
         } catch (err) {
           this.spinning = false
-          if (err.data && Object.keys(err.data).length) {
-            this.$toast.error(err.data.message, { timeout: 1500 })
-          }
+          const m = err && err.data && err.data.message
+          this.$toast.error(Array.isArray(m) ? m[0] : (m || 'Không đăng nhập được, vui lòng thử lại'), { timeout: 2500 })
         }
       })
     },
+    finishLogin (dataLogin) {
+      window.localStorage.setItem('access_token', dataLogin.data.access_token)
+      window.localStorage.setItem('refresh_token', dataLogin.data.refresh_token)
+      window.localStorage.setItem('isAdmin', dataLogin.data.isAdmin)
+      this.$toast.success('Login successfully', {
+        timeout: 1500
+      })
+      setTimeout(() => {
+        this.$router.push({ path: '/' })
+      }, 1200)
+    },
+    async submitCode () {
+      const code = this.code.trim()
+      if (!code) {
+        this.$toast.error('Vui lòng nhập mã xác thực', { timeout: 1500 })
+        return
+      }
+      try {
+        this.spinning = true
+        const data = await this.$api.auth.twoFactorLogin({ twoFactorToken: this.twoFactorToken, code })
+        this.finishLogin(data)
+        this.spinning = false
+      } catch (err) {
+        this.spinning = false
+        const msg = err && err.data && err.data.message
+        if (err && (err.status === 401 || (err.data && err.data.statusCode === 401))) {
+          // Thẻ thử thách hết hạn → đăng nhập lại từ đầu
+          this.backToPassword()
+        }
+        this.$toast.error(Array.isArray(msg) ? msg[0] : (msg || 'Mã xác thực không đúng'), { timeout: 2000 })
+      }
+    },
+    backToPassword () {
+      this.step = 'password'
+      this.twoFactorToken = ''
+      this.code = ''
+    },
     resetForm (formName) {
       this.$refs[formName].resetFields()
-    },
-    emitForgotPassword (e) {
-      this.$emit('forgot-password', e)
     },
     showPassword () {
       this.isShowPassword = true
@@ -130,6 +189,9 @@ export default {
   }
   .has-error .ant-input, .has-error .ant-input:hover{
     @apply bg-[#1b1a38] text-white
+  }
+  .tfa-input.ant-input, .tfa-input .ant-input{
+    @apply text-center text-[22px] tracking-[6px];
   }
   .login-pass{
     @apply mb-0

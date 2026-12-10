@@ -12,6 +12,7 @@ export interface IUser {
   readonly gender?: string;
   readonly isDeleted?: boolean;
   readonly sessionsRevokedAt?: Date | null;
+  readonly twoFactorEnabled?: boolean;
   readonly createdAt: string;
   readonly updatedAt: string;
 }

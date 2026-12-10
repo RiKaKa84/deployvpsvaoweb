@@ -140,6 +140,14 @@
       </section>
     </div>
 
+    <!-- Xác thực 2 lớp -->
+    <section class="sec-card">
+      <h2 class="sec-title">
+        <a-icon type="mobile" /> Xác thực 2 lớp (2FA)
+      </h2>
+      <SecurityTwoFactor @change="v => twoFactorOn = v" />
+    </section>
+
     <!-- Hoạt động bảo mật -->
     <section class="sec-card">
       <h2 class="sec-title">
@@ -187,16 +195,18 @@
 
 <script>
 import SecurityChangePassword from '@/components/user-setting/SecurityChangePassword.vue'
+import SecurityTwoFactor from '@/components/user-setting/SecurityTwoFactor.vue'
 import { eventLabel, eventTone, TONE_COLOR, parseUA, countryName, formatTime, timeAgo } from '@/assets/security-format'
 
 export default {
-  components: { SecurityChangePassword },
+  components: { SecurityChangePassword, SecurityTwoFactor },
   data () {
     return {
       loading: true,
       loadingMore: false,
       revoking: false,
       summary: {},
+      twoFactorOn: false,
       events: [],
       eventTotal: 0,
       page: 1
@@ -211,6 +221,7 @@ export default {
       const devices = (this.summary.devices || []).filter(d => !d.revoked).length
       return [
         { ok: true, text: 'Mật khẩu đạt chuẩn bảo mật' },
+        { ok: this.twoFactorOn, text: this.twoFactorOn ? 'Đã bật xác thực 2 lớp' : 'Chưa bật xác thực 2 lớp' },
         { ok: pwdDays !== null && pwdDays <= 90, text: pwdDays === null ? 'Chưa đổi mật khẩu lần nào' : 'Mật khẩu đổi trong 90 ngày' },
         { ok: !this.summary.failedAttempts7d, text: this.summary.failedAttempts7d ? `${this.summary.failedAttempts7d} lần thử sai gần đây` : 'Không có lần thử sai' },
         { ok: devices <= 3, text: devices <= 3 ? 'Số thiết bị hợp lý' : `${devices} thiết bị đang đăng nhập` }

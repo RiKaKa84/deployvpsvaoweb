@@ -86,6 +86,7 @@ JWT_EXPIRES_IN=1d
 JWT_REFRESH_TOKEN_EXPIRES_IN=7d
 SALT=12
 SALT_CRYPTO=$(rnd 16)
+TOTP_ENCRYPTION_KEY=$(rnd 32)
 
 # Gửi OTP đăng ký / quên mật khẩu — điền bằng: sudo bash deploy/setup-mail.sh
 USER_EMAIL=

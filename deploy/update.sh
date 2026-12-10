@@ -34,6 +34,13 @@ else
   git pull --ff-only origin main
 fi
 
+# Khóa mã hóa secret 2FA: tạo 1 lần duy nhất nếu chưa có (đổi khóa = mọi người dùng 2FA bị mất liên kết)
+if [ -f .env ] && ! grep -qE '^TOTP_ENCRYPTION_KEY=[0-9a-fA-F]{64}$' .env; then
+  log "Tạo TOTP_ENCRYPTION_KEY cho tính năng xác thực 2 lớp"
+  { grep -v '^TOTP_ENCRYPTION_KEY=' .env || true; printf 'TOTP_ENCRYPTION_KEY=%s\n' "$(openssl rand -hex 32)"; } > .env.tmp
+  cat .env.tmp > .env && rm -f .env.tmp && chmod 600 .env
+fi
+
 docker compose build --pull
 docker compose up -d --remove-orphans
 

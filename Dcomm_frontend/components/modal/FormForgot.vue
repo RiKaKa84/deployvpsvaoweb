@@ -15,11 +15,11 @@
       </a-form-model-item>
       <a-form-model-item class="flex justify-center flex-col mx-0 text-center">
         <a-spin :spinning="spinning" :delay="delayTime" size="default" class="h-full">
-          <button v-if="!isSendCode" class="mt-4 mb-2 text-base px-6 py-[12px] w-full  text-white font-semibold rounded-md hover:bg-indigo-600 transition-all bg-indigo-500 shadow-lg shadow-indigo-500/50" @click="openLayoutChangePass">
+          <button v-if="!isSendCode" class="mt-4 mb-2 text-base px-6 py-[12px] w-full  text-white font-semibold rounded-md hover:bg-indigo-600 transition-all bg-indigo-500 shadow-lg shadow-indigo-500/50" @click.prevent="openLayoutChangePass">
             Send code
           </button>
         </a-spin>
-        <button v-if="isSendCode" class="mt-4 mb-2 text-base px-6 py-[12px] w-full  text-white font-semibold rounded-md hover:bg-indigo-600 transition-all bg-indigo-500 shadow-lg shadow-indigo-500/50" @click="submitForm('ruleForm')">
+        <button v-if="isSendCode" class="mt-4 mb-2 text-base px-6 py-[12px] w-full  text-white font-semibold rounded-md hover:bg-indigo-600 transition-all bg-indigo-500 shadow-lg shadow-indigo-500/50" @click.prevent="submitForm('ruleForm')">
           Save
         </button>
         <div class="flex justify-center flex-col text-white text-base font-semibold mt-3 text-center">
@@ -60,49 +60,43 @@
 import { isValidEmail, isValidPassword } from '@/assets/validators'
 export default {
   data () {
-    let checkPending
-    let checkPending2
     const checkEmail = (rule, value, callback) => {
-      clearTimeout(checkPending)
-      if (!value) {
+      if (!value || !value.trim()) {
         return callback(new Error('Please input the email'))
       }
-      checkPending = setTimeout(() => {
-        if (!isValidEmail(value)) {
-          callback(new Error('Invalid Emails'))
-        } else {
-          callback()
-        }
-      }, 1000)
-    }
-    const validatePasswords = (rule, value, callback) => {
-      clearTimeout(checkPending2)
-      if (value === '') {
-        callback(new Error('Please input the password'))
-      } else {
-        if (!isValidPassword(value)) {
-          callback(new Error('Invalid password'))
-        } else if (value !== this.ruleForm.repass && this.ruleForm.repass !== '') {
-          this.$refs.ruleForm.validateField('repass')
-        }
-        callback()
+      if (!isValidEmail(value.trim())) {
+        return callback(new Error('Invalid Emails'))
       }
+      callback()
+    }
+    // Mỗi validator chỉ được gọi callback MỘT lần (bản cũ gọi 2 lần khi có lỗi)
+    const validatePasswords = (rule, value, callback) => {
+      if (!value) {
+        return callback(new Error('Please input the password'))
+      }
+      if (!isValidPassword(value)) {
+        return callback(new Error('Invalid password'))
+      }
+      if (this.ruleForm.repass && value !== this.ruleForm.repass) {
+        this.$refs.ruleForm.validateField('repass')
+      }
+      callback()
     }
     const validateRePasswords = (rule, value, callback) => {
-      if (value === '') {
-        callback(new Error('Please input the Re-password'))
-      } else {
-        if (value !== this.ruleForm.pass) {
-          callback(new Error('Re-Passwords do not match'))
-        }
-        callback()
+      if (!value) {
+        return callback(new Error('Please input the Re-password'))
       }
+      if (value !== this.ruleForm.pass) {
+        return callback(new Error('Re-Passwords do not match'))
+      }
+      callback()
     }
     const validateOtp = (rule, value, callback) => {
-      if (value === '') {
-        callback(new Error('Please input the Otp'))
-      } else if (value.trim().length < 6 || value.trim().length > 6) {
-        callback(new Error('Invalid otp'))
+      if (!value || !value.trim()) {
+        return callback(new Error('Please input the Otp'))
+      }
+      if (value.trim().length !== 6) {
+        return callback(new Error('Invalid otp'))
       }
       callback()
     }
@@ -129,8 +123,10 @@ export default {
       this.$refs[formName].validate(async (valid) => {
         try {
           if (valid) {
-            this.isSendCode = true
-            await this.$api.auth.forgotPassword({ email: this.ruleForm.email, newPassword: this.ruleForm.pass, otp: this.ruleForm.otp })
+            if (this.spinning) { return }
+            this.spinning = true
+            await this.$api.auth.forgotPassword({ email: this.ruleForm.email.trim(), newPassword: this.ruleForm.pass, otp: this.ruleForm.otp.trim() })
+            this.spinning = false
             this.$toast.success('Password recovery successful.', { timeout: 1000 })
             setTimeout(() => {
               this.$router.push('/auth/login')
@@ -140,18 +136,20 @@ export default {
             return false
           }
         } catch (err) {
-          if (err.data && err.message) {
-            this.$toast.error(err.data.message, { setTimeout: 1500 })
-          }
+          this.spinning = false
+          // Trước đây điều kiện `err.message` luôn sai nên sai OTP/mật khẩu không hiện thông báo
+          const m = err && err.data && err.data.message
+          this.$toast.error(Array.isArray(m) ? m[0] : (m || 'Không đặt lại được mật khẩu'), { timeout: 2500 })
         }
       })
     },
     async openLayoutChangePass () {
       try {
         this.$refs.ruleForm.validateField('email')
-        if (isValidEmail(this.ruleForm.email)) {
+        if (this.spinning) { return }
+        if (isValidEmail(this.ruleForm.email.trim())) {
           this.spinning = true
-          await this.$api.auth.sentMailOtp({ email: this.ruleForm.email, type: 'FORGOT' })
+          await this.$api.auth.sentMailOtp({ email: this.ruleForm.email.trim(), type: 'FORGOT' })
           this.spinning = false
           this.$toast.success('Check otp forgot password in your email.')
           this.isSendCode = true
@@ -160,9 +158,8 @@ export default {
           return false
         }
       } catch (err) {
-        if (err.data && err.data.message) {
-          this.$toast.error(err.data.message, { setTimeout: 1500 })
-        }
+        const m = err && err.data && err.data.message
+        this.$toast.error(Array.isArray(m) ? m[0] : (m || 'Không gửi được mã, vui lòng thử lại'), { timeout: 2500 })
         this.spinning = false
       }
     },
