@@ -1,23 +1,22 @@
 <template>
-  <div class="flex flex-col">
-    <div>
-      <nuxt-link to="/admin" class="text-black font-semibold text-lg">
-        Admin
-      </nuxt-link>
-      <span class="text-gray-700 font-semibold text-lg">
-        / Recycle-bin
-      </span>
-    </div>
-    <hr class="text-[#ccc] mt-2">
+  <div>
+    <PageHeader
+      :title="t('Thùng rác', 'Recycle bin')"
+      :crumb="t('Thùng rác', 'Recycle bin')"
+      :description="t('Tài khoản đã xóa. Có thể khôi phục lại khi cần.', 'Deleted accounts. You can restore them when needed.')"
+    />
     <BinTable />
   </div>
 </template>
 
 <script>
+import PageHeader from '~/components/admin/ui/PageHeader.vue'
 import BinTable from '~/components/admin/bin/BinTable.vue'
 export default {
-  components: { BinTable },
-  layout: 'admin'
-  // middleware: ['auth']
+  components: { PageHeader, BinTable },
+  layout: 'admin',
+  middleware: ['admin'],
+  head () { return { title: 'Thùng rác · DCOMM Admin' } },
+  methods: { t (vi, en) { return this.$language && this.$language.current === 'en' ? en : vi } }
 }
 </script>

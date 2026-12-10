@@ -1,33 +1,36 @@
 <template>
-  <div class="flex flex-wrap">
-    <div class="w-full">
-      <ul class="flex mb-0 list-none flex-wrap pt-4 pb-4 flex-row">
-        <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
-          <a class="text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " :class="{'text-[#db2777] hover:text-[#db2777] bg-white': openTab !== 1, 'text-white hover:text-white bg-[#db2777]': openTab === 1}" @click="toggleTabs(1)">
-            Reports User
-          </a>
-        </li>
-        <li class="-mb-px mr-2 last:mr-0 flex-auto text-center">
-          <a class="text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal" :class="{'text-[#db2777]  hover:text-[#db2777] bg-white': openTab !== 2, 'text-white  hover:text-white bg-[#db2777]': openTab === 2}" @click="toggleTabs(2)">
-            Reports post
-          </a>
-        </li>
-      </ul>
-      <div class="relative flex flex-col min-w-0 break-words bg-white w-full mb-6 shadow-lg rounded">
-        <div class="px-4 py-5 flex-auto">
-          <div class="tab-content tab-space">
-            <div :class="{'hidden': openTab !== 1, 'block': openTab === 1}">
-              <div>
-                <ReportUser />
-              </div>
-            </div>
-            <div :class="{'hidden': openTab !== 2, 'block': openTab === 2}">
-              <div>
-                <ReportPost />
-              </div>
-            </div>
-          </div>
-        </div>
+  <div class="adm-card">
+    <div class="adm-toolbar">
+      <div class="adm-seg" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="adm-seg__btn"
+          :class="{ 'adm-seg__btn--active': openTab === 1 }"
+          :aria-selected="openTab === 1 ? 'true' : 'false'"
+          @click="openTab = 1"
+        >
+          <a-icon type="user" /> {{ t('Báo cáo tài khoản', 'Account reports') }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="adm-seg__btn"
+          :class="{ 'adm-seg__btn--active': openTab === 2 }"
+          :aria-selected="openTab === 2 ? 'true' : 'false'"
+          @click="openTab = 2"
+        >
+          <a-icon type="file-text" /> {{ t('Báo cáo bài viết', 'Post reports') }}
+        </button>
+      </div>
+      <span class="adm-muted text-xs">{{ t('Dùng ô kính lúp ở tiêu đề cột để lọc', 'Use the magnifier in column headers to filter') }}</span>
+    </div>
+    <div class="report-body">
+      <div v-show="openTab === 1">
+        <ReportUser />
+      </div>
+      <div v-show="openTab === 2">
+        <ReportPost />
       </div>
     </div>
   </div>
@@ -39,15 +42,18 @@ import ReportUser from './ReportUser.vue'
 export default {
   components: { ReportPost, ReportUser },
   data () {
-    return {
-      openTab: 1,
-      current: 1
-    }
+    return { openTab: 1 }
   },
   methods: {
-    toggleTabs (tabNumber) {
-      this.openTab = tabNumber
-    }
+    t (vi, en) { return this.$language && this.$language.current === 'en' ? en : vi }
   }
 }
 </script>
+
+<style lang="scss">
+/* Bảng báo cáo cũ có thẻ riêng → bỏ viền/bóng lồng nhau */
+.report-body .shadow-lg,
+.report-body .bg-white { border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+.report-body .px-4.py-5 { padding: 0 !important; }
+.report-body .mt-4 { margin-top: 0 !important; }
+</style>

@@ -1,22 +1,22 @@
 <template>
-  <div class="flex flex-col">
-    <div>
-      <nuxt-link to="/admin" class="text-black font-semibold text-lg">
-        Admin
-      </nuxt-link>
-      <span class="text-gray-700 font-semibold text-lg">
-        / Transactions
-      </span>
-    </div>
-    <hr class="text-[#ccc] mt-2">
+  <div>
+    <PageHeader
+      :title="t('Giao dịch', 'Transactions')"
+      :crumb="t('Giao dịch', 'Transactions')"
+      :description="t('Lịch sử nạp và rút token qua PayPal.', 'Token deposit and withdrawal history via PayPal.')"
+    />
     <TableTransaction />
   </div>
 </template>
-<script>
-import TableTransaction from '~/components/admin/transaction/TableTransaction.vue'
 
+<script>
+import PageHeader from '~/components/admin/ui/PageHeader.vue'
+import TableTransaction from '~/components/admin/transaction/TableTransaction.vue'
 export default {
-  components: { TableTransaction },
-  layout: 'admin'
+  components: { PageHeader, TableTransaction },
+  layout: 'admin',
+  middleware: ['admin'],
+  head () { return { title: 'Giao dịch · DCOMM Admin' } },
+  methods: { t (vi, en) { return this.$language && this.$language.current === 'en' ? en : vi } }
 }
 </script>

@@ -1,6 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsEnum, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export enum SORT_TYPE {
   ASC = 'ASC',
@@ -59,4 +67,24 @@ export class StatisticalUserDto {
   @IsString()
   @Transform(({ value }) => value.trim())
   readonly email?: string;
+
+  @ApiProperty({
+    enum: ['ADMIN', 'USER', 'BANNED'],
+    required: false,
+    description: 'Lọc theo vai trò',
+  })
+  @IsOptional()
+  @IsIn(['ADMIN', 'USER', 'BANNED'])
+  readonly role?: string;
+
+  @ApiProperty({
+    example: 'khanh',
+    required: false,
+    description: 'Tìm theo họ tên hoặc email',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  readonly keyword?: string;
 }

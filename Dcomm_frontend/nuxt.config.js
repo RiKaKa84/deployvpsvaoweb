@@ -56,7 +56,8 @@ export default {
     'ant-design-vue/dist/antd.css',
     '@/assets/main.scss',
     '@/assets/theme-light.scss',
-    '@/assets/mobile.scss'
+    '@/assets/mobile.scss',
+    '@/assets/admin.scss'
   ],
 
   // Plugins to run before rendering page: https://go.nuxtjs.dev/config-plugins

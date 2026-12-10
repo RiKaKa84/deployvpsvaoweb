@@ -4,6 +4,7 @@ import { USER_MODEL } from '../users/schemas/user.schema';
 import { Model } from 'mongoose';
 import { UserDocument } from '../users/interfaces/user.interface';
 import { RoleService } from '../role/role.service';
+import { RoleEnum } from '../role/enums/role.enum';
 import { EReturnStatus, GLOBAL_MESSAGES } from 'src/common/common.constant';
 import { SORT_TYPE, StatisticalUserDto } from './dto/statistical-user.dto';
 import { ROLE_MODEL } from '../role/schemas/role.schema';
@@ -65,14 +66,26 @@ export class AdminService {
     private readonly TokenTransactionModel: Model<TokenTransactionDocument>,
   ) {}
 
+  /**
+   * Danh sách người dùng cho trang quản trị.
+   * - Mỗi người dùng chỉ một dòng (trước đây $unwind vai trò làm 1 người có
+   *   vai trò USER + ADMIN bị hiện 2 lần).
+   * - roles: mọi vai trò đang hiệu lực; role.name: vai trò hiển thị chính
+   *   (BANNED > ADMIN > USER); isAdmin / isBanned tiện cho giao diện.
+   * - Lọc theo role (ADMIN | USER | BANNED) và keyword (tên hoặc email).
+   * - summary: tổng số người dùng, quản trị viên, bị khóa, mới trong 7 ngày.
+   */
   async statisticalUser(
     userId: string,
     statisticalUserInput: StatisticalUserDto,
   ) {
-    const { page, limit, fullname, sort, email } = statisticalUserInput;
+    const { page, limit, fullname, sort, email, role, keyword } =
+      statisticalUserInput;
     const vPage = page && Number(page) && Number(page) > 0 ? Number(page) : 1;
     const vLimit =
-      limit && Number(limit) && Number(limit) > 0 ? Number(limit) : 10;
+      limit && Number(limit) && Number(limit) > 0
+        ? Math.min(Number(limit), 100)
+        : 10;
     const offset = (vPage - 1) * vLimit;
     const checkRoleAdmin = await this.roleService.checkRoleAdminByUserId(
       userId,
@@ -80,95 +93,123 @@ export class AdminService {
     if (!checkRoleAdmin) {
       throw new BadRequestException(GLOBAL_MESSAGES.PERMISSION_DENIED);
     }
-    const sortType: Record<string, any> = {};
-    if (!sort) {
-      sortType.createdAt = -1;
-    } else {
-      if (sort === SORT_TYPE.DESC) {
-        sortType.createdAt = -1;
-      } else {
-        sortType.createdAt = 1;
-      }
-    }
-    const query = [];
-    if (fullname && fullname.trim().length) {
-      const listKeyword = fullname.split(' ');
+    const sortType: Record<string, 1 | -1> = {
+      createdAt: sort === SORT_TYPE.ASC ? 1 : -1,
+    };
 
-      listKeyword.map((el) => {
-        query.push({ fullname: new RegExp(el, 'i') });
-      });
+    // Từ khóa tìm kiếm: escape ký tự đặc biệt để tránh regex độc hại (ReDoS)
+    const escapeRegex = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const words = (v?: string) =>
+      (v || '').trim().split(/\s+/).filter(Boolean).slice(0, 5);
+    const conditions: Record<string, any>[] = [{ isDeleted: false }];
+    words(fullname).forEach((w) =>
+      conditions.push({ fullname: new RegExp(escapeRegex(w), 'i') }),
+    );
+    words(email).forEach((w) =>
+      conditions.push({ email: new RegExp(escapeRegex(w), 'i') }),
+    );
+    if (keyword && keyword.trim()) {
+      const k = new RegExp(escapeRegex(keyword.trim().slice(0, 100)), 'i');
+      conditions.push({ $or: [{ fullname: k }, { email: k }] });
     }
-    if (email && email.trim().length) {
-      const listKeyword = email.split(' ');
 
-      listKeyword.map((el) => {
-        query.push({ email: new RegExp(el, 'i') });
-      });
-    }
-    let isQuery = null;
-    if (email || fullname) {
-      isQuery = query;
-    } else {
-      isQuery = [{}];
-    }
-    console.log(isQuery);
-    const listUser = await this.UserModel.aggregate([
-      {
-        $match: {
-          isDeleted: false,
-          $or: isQuery,
-        },
-      },
+    const roleStages: any[] = [
       {
         $lookup: {
           from: ROLE_MODEL,
           localField: '_id',
           foreignField: 'userId',
-          as: 'role',
-          pipeline: [
+          as: 'roleDocs',
+          pipeline: [{ $match: { isDeleted: false } }, { $project: { name: 1 } }],
+        },
+      },
+      { $addFields: { roles: { $setUnion: ['$roleDocs.name', []] } } },
+      {
+        $addFields: {
+          isAdmin: { $in: [RoleEnum.ADMIN, '$roles'] },
+          isBanned: { $in: [RoleEnum.BANNED, '$roles'] },
+        },
+      },
+      {
+        $addFields: {
+          role: {
+            name: {
+              $cond: [
+                '$isBanned',
+                RoleEnum.BANNED,
+                { $cond: ['$isAdmin', RoleEnum.ADMIN, RoleEnum.USER] },
+              ],
+            },
+          },
+        },
+      },
+    ];
+    const roleFilter: any[] = [];
+    if (role === RoleEnum.ADMIN) {
+      roleFilter.push({ $match: { isAdmin: true } });
+    } else if (role === RoleEnum.BANNED) {
+      roleFilter.push({ $match: { isBanned: true } });
+    } else if (role === RoleEnum.USER) {
+      roleFilter.push({ $match: { isAdmin: false, isBanned: false } });
+    }
+
+    const [result] = await this.UserModel.aggregate([
+      { $match: { $and: conditions } },
+      ...roleStages,
+      ...roleFilter,
+      {
+        $facet: {
+          items: [
+            { $sort: sortType },
+            { $skip: offset },
+            { $limit: vLimit },
             {
-              $match: {
-                isDeleted: false,
+              $lookup: {
+                from: TOKEN_MODEL,
+                localField: '_id',
+                foreignField: 'ownerId',
+                as: 'token',
               },
             },
+            {
+              $unwind: {
+                path: '$token',
+                preserveNullAndEmptyArrays: true,
+              },
+            },
+            { $project: { password: 0, roleDocs: 0 } },
           ],
-        },
-      },
-      {
-        $lookup: {
-          from: TOKEN_MODEL,
-          localField: '_id',
-          foreignField: 'ownerId',
-          as: 'token',
-        },
-      },
-      {
-        $unwind: {
-          path: '$role',
-          preserveNullAndEmptyArrays: true,
-        },
-      },
-      {
-        $unwind: {
-          path: '$token',
-          preserveNullAndEmptyArrays: true,
-        },
-      },
-      { $sort: sortType },
-      {
-        $skip: offset,
-      },
-      { $limit: vLimit },
-      {
-        $project: {
-          password: 0,
+          total: [{ $count: 'n' }],
         },
       },
     ]);
-    const totalDoc = await this.UserModel.countDocuments({
-      isDeleted: false,
-      $or: isQuery,
-    });
+    const listUser = (result && result.items) || [];
+    const totalDoc =
+      (result && result.total && result.total[0] && result.total[0].n) || 0;
+
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const [sum] = await this.UserModel.aggregate([
+      { $match: { isDeleted: false } },
+      ...roleStages,
+      {
+        $group: {
+          _id: null,
+          total: { $sum: 1 },
+          admins: { $sum: { $cond: ['$isAdmin', 1, 0] } },
+          banned: { $sum: { $cond: ['$isBanned', 1, 0] } },
+          newThisWeek: {
+            $sum: { $cond: [{ $gte: ['$createdAt', weekAgo] }, 1, 0] },
+          },
+        },
+      },
+    ]);
+    const summary = {
+      total: (sum && sum.total) || 0,
+      admins: (sum && sum.admins) || 0,
+      banned: (sum && sum.banned) || 0,
+      newThisWeek: (sum && sum.newThisWeek) || 0,
+    };
+
     const pageDetail = paginatingFind(totalDoc, vPage, vLimit);
     return CommonReturn({
       status: EReturnStatus.SUCCESS,
@@ -176,6 +217,7 @@ export class AdminService {
       data: {
         pageDetail,
         listUser,
+        summary,
       },
     });
   }

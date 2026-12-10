@@ -1,25 +1,22 @@
 <template>
-  <div class="flex flex-col">
-    <div>
-      <nuxt-link to="/admin" class="text-black font-semibold text-lg">
-        Admin
-      </nuxt-link>
-      <span class="text-gray-700 font-semibold text-lg">
-        / Users
-      </span>
-    </div>
-    <hr class="text-[#ccc] mt-2">
-    <TableUser />
+  <div>
+    <PageHeader
+      :title="t('Người dùng', 'Users')"
+      :crumb="t('Người dùng', 'Users')"
+      :description="t('Tìm kiếm, phân quyền quản trị, khóa hoặc xóa tài khoản.', 'Search, grant admin roles, ban or delete accounts.')"
+    />
+    <UserManager />
   </div>
 </template>
 
 <script>
-import TableUser from '~/components/admin/users/TableUser.vue'
+import PageHeader from '~/components/admin/ui/PageHeader.vue'
+import UserManager from '~/components/admin/users/UserManager.vue'
 export default {
-  components: {
-    TableUser
-  },
-  layout: 'admin'
-  // middleware: ['auth']
+  components: { PageHeader, UserManager },
+  layout: 'admin',
+  middleware: ['admin'],
+  head () { return { title: 'Người dùng · DCOMM Admin' } },
+  methods: { t (vi, en) { return this.$language && this.$language.current === 'en' ? en : vi } }
 }
 </script>

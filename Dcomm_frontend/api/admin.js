@@ -1,5 +1,10 @@
 import { valiQuery } from '@/assets/validators'
 export default axios => ({
+  // Danh sách người dùng có lọc: { page, limit, sort, keyword, role: 'ADMIN' | 'USER' | 'BANNED' }
+  listUsers (params = {}) {
+    const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''))
+    return axios.get(`/admin/statistical-user?${new URLSearchParams(clean).toString()}`).then(_ => _.data)
+  },
   statisticalUser ({ page, limit, sort, fullname, email }) {
     const query = valiQuery({ page, limit, sort, fullname, email })
     return axios.get(`/admin/statistical-user?${query}`).then(_ => _.data)
