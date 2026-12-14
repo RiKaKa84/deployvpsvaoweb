@@ -15,7 +15,7 @@ export const ReactionOn = {
 
 // Thứ tự hiển thị giống Facebook: Thích, Yêu thích, Haha, Wow, Buồn, Phẫn nộ
 export const REACTIONS = [
-  { type: ReactionType.OK, emoji: '👍', vi: 'Thích', en: 'Like', color: '#2078f4' },
+  { type: ReactionType.OK, emoji: '👍', vi: 'Thích', en: 'Like', color: '#5B5BF6' },
   { type: ReactionType.LOVE_IT, emoji: '❤️', vi: 'Yêu thích', en: 'Love', color: '#f33e58' },
   { type: ReactionType.U_FUNNY, emoji: '😆', vi: 'Haha', en: 'Haha', color: '#e8a10c' },
   { type: ReactionType.WOW, emoji: '😮', vi: 'Wow', en: 'Wow', color: '#e8a10c' },

@@ -1,6 +1,6 @@
 <template>
-  <div ref="home" class="grid grid-cols-8 w-full gap-6">
-    <div class="lg:col-span-6 min-h-[100vh] col-span-8">
+  <div ref="home" class="dc-feedpage">
+    <div class="dc-feed">
       <create-post class="mb-4" :on="on" />
       <Sort @sort="sortPost" />
       <div>
@@ -11,9 +11,7 @@
         <EmptyFeed v-if="feeds.length===0 && isLoaded" title="Chưa có bài viết công khai nào" description="Hãy là người đầu tiên chia sẻ với cộng đồng DCOMM!" />
       </div>
     </div>
-    <div class="col-span-2 lg:flex hidden">
-      <MainRight class="rounded-2xl sticky top-[142px] self-start" />
-    </div>
+    <MainRight />
   </div>
 </template>
 <script>

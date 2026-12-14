@@ -19,25 +19,25 @@ $l-soft: #f3f4f6;
 $l-soft-2: #eef1f5;
 $l-hover: #e7eaf0;
 $l-active: #e7f0ff;
-$l-line: #e3e7ee;
+$l-line: #e4e6eb;
 $l-line-2: #d5dbe4;
-$l-text: #111827;
+$l-text: #1c1e21;
 $l-text-2: #374151;
-$l-text-3: #6b7280;
+$l-text-3: #65676b;
 $l-text-4: #9ca3af;
-$l-accent: #4f46e5;
+$l-accent: #5b5bf6;
 $l-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08);
 $l-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.05);
 
 // ---------- Bảng màu tối (dùng cho phần trước đây chưa có giao diện tối) ----------
-$d-page: #131720;
-$d-card: #1c212e;
-$d-soft: #252b3a;
-$d-hover: #2d3446;
-$d-line: #30384a;
-$d-text: #f3f4f6;
+$d-page: #0f1117;
+$d-card: #181b24;
+$d-soft: #232733;
+$d-hover: #20242f;
+$d-line: #2a2f3b;
+$d-text: #e6e8ef;
 $d-text-2: #d1d5db;
-$d-text-3: #9ca3af;
+$d-text-3: #9aa0ae;
 
 :root {
   --dc-page: #{$d-page};

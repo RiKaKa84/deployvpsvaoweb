@@ -6,7 +6,7 @@
         v-if="i<cells"
         :key="i"
         class="lb-item "
-        :class="[items.length > 2 ? 'border-t-[#fff] border-t-[2px] bg-cover  ':'bg-contain ',items.length >= 2 ?'bg-image':'bg-white' ]"
+        :class="[items.length > 2 ? 'lb-item--sep bg-cover ':'bg-contain ',items.length >= 2 ?'bg-image':'lb-item--single' ]"
         :href="items[i].url"
         role="link"
         :style="!['mp4'].includes(file.url.split('.')[file.url.split('.').length-1]) ? bg(file.url) :''"
@@ -15,7 +15,7 @@
         <video v-if="['mp4'].includes(file.url.split('.')[file.url.split('.').length-1])" controls class="h-full  w-[100%] object-cover">
           <source :src="file.url" type="video/mp4">
         </video>
-        <span v-if="i==cells-1 && items.length - cells>0" class="lb-more">{{ items.length - cells }}+</span>
+        <span v-if="i==cells-1 && items.length - cells>0" class="lb-more">+{{ items.length - cells }}</span>
       </a>
     </div>
 
@@ -146,6 +146,11 @@ export default {
 
 }
 </script>
+
+<style lang="scss">
+.lb-item--sep { border-top: 2px solid var(--card); }
+.lb-item--single { background-color: var(--input); }
+</style>
 
 <style lang="scss">
 .bg-image {

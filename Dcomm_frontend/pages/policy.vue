@@ -85,7 +85,7 @@
       </section>
     </article>
     <div class="col-span-2 lg:flex hidden">
-      <MainRight class="sticky top-[142px] self-start" />
+      <MainRight class="sticky top-[80px] self-start" />
     </div>
   </div>
 </template>

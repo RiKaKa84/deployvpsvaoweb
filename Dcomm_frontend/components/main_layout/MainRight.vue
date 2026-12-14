@@ -1,10 +1,11 @@
 <template>
-  <div class="main-right flex flex-col w-full gap-3">
+  <!-- Cột phải 300px: Liên hệ, Người bạn có thể biết, Xu hướng (gọn, dính khi cuộn) -->
+  <aside class="dcr" :aria-label="t('Gợi ý', 'Suggestions')">
     <SubRight />
-    <Birthdays />
     <TrendingTags />
+    <Birthdays />
     <SiteFooter />
-  </div>
+  </aside>
 </template>
 
 <script>
@@ -13,13 +14,17 @@ import TrendingTags from '../widgets/TrendingTags.vue'
 import Birthdays from '../widgets/Birthdays.vue'
 import SiteFooter from '../widgets/SiteFooter.vue'
 export default {
-  components: { SubRight, TrendingTags, Birthdays, SiteFooter }
+  components: { SubRight, TrendingTags, Birthdays, SiteFooter },
+  methods: {
+    t (vi, en) { return this.$language ? this.$language.t(vi, en) : vi }
+  }
 }
 </script>
 
 <style lang="scss">
-.widget { @apply flex flex-col text-white rounded-xl text-base px-3 py-3 bg-gray_850; }
+.widget { @apply flex flex-col rounded-xl text-base px-3 py-3; background: var(--card); color: var(--text); border: 1px solid var(--border); }
 .widget__head { @apply flex justify-between items-center mb-2; }
-.widget__head h3 { @apply font-semibold text-base text-white m-0 flex items-center; }
-.trend-item { @apply flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-white/10 transition-colors; }
+.widget__head h3 { @apply font-semibold text-base m-0 flex items-center; color: var(--text); }
+.trend-item { @apply flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors; }
+.trend-item:hover { background: var(--card-hover); }
 </style>

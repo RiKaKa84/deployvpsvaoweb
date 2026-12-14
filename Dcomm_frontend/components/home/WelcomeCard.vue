@@ -19,8 +19,8 @@
       </div>
     </div>
 
-    <div class="h-2 rounded-full bg-gray-700 mt-3 overflow-hidden">
-      <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-pink-500 transition-all duration-700" :style="{ width: percent + '%' }" />
+    <div class="h-2 rounded-full mt-3 overflow-hidden" style="background:var(--input)">
+      <div class="h-full rounded-full transition-all duration-700" style="background:var(--primary)" :style="{ width: percent + '%' }" />
     </div>
 
     <div v-if="!collapsed" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mt-4">

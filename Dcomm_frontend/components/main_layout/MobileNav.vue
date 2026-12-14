@@ -1,37 +1,40 @@
 <template>
-  <nav class="mobile-nav lg:hidden">
+  <!-- Điện thoại (< 640px): điều hướng chính chuyển xuống đáy màn hình -->
+  <nav class="dcb" :aria-label="t('Điều hướng', 'Navigation')">
     <nuxt-link
       v-for="item in items"
-      :key="item.label"
+      :key="item.key"
       :to="item.to"
-      class="mobile-nav__item"
-      :class="{ 'mobile-nav__item--active': isActive(item) }"
+      class="dcb__item"
+      :class="{ 'dcb__item--active': isActive(item) }"
+      :aria-current="isActive(item) ? 'page' : null"
     >
-      <span class="relative">
-        <a-icon :type="item.icon" class="text-[22px]" />
-        <span v-if="item.badge" class="mobile-nav__badge">{{ item.badge > 9 ? '9+' : item.badge }}</span>
-      </span>
-      <span class="text-[10px] mt-0.5">{{ item.label }}</span>
+      <DIcon :name="item.icon" :size="22" />
+      <span>{{ item.label }}</span>
+      <span v-if="item.badge" class="dc-badge">{{ item.badge > 99 ? '99+' : item.badge }}</span>
     </nuxt-link>
   </nav>
 </template>
 
 <script>
+import DIcon from '../common/DIcon.vue'
+import { navItems } from '@/constants/nav'
+
 export default {
+  name: 'MobileNav',
+  components: { DIcon },
   computed: {
-    userInfo () { return this.$store.getters.userInfo },
     items () {
-      const id = this.userInfo && this.userInfo._id
+      const t = this.t
       return [
-        { to: '/', label: 'Trang chủ', icon: 'home', match: p => p === '/' },
-        { to: '/explore', label: 'Khám phá', icon: 'compass' },
-        { to: '/conversation', label: 'Tin nhắn', icon: 'message', badge: this.$store.getters['conversation/countMessageOutSide'] || 0 },
-        { to: '/notification', label: 'Thông báo', icon: 'bell', badge: this.$store.getters['notification/countNotification'] || 0 },
-        { to: id ? `/profile_detail/${id}` : '/', label: 'Tôi', icon: 'user', match: p => p.startsWith('/profile_detail') || p.startsWith('/user-setting') }
+        ...navItems(this),
+        { key: 'notification', to: '/notification', label: t('Thông báo', 'Alerts'), icon: 'bell', badge: this.$store.getters['notification/countNotification'] },
+        { key: 'messages', to: '/conversation', label: t('Tin nhắn', 'Chats'), icon: 'message-circle', badge: this.$store.getters['conversation/countMessageOutSide'] }
       ]
     }
   },
   methods: {
+    t (vi, en) { return this.$language ? this.$language.t(vi, en) : vi },
     isActive (item) {
       const p = this.$route.path
       return item.match ? item.match(p) : p.startsWith(item.to)
@@ -39,13 +42,3 @@ export default {
   }
 }
 </script>
-
-<style lang="scss">
-.mobile-nav {
-  @apply fixed bottom-0 left-0 right-0 z-20 h-16 flex items-stretch justify-around bg-[#121212] border-t border-[#303030];
-  padding-bottom: env(safe-area-inset-bottom);
-  &__item { @apply flex-1 flex flex-col items-center justify-center text-gray-400; }
-  &__item--active { @apply text-white; }
-  &__badge { @apply absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] leading-4 text-center; }
-}
-</style>

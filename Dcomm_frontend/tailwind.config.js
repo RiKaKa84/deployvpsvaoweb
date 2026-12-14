@@ -16,13 +16,13 @@ module.exports = {
     colors: {
       // Configure your color palette here
       grey_dark: '#f7f9f9',
-      btn_hover: '#374151',
+      btn_hover: '#20242F',
       transparent: 'transparent',
       current: 'currentColor',
       black: colors.black,
       white: colors.white,
       gray: colors.gray,
-      gray_850: '#1c212e',
+      gray_850: '#181B24',
       emerald: colors.emerald,
       indigo: colors.indigo,
       yellow: colors.yellow,
@@ -30,7 +30,7 @@ module.exports = {
       blue: colors.blue,
       pink: colors.pink,
       slate: colors.slate,
-      primary: '#4f46e5',
+      primary: '#5B5BF6',
       green: colors.green,
       drak_chat: '#3a3b3c',
       body: '#25074d'

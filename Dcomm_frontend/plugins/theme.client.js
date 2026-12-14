@@ -11,11 +11,12 @@ function apply (theme, animate) {
   const html = document.documentElement
   if (animate) {
     html.classList.add('theme-switching')
-    setTimeout(() => html.classList.remove('theme-switching'), 350)
+    setTimeout(() => html.classList.remove('theme-switching'), 260)
   }
   html.classList.toggle('theme-light', state.theme === 'light')
   html.classList.toggle('theme-dark', state.theme === 'dark')
   html.classList.toggle('dark', state.theme === 'dark')
+  html.setAttribute('data-theme', state.theme)
   html.style.colorScheme = state.theme
   try { localStorage.setItem(KEY, state.theme) } catch (e) {}
   window.dispatchEvent(new CustomEvent('dcomm-theme-change', { detail: state.theme }))

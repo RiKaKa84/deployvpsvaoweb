@@ -1,10 +1,8 @@
 <template>
   <div class="flex flex-col max-h-[100vh] h-[100vh]">
-    <div class="fixed z-10 w-full flex justify-center bg-[#121212] border-[#303030] border-b-[1.5px]">
-      <MainHeader class="animation-header px-10" />
-    </div>
+    <MainHeader />
     <div class="flex justify-center items-center w-full h-full ">
-      <nuxt class="w-full h-full px-8  pt-[72px]" />
+      <nuxt class="w-full h-full px-8  pt-[60px]" />
     </div>
   </div>
 </template>

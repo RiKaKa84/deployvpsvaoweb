@@ -1,24 +1,19 @@
 <template>
-  <div>
-    <div v-for="i in count" :key="i" class="rounded-2xl bg-gray_850 border border-gray-700 p-4 mt-4">
-      <div class="animate-pulse">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-full bg-gray-700" />
-          <div class="flex-1 space-y-2">
-            <div class="h-3 w-40 rounded bg-gray-700" />
-            <div class="h-2.5 w-24 rounded bg-gray-700/70" />
-          </div>
+  <!-- Khung xương khi đang tải bảng tin -->
+  <div aria-busy="true" :aria-label="$language ? $language.t('Đang tải bài viết', 'Loading posts') : 'Đang tải bài viết'">
+    <div v-for="i in count" :key="i" class="dc-card" style="padding:16px;margin-bottom:12px">
+      <div class="flex items-center gap-3">
+        <div class="dc-skel" style="width:40px;height:40px;border-radius:50%" />
+        <div class="flex-1">
+          <div class="dc-skel" style="height:12px;width:160px" />
+          <div class="dc-skel" style="height:10px;width:96px;margin-top:8px" />
         </div>
-        <div class="space-y-2 mt-4">
-          <div class="h-3 rounded bg-gray-700/80" />
-          <div class="h-3 w-5/6 rounded bg-gray-700/80" />
-        </div>
-        <div v-if="i === 1" class="h-48 rounded-xl bg-gray-700/60 mt-4" />
-        <div class="flex gap-6 mt-4">
-          <div class="h-3 w-14 rounded bg-gray-700" />
-          <div class="h-3 w-14 rounded bg-gray-700" />
-          <div class="h-3 w-14 rounded bg-gray-700" />
-        </div>
+      </div>
+      <div class="dc-skel" style="height:12px;margin-top:16px" />
+      <div class="dc-skel" style="height:12px;width:80%;margin-top:8px" />
+      <div v-if="i === 1" class="dc-skel" style="height:220px;margin-top:14px" />
+      <div class="grid grid-cols-4 gap-2" style="margin-top:14px">
+        <div v-for="j in 4" :key="j" class="dc-skel" style="height:28px" />
       </div>
     </div>
   </div>

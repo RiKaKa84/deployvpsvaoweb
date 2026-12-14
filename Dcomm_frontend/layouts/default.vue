@@ -1,43 +1,51 @@
 <template>
-  <div class="flex flex-col min-h-[100vh]">
-    <!-- Thanh trên cùng: tiêu đề + tìm kiếm, ngay dưới là thanh điều hướng -->
-    <header class="app-topbar">
-      <div class="relative z-10 w-full flex justify-center bg-[#121212]">
-        <MainHeader class="max-w-[1400px] animation-default-header px-1" />
-      </div>
-      <TopNav />
-    </header>
-    <!-- Nội dung: bỏ cột menu trái (đã chuyển vào nút ⋯) để bảng tin rộng hơn -->
+  <div class="dc-app">
+    <!-- Header 1 hàng (60px): menu, logo, tìm kiếm | điều hướng | token, thông báo, tin nhắn, avatar -->
+    <MainHeader />
+
     <main class="app-content">
-      <nuxt />
+      <!-- Trang bảng tin: thêm cột trái 260px (ẩn dưới 1200px) -->
+      <div class="dc-shell" :class="{ 'dc-shell--left': hasLeft }">
+        <LeftSidebar v-if="hasLeft" />
+        <div class="min-w-0">
+          <nuxt />
+        </div>
+      </div>
     </main>
+
+    <MobileNav />
     <Follower v-if="isOpenFollower" />
   </div>
 </template>
 
 <script>
 import { mapGetters } from 'vuex'
-import TopNav from '@/components/main_layout/TopNav.vue'
 import MainHeader from '@/components/main_layout/MainHeader.vue'
+import LeftSidebar from '@/components/main_layout/LeftSidebar.vue'
+import MobileNav from '@/components/main_layout/MobileNav.vue'
 import Follower from '@/components/modal/Follower.vue'
 import SocketioService from '@/socket/socketio.service'
 import MyToast from '~/components/toast/MyToast.vue'
 
+const FEED_ROUTES = ['/', '/following', '/global']
+
 export default {
-  components: { TopNav, MainHeader, Follower },
+  components: { MainHeader, LeftSidebar, MobileNav, Follower },
   middleware: ['auth'],
   computed: {
-    ...mapGetters(['isOpenFollower'])
-
+    ...mapGetters(['isOpenFollower']),
+    hasLeft () {
+      const p = this.$route.path.replace(/\/+$/, '') || '/'
+      return FEED_ROUTES.includes(p)
+    }
   },
   async beforeDestroy () {
-    await window.socket.off('notification:send-new-notification', this.handleSendNewNotification)
+    if (window.socket) {
+      window.socket.off('notification:send-new-notification', this.handleSendNewNotification)
+    }
     SocketioService.disconnect()
   },
   async beforeMount () {
-    // this.$socket.on('connect', () => {
-    //   console.log('Socket connected')
-    // })
     if (window.localStorage.getItem('access_token')) {
       await SocketioService.setupSocketConnection()
     }
@@ -49,58 +57,33 @@ export default {
     showToast (notificationData) {
       const content = {
         component: MyToast,
-        props: {
-          notification: notificationData
-        },
-        listeners: {
-          click: () => {
-            this.counter++
-            this.$toast.success(`Toast with counter ${this.counter}`, { position: 'top-left' })
-          }
-        }
+        props: { notification: notificationData }
       }
-      this.$toast(content, { position: 'bottom-left', toastClassName: 'my-custom-toast-class', icon: false, bodyClassName: ['custom-class-1', 'custom-class-2'], timeout: 5000, hideProgressBar: true })
+      this.$toast(content, { position: 'bottom-left', toastClassName: 'my-custom-toast-class', icon: false, timeout: 5000, hideProgressBar: true })
     },
     handleSendNewNotification (data) {
-      console.log('111111111111', data)
-      this.showToast(data.notification)
+      if (data && data.notification) {
+        this.showToast(data.notification)
+      }
     }
   }
 }
 </script>
 
 <style lang="scss">
-#__nuxt{
-  font-family: "Inter";
-  background-color: #131720;
+.bg-main_color {
+  background-color: var(--input);
 }
-.bg-main_color{
-  @apply bg-[#131720]
+.bg-btn-hover {
+  background-color: var(--card-hover);
 }
-.bg-btn-hover{
-  @apply bg-[#374151]
+body::-webkit-scrollbar {
+  width: 10px;
+  background: var(--bg);
 }
-@keyframes scaleDefaultAnimation {
-  0% {
-    transform: scaleX(1.18);
-  }
-  100% {
-    transform: scaleX(1);
-  }
-}
-.animation-default-header{
-  animation-name: scaleDefaultAnimation;
-  animation-duration: 0.6s;
-  transition: all ease-in-out;
-}
-
-body::-webkit-scrollbar
-{
-  @apply w-[10px] bg-gray-700 rounded-lg ;
-}
-
-body::-webkit-scrollbar-thumb
-{
-  @apply border-2 border-solid border-gray-600 bg-gray-600 rounded-lg  ;
+body::-webkit-scrollbar-thumb {
+  border: 2px solid var(--bg);
+  background: var(--border);
+  border-radius: 8px;
 }
 </style>

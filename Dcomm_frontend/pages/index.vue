@@ -1,6 +1,6 @@
 <template>
-  <div ref="home" class="grid grid-cols-8 w-full gap-6">
-    <div class="lg:col-span-6 min-h-[100vh] col-span-8">
+  <div ref="home" class="dc-feedpage">
+    <div class="dc-feed">
       <WelcomeCard />
       <create-post class="mb-4" :on="on" />
       <Sort @sort="sortPost" />
@@ -12,9 +12,7 @@
         <EmptyFeed v-if="feeds.length===0 && isLoaded" title="Bảng tin của bạn đang trống" description="Kết bạn và theo dõi mọi người để bài viết của họ xuất hiện ở đây, hoặc bắt đầu bằng một bài viết của chính bạn." />
       </div>
     </div>
-    <div class="col-span-2 lg:flex hidden">
-      <MainRight class="rounded-2xl sticky top-[142px] self-start" />
-    </div>
+    <MainRight />
   </div>
 </template>
 <script>

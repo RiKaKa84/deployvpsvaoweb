@@ -1,96 +1,143 @@
 <template>
-  <div class="flex-col">
-    <div v-if="listUserOnline.length" class="flex flex-col px-3 py-3 text-white text-base bg-gray_850 rounded-xl mb-3">
-      <div class="flex justify-between">
-        <p class="font-semibold">
-          Contact
-        </p>
-        <!-- <i class="fa-solid fa-ellipsis text-white cursor-pointer" /> -->
+  <div class="flex flex-col gap-3">
+    <!-- Liên hệ: bạn bè đang online -->
+    <section v-if="listUserOnline.length" class="dc-card">
+      <div class="dcr__head">
+        <h3 class="dc-card__title">
+          {{ t('Liên hệ', 'Contacts') }}
+        </h3>
+        <span class="dcr__count">{{ listUserOnline.length }} {{ t('đang online', 'online') }}</span>
       </div>
-      <div v-for="(item,index) in listUserOnline" :key="index" class="flex flex-col mt-2 hover:bg-white/10 rounded-lg cursor-pointer py-1 transition-all">
-        <div class="flex  items-center mx-1" @click="goToConversation(item)">
-          <div class="relative">
-            <img class="rounded-full w-11 h-11" :src="item.user.avatar" alt="photo">
-            <div v-if="item.isOnline" class="rounded-full w-[10px] h-[10px] bg-green-400 top-[34px] right-1 absolute border border-gray-200" />
-          </div>
-          <div class="ml-4 font-medium">
-            {{ item.user.fullname }}
-          </div>
+      <div
+        v-for="item in listUserOnline"
+        :key="item.user._id"
+        class="dcr__row"
+        role="button"
+        tabindex="0"
+        @click="goToConversation(item)"
+        @keydown.enter="goToConversation(item)"
+      >
+        <DAvatar :src="item.user.avatar" :name="item.user.fullname || ''" :size="32" :online="item.isOnline" />
+        <span class="dcr__name notranslate">{{ item.user.fullname }}</span>
+      </div>
+    </section>
+
+    <!-- Người bạn có thể biết: 3 người -->
+    <section class="dc-card">
+      <div class="dcr__head">
+        <h3 class="dc-card__title">
+          {{ t('Người bạn có thể biết', 'People you may know') }}
+        </h3>
+        <nuxt-link to="/explore/people" class="dc-link">
+          {{ t('Xem tất cả', 'See all') }}
+        </nuxt-link>
+      </div>
+      <template v-if="isLoad">
+        <div v-for="p in list" :key="p._id" class="dcr__row dcr__row--52" @click="goToProfile(p)">
+          <DAvatar :src="p.avatar" :name="p.fullname || ''" :size="40" />
+          <span class="dcr__name">
+            <span class="notranslate">{{ p.fullname }}</span>
+            <small>{{ t('Tham gia', 'Joined') }} {{ $dayjs(p.createdAt).format('YYYY') }}</small>
+          </span>
+          <button
+            type="button"
+            class="dcr__mini"
+            :class="{ 'dcr__mini--done': sent[p._id] }"
+            :disabled="pending[p._id]"
+            :aria-label="sent[p._id] ? t('Hủy lời mời', 'Cancel request') : t('Thêm bạn bè', 'Add friend')"
+            :title="sent[p._id] ? t('Hủy lời mời', 'Cancel request') : t('Thêm bạn bè', 'Add friend')"
+            @click.stop="toggleRequest(p)"
+          >
+            <DIcon :name="sent[p._id] ? 'user-check' : 'user-plus'" :size="16" />
+          </button>
         </div>
-      </div>
-      <!-- <div class="flex justify-center w-full h-20 items-center text-gray-300">
-        No contacts
-      </div> -->
-    </div>
-    <div class="flex-col text-white rounded-xl text-base px-3 mb-5 bg-gray_850 pt-3 pb-2">
-      <div class="flex justify-between">
-        <p class="font-semibold">
-          Who you may know
+        <p v-if="!list.length" class="dc-muted px-1 py-2">
+          {{ t('Chưa có gợi ý mới.', 'No suggestions right now.') }}
         </p>
-        <!-- <i class="fa-solid fa-ellipsis text-white cursor-pointer" /> -->
+      </template>
+      <div v-else class="space-y-2">
+        <div v-for="i in 3" :key="i" class="dc-skel" style="height:44px" />
       </div>
-      <div v-if="isLoad">
-        <div v-for="(item, index) in list" :key="index">
-          <People :people="item" />
-        </div>
-      </div>
-    </div>
+    </section>
   </div>
 </template>
 
 <script>
-import People from '../friends/People.vue'
+import DIcon from '../common/DIcon.vue'
+import DAvatar from '../common/DAvatar.vue'
+
 export default {
-  components: {
-    People
-  },
-  data: function () {
+  components: { DIcon, DAvatar },
+  data () {
     return {
       list: [],
-      upHere: false,
-      upHere2: false,
       isLoad: false,
-      listUserOnline: []
-
+      listUserOnline: [],
+      sent: {},
+      pending: {}
     }
   },
   async created () {
-    await this.getListPeopleRandom(4)
+    await this.getListPeopleRandom(3)
   },
   mounted () {
-    window.socket.emit('user:friend-online')
-    window.socket.on('user:friend-online', this.handleFriendOnline)
+    if (window.socket) {
+      window.socket.emit('user:friend-online')
+      window.socket.on('user:friend-online', this.handleFriendOnline)
+    }
   },
   beforeDestroy () {
-    window.socket.off('user:friend-online', this.handleFriendOnline)
+    if (window.socket) {
+      window.socket.off('user:friend-online', this.handleFriendOnline)
+    }
   },
   methods: {
+    t (vi, en) { return this.$language ? this.$language.t(vi, en) : vi },
     async goToConversation (item) {
       try {
         const dataConversation = await this.$api.conversation.getConversationIdByUserId({ userQueryId: item.user._id })
-        if (dataConversation.data?.conversationFound._id) {
-          this.$router.push({ path: `conversation/direct/${dataConversation.data?.conversationFound._id}` })
+        const id = dataConversation.data && dataConversation.data.conversationFound && dataConversation.data.conversationFound._id
+        if (id) {
+          this.$router.push({ path: `/conversation/direct/${id}` })
         }
       } catch (error) {
-
+        //
       }
+    },
+    goToProfile (p) {
+      this.$router.push({ path: `/profile_detail/${p._id}` })
     },
     async getListPeopleRandom (limit) {
       try {
         const tmp = await this.$api.user.getListPeopleRandom(limit)
-        this.list = tmp.data.listPeople
-        this.isLoad = true
+        this.list = (tmp.data.listPeople || []).slice(0, 3)
       } catch (error) {
-
+        this.list = []
+      }
+      this.isLoad = true
+    },
+    async toggleRequest (p) {
+      if (this.pending[p._id]) { return }
+      this.$set(this.pending, p._id, true)
+      try {
+        if (this.sent[p._id]) {
+          await this.$api.friend.cancelFriendRequestByUserId(p._id)
+          this.$set(this.sent, p._id, false)
+        } else {
+          await this.$api.friend.createFriendRequest(p._id)
+          this.$set(this.sent, p._id, true)
+          this.$toast.success(this.t('Đã gửi lời mời kết bạn', 'Friend request sent'), { timeout: 1500 })
+        }
+      } catch (err) {
+        const m = err && err.data && err.data.message
+        this.$toast.error(Array.isArray(m) ? m[0] : (m || this.t('Không thực hiện được', 'Something went wrong')), { timeout: 2000 })
+      } finally {
+        this.$set(this.pending, p._id, false)
       }
     },
     handleFriendOnline (data) {
-      console.log('on:', data.listUserOnline)
-      this.listUserOnline = data.listUserOnline.slice(0, 6)
+      this.listUserOnline = ((data && data.listUserOnline) || []).filter(x => x && x.user).slice(0, 8)
     }
   }
 }
 </script>
-<style lang="scss">
-
-</style>

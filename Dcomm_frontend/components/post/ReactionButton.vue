@@ -38,13 +38,13 @@
       @keydown.up.prevent="open = true"
       @keydown.esc="open = false"
     >
-      <a-icon v-if="!current" type="like" class="rx-btn__icon" />
-      <a-icon v-else-if="current === 'OK'" type="like" theme="filled" class="rx-btn__icon" />
+      <DIcon v-if="!current" name="thumbs-up" class="rx-btn__icon" />
+      <DIcon v-else-if="current === 'OK'" name="thumbs-up" class="rx-btn__icon rx-btn__icon--filled" />
       <span v-else class="rx-btn__emoji">{{ meta.emoji }}</span>
       <span class="rx-btn__label">{{ current ? t(meta.vi, meta.en) : t('Thích', 'Like') }}</span>
     </button>
 
-    <div v-if="count > 0" class="rx-summary" :title="summaryTitle">
+    <div v-if="showSummary && count > 0" class="rx-summary" :title="summaryTitle">
       <span class="rx-summary__icons">
         <span v-for="r in topReactions" :key="r.type" class="rx-summary__icon">{{ r.emoji }}</span>
       </span>
@@ -55,6 +55,7 @@
 
 <script>
 import { REACTIONS, ReactionOn, ReactionType, reactionMeta } from '~/constants/reaction'
+import DIcon from '../common/DIcon.vue'
 
 const OPEN_DELAY = 450
 const CLOSE_DELAY = 350
@@ -62,8 +63,10 @@ const LONG_PRESS = 450
 
 export default {
   name: 'ReactionButton',
+  components: { DIcon },
   props: {
-    post: { type: Object, required: true }
+    post: { type: Object, required: true },
+    showSummary: { type: Boolean, default: true }
   },
   data () {
     return { open: false, bump: false, pressed: false }
@@ -148,6 +151,14 @@ export default {
 </script>
 
 <style lang="scss">
+/* Đồng bộ hệ màu mới */
+.rx-btn { color: var(--text-2); }
+.rx-btn:hover { background-color: var(--card-hover); }
+.rx-btn__icon--filled path { fill: currentColor; }
+.rx-picker { background-color: var(--card) !important; border-color: var(--border) !important; box-shadow: var(--shadow) !important; }
+.rx-summary { color: var(--text-2); }
+.rx-summary__icon { background-color: var(--card); box-shadow: 0 0 0 2px var(--card); }
+
 /* ================= Giao diện tối (mặc định) ================= */
 .rx {
   position: relative;

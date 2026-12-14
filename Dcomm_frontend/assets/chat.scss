@@ -20,12 +20,12 @@ html.theme-light .conversation {
     grid-template-columns: 340px minmax(0, 1fr) !important;
     height: 100vh !important;
     max-height: 100vh !important;
-    padding: 74px 0 0 !important;
+    padding: 60px 0 0 !important;
     overflow: hidden;
   }
   .conversation > .conversation_left {
     grid-column: auto !important;
-    height: calc(100vh - 74px);
+    height: calc(100vh - 60px);
     overflow-y: auto;
     border-right: 1px solid var(--dc-line) !important;
     border-radius: 0 !important;
@@ -34,7 +34,7 @@ html.theme-light .conversation {
   .conversation > .conversation_left > div { padding: 0 12px !important; }
   .conversation > .conv-chat {
     grid-column: auto !important;
-    height: calc(100vh - 74px);
+    height: calc(100vh - 60px);
     min-height: 0;
   }
   .conversation > .conv-chat > * { height: 100%; max-height: none !important; }

@@ -1,0 +1,1182 @@
+// =====================================================================
+// DCOMM — HỆ THIẾT KẾ (màu, chữ, khung trang 3 cột, header 1 hàng)
+// ---------------------------------------------------------------------
+// • Mọi component mới chỉ đọc biến bên dưới, không gán màu cứng.
+// • Theme gắn bằng [data-theme="light|dark"] trên <html> (đồng thời giữ
+//   class theme-light / theme-dark cho phần giao diện cũ).
+// • File này nạp SAU CÙNG trong nuxt.config.js để thắng các quy tắc cũ.
+// =====================================================================
+
+:root,
+html[data-theme='dark'] {
+  --bg: #0f1117;
+  --card: #181b24;
+  --card-hover: #20242f;
+  --input: #232733;
+  --border: #2a2f3b;
+  --text: #e6e8ef;
+  --text-2: #9aa0ae;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --overlay: rgba(0, 0, 0, 0.55);
+}
+html.theme-light,
+html[data-theme='light'] {
+  --bg: #f0f2f5;
+  --card: #ffffff;
+  --card-hover: #f7f8fa;
+  --input: #f0f2f5;
+  --border: #e4e6eb;
+  --text: #1c1e21;
+  --text-2: #65676b;
+  --shadow: 0 12px 28px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --overlay: rgba(255, 255, 255, 0.6);
+}
+:root {
+  --primary: #5b5bf6;
+  --primary-hover: #4848e0;
+  --primary-soft: rgba(91, 91, 246, 0.12);
+  --like: #f43f5e;
+  --token: #f59e0b;
+  --token-soft: rgba(245, 158, 11, 0.14);
+  --online: #22c55e;
+  --danger: #ef4444;
+  --header-h: 60px;
+  --radius: 12px;
+  --ease: 150ms ease;
+  --font: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  // Giữ tương thích biến cũ (chat, trang quản trị…)
+  --dc-page: var(--bg);
+  --dc-card: var(--card);
+  --dc-soft: var(--input);
+  --dc-hover: var(--card-hover);
+  --dc-line: var(--border);
+  --dc-text: var(--text);
+  --dc-text-2: var(--text-2);
+  --dc-text-3: var(--text-2);
+}
+
+// Chuyển màu mượt 200ms khi đổi theme
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, fill 0.2s ease !important;
+}
+
+// ------------------------------------------------------------ Nền tảng
+html,
+body {
+  background: var(--bg);
+}
+body,
+#__nuxt,
+#__layout {
+  font-family: var(--font) !important;
+  color: var(--text);
+  background: var(--bg) !important;
+}
+body {
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+.d-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+// Thanh tiến trình chuyển trang của Nuxt: dùng màu primary (bỏ vạch hồng)
+.nuxt-progress {
+  background-color: var(--primary) !important;
+  height: 2px !important;
+}
+
+// Thẻ chung
+.dc-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.dc-card__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+}
+.dc-muted {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.dc-link {
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 500;
+  &:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+  }
+}
+
+// Nút icon tròn 40px — giống nhau ở cả 2 theme
+.dc-iconbtn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--input);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--ease), color var(--ease), transform var(--ease);
+  &:hover {
+    background: var(--card-hover);
+    filter: brightness(1.08);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  &--active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+}
+.dc-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  border: 2px solid var(--card);
+  box-sizing: content-box;
+}
+
+// Nút chính / phụ
+.dc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ease), opacity var(--ease), color var(--ease);
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  &--primary {
+    background: var(--primary);
+    color: #fff;
+    &:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+  }
+  &--ghost {
+    background: var(--input);
+    color: var(--text);
+    &:hover:not(:disabled) {
+      background: var(--card-hover);
+    }
+  }
+  &--token {
+    background: var(--token);
+    color: #1c1e21;
+    &:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+  }
+}
+
+// Tooltip nhỏ: <span data-tip="Trang chủ">
+[data-tip] {
+  position: relative;
+}
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(20, 22, 28, 0.92);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 60;
+}
+
+// =====================================================================
+//                       HEADER — 1 hàng, cao 60px
+// =====================================================================
+.dch {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-h);
+  z-index: 40;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.dch__inner {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+}
+.dch__left,
+.dch__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dch__right {
+  justify-content: flex-end;
+}
+.dch__logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  color: var(--text);
+  img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  span {
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.2px;
+  }
+  &:hover {
+    color: var(--text);
+  }
+}
+
+// Ô tìm kiếm: 300px, focus nới 420px và nổi lên trên
+.dcs {
+  position: relative;
+  width: 300px;
+  height: 40px;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.dcs__box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 45;
+  transition: width 200ms ease;
+}
+.dcs--focus .dcs__box {
+  width: 420px;
+}
+.dcs__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--input);
+  color: var(--text-2);
+  padding: 0 14px;
+  gap: 8px;
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 15px;
+    &::placeholder {
+      color: var(--text-2);
+    }
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+}
+.dcs--focus .dcs__field {
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+.dcs__drop {
+  margin-top: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 8px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.dcs__group {
+  padding: 6px 8px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dcs__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--ease);
+  &:hover,
+  &--hl {
+    background: var(--card-hover);
+    color: var(--text);
+  }
+}
+.dcs__thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--input);
+  color: var(--text-2);
+}
+.dcs__main {
+  min-width: 0;
+  flex: 1;
+  b,
+  small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  b {
+    font-weight: 500;
+  }
+  small {
+    color: var(--text-2);
+    font-size: 13px;
+  }
+}
+.dcs__empty {
+  padding: 12px 8px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.dcs__all {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  &:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+}
+.dch__search-btn,
+.dch__back {
+  display: none;
+}
+
+// Điều hướng giữa: 4 icon, gạch dưới 3px khi active
+.dcn {
+  display: flex;
+  align-items: stretch;
+  height: var(--header-h);
+}
+.dcn__item {
+  position: relative;
+  width: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+  transition: color var(--ease);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 6px 4px;
+    border-radius: 10px;
+    background: transparent;
+    transition: background-color var(--ease);
+    z-index: 0;
+  }
+  .d-icon {
+    position: relative;
+    z-index: 1;
+  }
+  &:hover {
+    color: var(--text);
+    &::before {
+      background: var(--card-hover);
+    }
+  }
+  &--active {
+    color: var(--primary);
+    &:hover {
+      color: var(--primary);
+      &::before {
+        background: transparent;
+      }
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--primary);
+    }
+  }
+  .dcn__dot {
+    position: absolute;
+    top: 12px;
+    left: calc(50% + 6px);
+    z-index: 2;
+  }
+}
+.dcn__tip {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(20, 22, 28, 0.92);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--ease);
+  z-index: 60;
+}
+.dcn__item:hover .dcn__tip {
+  opacity: 1;
+  transition-delay: 300ms;
+}
+
+// Viên số dư token
+.dct {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px 0 8px;
+  border-radius: 18px;
+  background: var(--token-soft);
+  color: var(--token);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background-color var(--ease), transform var(--ease);
+  &:hover {
+    color: var(--token);
+    background: rgba(245, 158, 11, 0.24);
+  }
+  &--bump {
+    animation: dct-bump 0.6s ease;
+  }
+}
+@keyframes dct-bump {
+  30% {
+    transform: scale(1.12);
+  }
+}
+
+// Menu avatar
+.dcu {
+  position: relative;
+}
+.dcu__btn {
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+.dcu__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 300px;
+  padding: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 50;
+}
+.dcu__me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--text);
+  &:hover {
+    background: var(--card-hover);
+    color: var(--text);
+  }
+  b {
+    display: block;
+    font-weight: 600;
+  }
+  small {
+    color: var(--text-2);
+    font-size: 13px;
+  }
+}
+.dcu__sep {
+  height: 1px;
+  background: var(--border);
+  margin: 6px 4px;
+}
+.dcu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--ease);
+  &:hover {
+    background: var(--card-hover);
+    color: var(--text);
+  }
+  .dcu__ic {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--input);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+.dc-switch {
+  margin-left: auto;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--border);
+  position: relative;
+  transition: background-color 200ms ease;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 200ms ease;
+  }
+  &--on {
+    background: var(--primary);
+    &::after {
+      transform: translateX(18px);
+    }
+  }
+}
+
+// Bảng thông báo thả xuống
+.dch__notify {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 360px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 50;
+  text-align: left;
+}
+
+// =====================================================================
+//                        KHUNG TRANG 3 CỘT
+// =====================================================================
+#__nuxt .app-content,
+.app-content {
+  display: block;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: calc(var(--header-h) + 20px) 16px 40px;
+}
+.dc-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.dc-shell--left {
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+
+// Cột trái 260px
+.dcl {
+  position: sticky;
+  top: calc(var(--header-h) + 20px);
+  max-height: calc(100vh - var(--header-h) - 28px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-bottom: 12px;
+}
+.dcl__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color var(--ease), color var(--ease);
+  &:hover {
+    background: var(--card-hover);
+    color: var(--text);
+  }
+  &--active,
+  &--active:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .dcl__ic {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+  }
+  img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.dcl__sep {
+  height: 1px;
+  background: var(--border);
+  margin: 8px 10px;
+}
+.dcl__title {
+  padding: 8px 10px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+// Trang bảng tin: cột giữa 620px + cột phải 300px
+.dc-feedpage {
+  display: grid;
+  grid-template-columns: minmax(0, 620px) 300px;
+  gap: 24px;
+  justify-content: center;
+  align-items: start;
+}
+.dc-feed {
+  min-width: 0;
+  min-height: 100vh;
+}
+.dcr {
+  position: sticky;
+  top: calc(var(--header-h) + 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - var(--header-h) - 28px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+.dcr .dc-card,
+.dcr .widget {
+  padding: 12px;
+}
+.dcr__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding: 0 4px;
+}
+.dcr__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--ease);
+  &:hover {
+    background: var(--card-hover);
+    color: var(--text);
+  }
+}
+.dcr__row--52 {
+  height: 52px;
+}
+.dcr__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  small {
+    display: block;
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+}
+.dcr__ava {
+  position: relative;
+  flex-shrink: 0;
+  img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  &--lg img {
+    width: 40px;
+    height: 40px;
+  }
+}
+.dcr__online {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--online);
+  border: 2px solid var(--card);
+}
+.dcr__mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--ease), color var(--ease);
+  &:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+  &--done {
+    background: var(--input);
+    color: var(--text-2);
+  }
+}
+.dcr__tag {
+  color: var(--text);
+  font-weight: 500;
+}
+.dcr__count {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+// Widget cũ (Sinh nhật, Footer) dùng chung giao diện thẻ
+.dcr .widget {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  h3 {
+    color: var(--text) !important;
+    font-size: 16px;
+  }
+}
+
+// Segmented control "Mới nhất / Nổi bật"
+.dc-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--input);
+  gap: 2px;
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--ease), color var(--ease);
+    &:hover {
+      color: var(--text);
+    }
+  }
+  button.is-on {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+}
+.dc-feedbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 12px;
+}
+
+// =====================================================================
+//                Thanh điều hướng dưới đáy (điện thoại)
+// =====================================================================
+.dcb {
+  display: none;
+}
+
+// =====================================================================
+//                              RESPONSIVE
+// =====================================================================
+@media (max-width: 1199px) {
+  .dc-shell--left {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dcl {
+    display: none;
+  }
+  .dcn__item {
+    width: 84px;
+  }
+}
+@media (max-width: 1099px) {
+  .dcs {
+    width: 240px;
+  }
+  .dcs--focus .dcs__box {
+    width: 360px;
+  }
+}
+@media (max-width: 899px) {
+  .dc-feedpage {
+    grid-template-columns: minmax(0, 620px);
+  }
+  .dcr {
+    display: none;
+  }
+  .dcn__item {
+    width: 64px;
+  }
+  .dch__logo span {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .dcs {
+    display: none;
+  }
+  .dch__search-btn {
+    display: inline-flex;
+  }
+  // Mở ô tìm kiếm toàn chiều ngang trên điện thoại
+  .dch--search .dcs {
+    display: block;
+    position: absolute;
+    left: 56px;
+    right: 12px;
+    top: 10px;
+    width: auto;
+    z-index: 46;
+  }
+  .dch--search .dcs__box,
+  .dch--search.dcs--focus .dcs__box,
+  .dch--search .dcs--focus .dcs__box {
+    width: 100%;
+  }
+  .dch--search .dch__back {
+    display: inline-flex;
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    z-index: 46;
+  }
+  .dch--search .dch__inner > * {
+    visibility: hidden;
+  }
+  .dch--search .dch__inner .dcs,
+  .dch--search .dch__inner .dcs * {
+    visibility: visible;
+  }
+  .dct span {
+    display: none;
+  }
+  .dct {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 639px) {
+  .dch__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0 10px;
+  }
+  .dcn,
+  .dch__only-wide {
+    display: none !important;
+  }
+  #__nuxt .app-content,
+  .app-content {
+    padding: calc(var(--header-h) + 12px) 8px calc(64px + env(safe-area-inset-bottom));
+  }
+  .dcb {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    height: calc(56px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--card);
+    border-top: 1px solid var(--border);
+  }
+  .dcb__item {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--text-2);
+    font-size: 11px;
+    font-weight: 500;
+    &--active {
+      color: var(--primary);
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 22%;
+        right: 22%;
+        height: 3px;
+        border-radius: 0 0 3px 3px;
+        background: var(--primary);
+      }
+    }
+    .dc-badge {
+      top: 4px;
+      right: calc(50% - 22px);
+    }
+  }
+  .dch__notify {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    top: calc(var(--header-h) + 6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dcs__box,
+  .dct--bump,
+  .dc-switch,
+  .dc-switch::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+// Khung xương khi đang tải
+.dc-skel {
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--input) 0%, var(--card-hover) 50%, var(--input) 100%);
+  background-size: 200% 100%;
+  animation: dc-skel 1.2s ease-in-out infinite;
+}
+@keyframes dc-skel {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-skel {
+    animation: none;
+  }
+}
+
+// =====================================================================
+//   Menu trượt ☰ (AppMenu) — đồng bộ theo biến màu (cả 2 theme)
+// =====================================================================
+html[data-theme] body {
+  .am-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--input);
+    color: var(--text);
+    border: 0;
+    &:hover,
+    &.am-btn--open {
+      background: var(--card-hover);
+      color: var(--text);
+    }
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.75;
+    }
+  }
+  .am-backdrop {
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .am-drawer {
+    background: var(--bg);
+    color: var(--text);
+    border-right: 1px solid var(--border);
+  }
+  .am-drawer__top h2,
+  .am-title,
+  .am-item,
+  .am-item:hover,
+  .am-card__user,
+  .am-card__user:hover,
+  .am-shortcut,
+  .am-group__head,
+  .am-sub {
+    color: var(--text);
+  }
+  .am-card,
+  .am-group,
+  .am-groups {
+    background: var(--card);
+    border-color: var(--border);
+  }
+  .am-card__row,
+  .am-card__sub {
+    color: var(--text-2);
+    border-color: var(--border);
+  }
+  .am-close,
+  .am-card__chev,
+  .am-card__plus,
+  .am-more {
+    background: var(--input);
+    color: var(--text);
+  }
+  .am-item:hover,
+  .am-card__user:hover,
+  .am-card__row:hover,
+  .am-group__head:hover,
+  .am-sub:hover,
+  .am-close:hover,
+  .am-more:hover {
+    background: var(--card-hover);
+  }
+  .am-item--active,
+  .am-item--active:hover,
+  .am-sub--active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+}
+
+// Ô viết bình luận: nền --input ở cả 2 theme
+html[data-theme] body .comment-textarea {
+  background-color: var(--input) !important;
+  color: var(--text) !important;
+  border: 0 !important;
+}
+html[data-theme] body .comment-textarea:empty::before {
+  color: var(--text-2) !important;
+}

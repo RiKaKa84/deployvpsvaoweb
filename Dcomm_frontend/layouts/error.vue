@@ -1,7 +1,7 @@
 <template>
   <div class="flex w-full max-h-[100vh] h-screen flex-col">
     <div class=" fixed z-10 w-full flex justify-center bg-[#121212] border-[#303030] border-b-[1.5px]">
-      <MainHeader class="max-w-[1400px] animation-default-header px-1" />
+      <MainHeader />
     </div>
     <a-result status="404" title="404" sub-title="Sorry, the page you visited does not exist." class="flex items-center h-[70vh] flex-col page-error">
       <template #extra>
