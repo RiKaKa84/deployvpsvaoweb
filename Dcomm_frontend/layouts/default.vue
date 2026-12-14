@@ -4,9 +4,9 @@
     <MainHeader />
 
     <main class="app-content">
-      <!-- Trang bảng tin: thêm cột trái 260px (ẩn dưới 1200px) -->
+      <!-- Trang bảng tin: cột trái 260px gồm ô tìm kiếm + gợi ý kết bạn (ẩn dưới 1200px) -->
       <div class="dc-shell" :class="{ 'dc-shell--left': hasLeft }">
-        <LeftSidebar v-if="hasLeft" />
+        <LeftDiscover v-if="hasLeft" />
         <div class="min-w-0">
           <nuxt />
         </div>
@@ -22,7 +22,7 @@
 <script>
 import { mapGetters } from 'vuex'
 import MainHeader from '@/components/main_layout/MainHeader.vue'
-import LeftSidebar from '@/components/main_layout/LeftSidebar.vue'
+import LeftDiscover from '@/components/main_layout/LeftDiscover.vue'
 import MobileNav from '@/components/main_layout/MobileNav.vue'
 import ChatBubble from '@/components/chatbot/ChatBubble.vue'
 import Follower from '@/components/modal/Follower.vue'
@@ -32,7 +32,7 @@ import MyToast from '~/components/toast/MyToast.vue'
 const FEED_ROUTES = ['/', '/following', '/global']
 
 export default {
-  components: { MainHeader, LeftSidebar, MobileNav, Follower, ChatBubble },
+  components: { MainHeader, LeftDiscover, MobileNav, Follower, ChatBubble },
   middleware: ['auth'],
   computed: {
     ...mapGetters(['isOpenFollower']),

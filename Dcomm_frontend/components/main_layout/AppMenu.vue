@@ -159,16 +159,17 @@ export default {
         ? t(`Bạn bè (${this.onlineCount} người online)`, `Friends (${this.onlineCount} online)`)
         : t('Bạn bè', 'Friends')
       return [
+        { key: 'home', to: '/', label: t('Trang chủ (Dành cho bạn)', 'Home (For you)'), icon: 'home', match: p => p === '/' },
         { key: 'friends', to: id ? `/profile_detail/${id}/friends` : '/', label: friends, icon: 'team', match: p => p.endsWith('/friends') },
         { key: 'following', to: '/following', label: t('Đang theo dõi', 'Following'), icon: 'user-add' },
         { key: 'global', to: '/global', label: t('Tất cả bài viết', 'All posts'), icon: 'global' },
         { key: 'explore', to: '/explore', label: t('Khám phá', 'Explore'), icon: 'compass' },
         { key: 'messages', to: '/conversation', label: t('Tin nhắn', 'Messages'), icon: 'message', badge: this.countMessage },
         { key: 'notifications', to: '/notification', label: t('Thông báo', 'Notifications'), icon: 'bell', badge: this.countNotification },
+        // Ví token gồm cả nạp token và lịch sử giao dịch (gộp 2 mục cũ)
+        { key: 'wallet', to: '/wallet', label: t('Ví token & lịch sử giao dịch', 'Token wallet & history'), icon: 'wallet', match: p => p.startsWith('/wallet') },
         // "Xem thêm"
         { key: 'medias', more: true, to: id ? `/profile_detail/${id}/medias` : '/', label: t('Ảnh và video', 'Photos and videos'), icon: 'picture' },
-        { key: 'tokens', more: true, to: '/wallet#history', label: t('Lịch sử giao dịch', 'Transaction history'), icon: 'history' },
-        { key: 'balance', more: true, to: '/wallet', label: t('Ví token', 'Token wallet'), icon: 'wallet' },
         { key: 'people', more: true, to: '/user-setting/people', label: t('Người theo dõi & đã chặn', 'Followers & blocked'), icon: 'contacts' }
       ]
     },

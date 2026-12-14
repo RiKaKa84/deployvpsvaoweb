@@ -1,5 +1,5 @@
 <template>
-  <header class="dch" :class="{ 'dch--search': mobileSearch }">
+  <header class="dch" :class="{ 'dch--search': mobileSearch, 'dch--feed': isFeed }">
     <div class="dch__inner">
       <!-- Trái: menu, logo, tìm kiếm -->
       <div class="dch__left">
@@ -149,6 +149,11 @@ export default {
     },
     isLight () {
       return this.$theme ? this.$theme.isLight : false
+    },
+    // Trang bảng tin (≥ 1200px): ô tìm kiếm nằm ở cột trái, không lặp lại trên header
+    isFeed () {
+      const p = this.$route.path.replace(/\/+$/, '') || '/'
+      return ['/', '/following', '/global'].includes(p)
     }
   },
   watch: {

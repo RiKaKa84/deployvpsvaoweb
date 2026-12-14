@@ -1180,3 +1180,53 @@ html[data-theme] body .comment-textarea {
 html[data-theme] body .comment-textarea:empty::before {
   color: var(--text-2) !important;
 }
+
+// =====================================================================
+//   Cột trái bảng tin: ô tìm kiếm + Người bạn có thể biết
+// =====================================================================
+.dcl--discover {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: visible; // để danh sách gợi ý tìm kiếm không bị cắt
+  max-height: none;
+}
+.dcs--column {
+  width: 100%;
+  height: auto;
+  z-index: 30;
+  .dcs__box,
+  &.dcs--focus .dcs__box {
+    position: relative;
+    width: 100%;
+  }
+  .dcs__field {
+    background: var(--card);
+    border: 1px solid var(--border);
+    height: 44px;
+    border-radius: 22px;
+  }
+  .dcs__drop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 45;
+  }
+}
+@media (min-width: 1200px) {
+  .dch--feed .dch__left .dcs {
+    display: none;
+  }
+}
+.dcr-box {
+  padding: 12px;
+}
+.dcr__chat {
+  color: var(--text-2);
+  opacity: 0;
+  transition: opacity var(--ease);
+}
+.dcr__row:hover .dcr__chat {
+  opacity: 1;
+}

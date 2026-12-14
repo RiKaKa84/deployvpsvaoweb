@@ -1,7 +1,7 @@
 <template>
-  <!-- Cột phải 300px: Liên hệ, Người bạn có thể biết, Xu hướng (gọn, dính khi cuộn) -->
-  <aside class="dcr" :aria-label="t('Gợi ý', 'Suggestions')">
-    <SubRight />
+  <!-- Cột phải 300px: Bạn bè đang hoạt động, Xu hướng (dính khi cuộn) -->
+  <aside class="dcr" :aria-label="t('Bạn bè đang hoạt động', 'Active friends')">
+    <OnlineFriends />
     <TrendingTags />
     <Birthdays />
     <SiteFooter />
@@ -9,12 +9,12 @@
 </template>
 
 <script>
-import SubRight from '../post/SubRight.vue'
+import OnlineFriends from '../widgets/OnlineFriends.vue'
 import TrendingTags from '../widgets/TrendingTags.vue'
 import Birthdays from '../widgets/Birthdays.vue'
 import SiteFooter from '../widgets/SiteFooter.vue'
 export default {
-  components: { SubRight, TrendingTags, Birthdays, SiteFooter },
+  components: { OnlineFriends, TrendingTags, Birthdays, SiteFooter },
   methods: {
     t (vi, en) { return this.$language ? this.$language.t(vi, en) : vi }
   }

@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="dcs" :class="{ 'dcs--focus': open }">
+  <div ref="root" class="dcs" :class="{ 'dcs--focus': open, 'dcs--column': variant === 'column' }">
     <div class="dcs__box">
       <label class="dcs__field">
         <DIcon name="search" :size="18" />
@@ -132,6 +132,10 @@ const RECENT_KEY = 'dcomm_recent_search'
 
 export default {
   components: { DIcon, DAvatar },
+  props: {
+    // header (mặc định) | column: nằm trong cột trái, rộng hết cột
+    variant: { type: String, default: 'header' }
+  },
   data () {
     return {
       search: '',
