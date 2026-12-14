@@ -1,6 +1,7 @@
 <template>
   <div class="flex flex-col max-h-[100vh] h-[100vh]">
     <MainHeader />
+    <ChatBubble />
     <div class="flex justify-center items-center w-full h-full ">
       <nuxt class="w-full h-full px-8  pt-[60px]" />
     </div>
@@ -9,10 +10,12 @@
 
 <script>
 import MainHeader from '@/components/main_layout/MainHeader.vue'
+import ChatBubble from '@/components/chatbot/ChatBubble.vue'
 import SocketioService from '~/socket/socketio.service'
 export default {
   components: {
-    MainHeader
+    MainHeader,
+    ChatBubble
   },
   directives: {
     focus: {

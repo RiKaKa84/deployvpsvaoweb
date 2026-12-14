@@ -14,6 +14,7 @@
     </main>
 
     <MobileNav />
+    <ChatBubble />
     <Follower v-if="isOpenFollower" />
   </div>
 </template>
@@ -23,6 +24,7 @@ import { mapGetters } from 'vuex'
 import MainHeader from '@/components/main_layout/MainHeader.vue'
 import LeftSidebar from '@/components/main_layout/LeftSidebar.vue'
 import MobileNav from '@/components/main_layout/MobileNav.vue'
+import ChatBubble from '@/components/chatbot/ChatBubble.vue'
 import Follower from '@/components/modal/Follower.vue'
 import SocketioService from '@/socket/socketio.service'
 import MyToast from '~/components/toast/MyToast.vue'
@@ -30,7 +32,7 @@ import MyToast from '~/components/toast/MyToast.vue'
 const FEED_ROUTES = ['/', '/following', '/global']
 
 export default {
-  components: { MainHeader, LeftSidebar, MobileNav, Follower },
+  components: { MainHeader, LeftSidebar, MobileNav, Follower, ChatBubble },
   middleware: ['auth'],
   computed: {
     ...mapGetters(['isOpenFollower']),

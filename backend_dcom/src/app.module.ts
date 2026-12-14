@@ -31,6 +31,7 @@ import { NotificationModule } from './modules/notification/notification.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { TokenModule } from './modules/token/token.module';
 import { WalletModule } from './modules/wallet/wallet.module';
+import { ChatbotModule } from './modules/chatbot/chatbot.module';
 import { PaypalModule } from './modules/paypal/paypal.module';
 import { SecurityModule } from './modules/security/security.module';
 import { DiscoverModule } from './modules/discover/discover.module';
@@ -81,6 +82,7 @@ import { DiscoverModule } from './modules/discover/discover.module';
     AdminModule,
     TokenModule,
     WalletModule,
+    ChatbotModule,
     PaypalModule,
     SecurityModule,
     DiscoverModule,

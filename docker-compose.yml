@@ -124,6 +124,10 @@ services:
       - VIETQR_BANK_NAME=${VIETQR_BANK_NAME:-}
       - VIETQR_ACCOUNT_NO=${VIETQR_ACCOUNT_NO:-}
       - VIETQR_ACCOUNT_NAME=${VIETQR_ACCOUNT_NAME:-}
+      # Trợ lý DCOMM AI (Claude) — khóa chỉ nằm ở server, không gửi ra trình duyệt
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - CLAUDE_MODEL=${CLAUDE_MODEL:-claude-haiku-5-5}
+      - CLAUDE_MAX_TOKENS=${CLAUDE_MAX_TOKENS:-1024}
       # Gửi email OTP (Gmail App Password hoặc SMTP khác) — chạy: sudo bash deploy/setup-mail.sh
       - USER_EMAIL=${USER_EMAIL:-}
       - PASS_EMAIL=${PASS_EMAIL:-}

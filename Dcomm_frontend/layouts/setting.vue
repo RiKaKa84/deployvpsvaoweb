@@ -10,6 +10,7 @@
       </div>
     </div>
     <MobileNav />
+    <ChatBubble />
     <Follower v-if="isOpenFollower" />
   </div>
 </template>
@@ -18,12 +19,13 @@
 import { mapGetters } from 'vuex'
 import LeftBar from '@/components/user-setting/LeftBar.vue'
 import MobileNav from '@/components/main_layout/MobileNav.vue'
+import ChatBubble from '@/components/chatbot/ChatBubble.vue'
 import MainHeader from '@/components/main_layout/MainHeader.vue'
 import Follower from '@/components/modal/Follower.vue'
 import SocketioService from '@/socket/socketio.service'
 
 export default {
-  components: { LeftBar, MainHeader, Follower, MobileNav },
+  components: { LeftBar, MainHeader, Follower, MobileNav, ChatBubble },
   middleware: ['auth'],
   computed: {
     ...mapGetters(['isOpenFollower'])
