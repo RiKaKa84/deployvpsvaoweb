@@ -1,3 +1,5 @@
+import { OnModuleInit } from '@nestjs/common';
+import { USER_TWO_FACTOR_MODEL } from './schemas/user-two-factor.schema';
 import {
   BadRequestException,
   HttpException,
@@ -60,9 +62,10 @@ import { TOKEN_TRANSACTION_TYPE } from '../token/token.constant';
 import { ReportUserDto } from './dtos/report-user.dto';
 import { RoleService } from '../role/role.service';
 @Injectable()
-export class UsersService {
+export class UsersService implements OnModuleInit {
   constructor(
     @InjectModel(USER_MODEL) private readonly UserModel: Model<UserDocument>,
+    @InjectModel(USER_TWO_FACTOR_MODEL) private readonly TwoFactorModel: Model<any>,
     private eventEmitter: EventEmitter2,
     private readonly tokenService: TokenService,
     private readonly userRelationshipService: UserRelationshipService,
@@ -1178,8 +1181,14 @@ export class UsersService {
       },
       { $sample: { size: limit } },
       {
+        // Không gửi dữ liệu nhạy cảm ra trình duyệt
         $project: {
           password: 0,
+          twoFactorSecret: 0,
+          twoFactorPendingSecret: 0,
+          twoFactorRecoveryCodes: 0,
+          twoFactorLastStep: 0,
+          sessionsRevokedAt: 0,
         },
       },
     ]);
@@ -1188,98 +1197,122 @@ export class UsersService {
 
 
   // ===================== 2FA (TOTP) =====================
+  /** Khi khởi động: chuyển bí mật 2FA bản cũ (trong users) sang bảng riêng */
+  async onModuleInit() {
+    try {
+      const legacy = await this.UserModel.find({
+        $or: [
+          { twoFactorSecret: { $exists: true } },
+          { twoFactorPendingSecret: { $exists: true } },
+          { twoFactorRecoveryCodes: { $exists: true } },
+          { twoFactorLastStep: { $exists: true } },
+        ],
+      })
+        .select('_id')
+        .lean();
+      for (const u of legacy) {
+        await this.findUserWithTwoFactorSecrets(String(u._id));
+      }
+    } catch {
+      /* không chặn khởi động */
+    }
+  }
+
+  /**
+   * Người dùng + bí mật 2FA (đọc từ bảng riêng user-two-factors).
+   * Tự chuyển dữ liệu từ bản cũ (lưu trong document users) sang bảng riêng rồi xóa khỏi users.
+   */
   async findUserWithTwoFactorSecrets(userId: string) {
-    return this.UserModel.findOne({
-      _id: userId,
-      isDeleted: { $ne: true },
-    }).select(
-      '+password +twoFactorSecret +twoFactorPendingSecret +twoFactorRecoveryCodes +twoFactorLastStep',
-    );
+    const user: any = await this.UserModel.findOne({ _id: userId, isDeleted: { $ne: true } })
+      .select('+password +twoFactorSecret +twoFactorPendingSecret +twoFactorRecoveryCodes +twoFactorLastStep')
+      .lean();
+    if (!user) return null;
+    let tf: any = await this.TwoFactorModel.findOne({ userId: user._id }).lean();
+    if (!tf && (user.twoFactorSecret || user.twoFactorPendingSecret)) {
+      tf = await this.TwoFactorModel.findOneAndUpdate(
+        { userId: user._id },
+        {
+          $setOnInsert: {
+            secret: user.twoFactorSecret || null,
+            pendingSecret: user.twoFactorPendingSecret || null,
+            recoveryCodes: user.twoFactorRecoveryCodes || [],
+            lastStep: user.twoFactorLastStep || 0,
+          },
+        },
+        { upsert: true, new: true },
+      ).lean();
+    }
+    if (user.twoFactorSecret !== undefined || user.twoFactorPendingSecret !== undefined || user.twoFactorRecoveryCodes !== undefined || user.twoFactorLastStep !== undefined) {
+      await this.UserModel.updateOne(
+        { _id: user._id },
+        { $unset: { twoFactorSecret: 1, twoFactorPendingSecret: 1, twoFactorRecoveryCodes: 1, twoFactorLastStep: 1 } },
+      );
+    }
+    return {
+      ...user,
+      twoFactorSecret: tf?.secret || null,
+      twoFactorPendingSecret: tf?.pendingSecret || null,
+      twoFactorRecoveryCodes: tf?.recoveryCodes || [],
+      twoFactorLastStep: tf?.lastStep || 0,
+    };
   }
 
   async saveTwoFactorPendingSecret(userId: string, encryptedSecret: string) {
-    // $ne: true để tài khoản cũ (chưa có trường này) vẫn thiết lập được
-    const result = await this.UserModel.updateOne(
-      {
-        _id: userId,
-        isDeleted: { $ne: true },
-        twoFactorEnabled: { $ne: true },
-      },
-      { $set: { twoFactorPendingSecret: encryptedSecret } },
-    );
-    if (result.matchedCount === 0) {
-      throw new BadRequestException(
-        'Không tìm thấy tài khoản hoặc 2FA đã được bật.',
-      );
+    const user = await this.UserModel.exists({ _id: userId, isDeleted: { $ne: true }, twoFactorEnabled: { $ne: true } });
+    if (!user) {
+      throw new BadRequestException('Không tìm thấy tài khoản hoặc 2FA đã được bật.');
     }
-    return result;
+    return this.TwoFactorModel.updateOne(
+      { userId: new mongoose.Types.ObjectId(String(userId)) },
+      { $set: { pendingSecret: encryptedSecret } },
+      { upsert: true },
+    );
   }
 
-  async activateTwoFactor(
-    userId: string,
-    encryptedSecret: string,
-    recoveryHashes: string[],
-    lastStep: number,
-  ) {
-    return this.UserModel.updateOne(
-      { _id: userId },
-      {
-        $set: {
-          twoFactorEnabled: true,
-          twoFactorSecret: encryptedSecret,
-          twoFactorPendingSecret: null,
-          twoFactorRecoveryCodes: recoveryHashes,
-          twoFactorLastStep: lastStep,
-        },
-      },
+  async activateTwoFactor(userId: string, encryptedSecret: string, recoveryHashes: string[], lastStep: number) {
+    await this.TwoFactorModel.updateOne(
+      { userId: new mongoose.Types.ObjectId(String(userId)) },
+      { $set: { secret: encryptedSecret, pendingSecret: null, recoveryCodes: recoveryHashes, lastStep } },
+      { upsert: true },
     );
+    return this.UserModel.updateOne({ _id: userId }, { $set: { twoFactorEnabled: true } });
   }
 
   async disableTwoFactor(userId: string) {
+    await this.TwoFactorModel.deleteOne({ userId: new mongoose.Types.ObjectId(String(userId)) });
     return this.UserModel.updateOne(
       { _id: userId },
       {
-        $set: {
-          twoFactorEnabled: false,
-          twoFactorSecret: null,
-          twoFactorPendingSecret: null,
-          twoFactorRecoveryCodes: [],
-          twoFactorLastStep: 0,
-        },
+        $set: { twoFactorEnabled: false },
+        $unset: { twoFactorSecret: 1, twoFactorPendingSecret: 1, twoFactorRecoveryCodes: 1, twoFactorLastStep: 1 },
       },
     );
   }
 
   async setTwoFactorRecoveryCodes(userId: string, recoveryHashes: string[]) {
-    return this.UserModel.updateOne(
-      { _id: userId },
-      { $set: { twoFactorRecoveryCodes: recoveryHashes } },
+    return this.TwoFactorModel.updateOne(
+      { userId: new mongoose.Types.ObjectId(String(userId)) },
+      { $set: { recoveryCodes: recoveryHashes } },
     );
   }
 
   /** Ghi nhận bước TOTP đã dùng — chỉ thành công nếu lớn hơn bước trước (chống dùng lại) */
   async markTwoFactorStepUsed(userId: string, step: number): Promise<boolean> {
-    const r = await this.UserModel.updateOne(
+    const r = await this.TwoFactorModel.updateOne(
       {
-        _id: userId,
-        $or: [
-          { twoFactorLastStep: { $lt: step } },
-          { twoFactorLastStep: { $exists: false } },
-        ],
+        userId: new mongoose.Types.ObjectId(String(userId)),
+        $or: [{ lastStep: { $lt: step } }, { lastStep: { $exists: false } }],
       },
-      { $set: { twoFactorLastStep: step } },
+      { $set: { lastStep: step } },
     );
     return r.modifiedCount === 1;
   }
 
   /** Dùng mã khôi phục: xóa mã đó khỏi danh sách (mỗi mã chỉ dùng 1 lần) */
-  async consumeTwoFactorRecoveryCode(
-    userId: string,
-    hash: string,
-  ): Promise<boolean> {
-    const r = await this.UserModel.updateOne(
-      { _id: userId, twoFactorRecoveryCodes: hash },
-      { $pull: { twoFactorRecoveryCodes: hash } },
+  async consumeTwoFactorRecoveryCode(userId: string, hash: string): Promise<boolean> {
+    const r = await this.TwoFactorModel.updateOne(
+      { userId: new mongoose.Types.ObjectId(String(userId)), recoveryCodes: hash },
+      { $pull: { recoveryCodes: hash } },
     );
     return r.modifiedCount === 1;
   }

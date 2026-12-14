@@ -1,3 +1,4 @@
+import { USER_TWO_FACTOR_MODEL, UserTwoFactorSchema } from './schemas/user-two-factor.schema';
 import { forwardRef, Module } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
@@ -24,6 +25,7 @@ import { RoleModule } from '../role/role.module';
       { name: USER_MODEL, schema: UserSchema },
       { name: USER_TASK_MODEL, schema: UserTaskSchema },
       { name: USER_REPORT_MODEL, schema: UserReportSchema },
+      { name: USER_TWO_FACTOR_MODEL, schema: UserTwoFactorSchema },
     ]),
     forwardRef(() => AuthModule),
     UserRelationshipModule,

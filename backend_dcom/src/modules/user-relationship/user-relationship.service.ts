@@ -1678,33 +1678,20 @@ export class UserRelationshipService {
       { $unwind: '$userDetail' },
     ]);
 
-    const listUserRequest = await this.FriendRequestModel.aggregate([
-      {
-        $match: {
-          isDeleted: false,
-          senderId: new mongoose.Types.ObjectId(userId),
-        },
-      },
-      {
-        $lookup: {
-          from: FRIEND_REQUEST_MODEL,
-          localField: 'receiverId',
-          foreignField: '_id',
-          as: 'userDetail',
-          pipeline: [
-            {
-              $match: {
-                isDeleted: false,
-              },
-            },
-          ],
-        },
-      },
-      { $unwind: '$userDetail' },
-    ]);
+    // Lời mời kết bạn đang chờ (mình gửi hoặc người khác gửi mình) → không gợi ý lại
+    // (bản cũ $lookup nhầm bảng friend-requests nên không loại được ai)
+    const me = new mongoose.Types.ObjectId(userId);
+    const pendingRequests = await this.FriendRequestModel.find({
+      isDeleted: false,
+      $or: [{ senderId: me }, { receiverId: me }],
+    })
+      .select('senderId receiverId')
+      .lean();
 
     const listAllFriendId = listFriendAndBlock.map((el) => el.userDetail._id);
-    const listUserRequestId = listUserRequest.map((el) => el.userDetail._id);
+    const listUserRequestId = pendingRequests.map((el: any) =>
+      String(el.senderId) === String(userId) ? el.receiverId : el.senderId,
+    );
     listAllFriendId.push(userId);
     listAllFriendId.push(...listUserRequestId);
     const listPeople = await this.usersService.getListRandomPeople(

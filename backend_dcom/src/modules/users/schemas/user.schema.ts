@@ -80,30 +80,11 @@ const UserSchema = new mongoose.Schema(
       required: true,
       default: false,
     },
-    twoFactorSecret: {
-      type: String,
-      required: false,
-      default: null,
-      select: false,
-    },
-    twoFactorPendingSecret: {
-      type: String,
-      required: false,
-      default: null,
-      select: false,
-    },
-    twoFactorLastStep: {
-      type: Number,
-      required: false,
-      default: 0,
-      select: false,
-    },
-    twoFactorRecoveryCodes: {
-      type: [String],
-      required: false,
-      default: [],
-      select: false,
-    },
+    // Trường cũ (bản 2FA đầu tiên) — chỉ đọc để chuyển sang bảng user-two-factors rồi xóa
+    twoFactorSecret: { type: String, required: false, select: false },
+    twoFactorPendingSecret: { type: String, required: false, select: false },
+    twoFactorLastStep: { type: Number, required: false, select: false },
+    twoFactorRecoveryCodes: { type: [String], required: false, select: false, default: undefined },
   },
   { timestamps: true, collection: USER_MODEL },
 );
