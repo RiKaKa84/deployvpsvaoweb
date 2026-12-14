@@ -97,6 +97,7 @@ export default {
         { to: '/admin', label: t('Tổng quan', 'Overview'), icon: 'dashboard', exact: true },
         { to: '/admin/users', label: t('Người dùng', 'Users'), icon: 'team' },
         { to: '/admin/report', label: t('Báo cáo vi phạm', 'Reports'), icon: 'flag' },
+        { to: '/admin/topups', label: t('Đơn nạp token', 'Token top-ups'), icon: 'qrcode' },
         { to: '/admin/transaction', label: t('Giao dịch', 'Transactions'), icon: 'transaction' },
         { to: '/admin/security', label: t('Bảo mật', 'Security'), icon: 'safety-certificate' },
         { to: '/admin/recycle-bin', label: t('Thùng rác', 'Recycle bin'), icon: 'delete' }

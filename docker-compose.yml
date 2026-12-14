@@ -116,6 +116,14 @@ services:
       - salt_crypto=${SALT_CRYPTO}
       # Khóa AES-256 (64 ký tự hex) mã hóa secret 2FA trong database — KHÔNG đổi sau khi đã có người bật 2FA
       - TOTP_ENCRYPTION_KEY=${TOTP_ENCRYPTION_KEY:-}
+      # Ví token (1 token = 5.000đ). sandbox: có nút "Giả lập thanh toán" — ĐỔI THÀNH live khi nhận tiền thật
+      - PAYMENT_MODE=${PAYMENT_MODE:-sandbox}
+      - TOPUP_EXPIRE_MINUTES=${TOPUP_EXPIRE_MINUTES:-15}
+      # Tài khoản nhận chuyển khoản để tạo mã VietQR (mã ngân hàng/BIN, số tài khoản, tên chủ TK)
+      - VIETQR_BANK_ID=${VIETQR_BANK_ID:-}
+      - VIETQR_BANK_NAME=${VIETQR_BANK_NAME:-}
+      - VIETQR_ACCOUNT_NO=${VIETQR_ACCOUNT_NO:-}
+      - VIETQR_ACCOUNT_NAME=${VIETQR_ACCOUNT_NAME:-}
       # Gửi email OTP (Gmail App Password hoặc SMTP khác) — chạy: sudo bash deploy/setup-mail.sh
       - USER_EMAIL=${USER_EMAIL:-}
       - PASS_EMAIL=${PASS_EMAIL:-}

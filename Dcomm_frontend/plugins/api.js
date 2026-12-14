@@ -12,6 +12,7 @@ import Notification from '~/api/notification'
 import Admin from '~/api/admin'
 import Security from '~/api/security'
 import Discover from '~/api/discover'
+import Wallet from '~/api/wallet'
 
 export default (context, inject) => {
   // Initialize API factories
@@ -29,7 +30,8 @@ export default (context, inject) => {
     notification: Notification(context.$axios),
     admin: Admin(context.$axios),
     security: Security(context.$axios),
-    discover: Discover(context.$axios)
+    discover: Discover(context.$axios),
+    wallet: Wallet(context.$axios)
   }
 
   // Inject $api

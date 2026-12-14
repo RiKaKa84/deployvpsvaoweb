@@ -38,7 +38,7 @@ export class NotificationService {
   ) {}
 
   async createNotification(createNotificationInput: CreateNotificationDto) {
-    const { senderId, receiverId, postId, type, commentId } =
+    const { senderId, receiverId, postId, type, commentId, quantity } =
       createNotificationInput;
 
     const requirement: Record<string, any> = {};
@@ -50,6 +50,9 @@ export class NotificationService {
     }
     if (commentId) {
       requirement.commentId = commentId;
+    }
+    if (quantity) {
+      requirement.quantity = quantity;
     }
     const notification = await this.NotificationModel.create(requirement);
     const sendNewNotificationParam: sendNewNotification = {
@@ -280,6 +283,7 @@ export class NotificationService {
                   type: 1,
                   postId: 1,
                   commentId: 1,
+                  quantity: 1,
                   isSeen: 1,
                   isClicked: 1,
                   isDeleted: 1,
@@ -498,6 +502,7 @@ export class NotificationService {
           type: 1,
           postId: 1,
           commentId: 1,
+                  quantity: 1,
           isSeen: 1,
           isClicked: 1,
           isDeleted: 1,

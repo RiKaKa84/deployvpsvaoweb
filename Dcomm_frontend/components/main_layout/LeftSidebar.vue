@@ -59,8 +59,8 @@ export default {
       const id = this.user && this.user._id
       return [
         { key: 'friends', to: id ? `/profile_detail/${id}/friends` : '/', label: t('Bạn bè', 'Friends'), icon: 'users', match: p => p.endsWith('/friends') },
-        { key: 'wallet', to: '/user-setting/balance', label: t('Ví token', 'Token wallet'), icon: 'wallet', match: p => p.startsWith('/user-setting/balance') || p === '/wallet' },
-        { key: 'history', to: id ? `/profile_detail/${id}/tokens` : '/', label: t('Lịch sử giao dịch', 'Transaction history'), icon: 'history', match: p => p.endsWith('/tokens') },
+        { key: 'wallet', to: '/wallet', label: t('Ví token', 'Token wallet'), icon: 'wallet', match: p => p.startsWith('/wallet') && this.$route.hash !== '#history' },
+        { key: 'history', to: '/wallet#history', label: t('Lịch sử giao dịch', 'Transaction history'), icon: 'history', match: p => p === '/wallet' && this.$route.hash === '#history' },
         { key: 'settings', to: '/user-setting/profile', label: t('Cài đặt', 'Settings'), icon: 'settings', match: p => p.startsWith('/user-setting/profile') || p.startsWith('/user-setting/security') }
       ]
     },

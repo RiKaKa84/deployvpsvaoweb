@@ -15,6 +15,7 @@ const SENSITIVE_PREFIXES = [
   '/auth/verify-otp',
   '/auth/change-password',
   '/auth/2fa/login',
+  '/wallet/donate',
   '/auth/2fa/enable',
   '/auth/2fa/disable',
   '/auth/2fa/recovery-codes',

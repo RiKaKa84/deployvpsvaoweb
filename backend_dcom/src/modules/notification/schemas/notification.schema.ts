@@ -35,6 +35,12 @@ const NotificationSchema = new mongoose.Schema(
       ref: COMMENT_MODEL,
       default: null,
     },
+    // Số token (thông báo DONATE_TOKEN)
+    quantity: {
+      type: Number,
+      required: false,
+      default: null,
+    },
     isSeen: {
       type: Boolean,
       required: false,

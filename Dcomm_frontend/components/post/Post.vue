@@ -120,7 +120,9 @@
         <span v-if="post.countComment && (post.countShared || post.totalToken)" aria-hidden="true">·</span>
         <span v-if="post.countShared">{{ post.countShared }} {{ t('chia sẻ', 'shares') }}</span>
         <span v-if="post.countShared && post.totalToken" aria-hidden="true">·</span>
-        <span v-if="post.totalToken" class="dpost__tokens">{{ formatNum(post.totalToken) }} token</span>
+        <button v-if="post.totalToken" type="button" class="dpost__tokens" :title="t('Xem người đã tặng', 'See who tipped')" @click="$refs.donorsModal.show(post._id)">
+          {{ formatNum(post.totalToken) }} token
+        </button>
       </span>
     </div>
 
@@ -131,6 +133,7 @@
         <DIcon name="message-square" />{{ t('Bình luận', 'Comment') }}
       </nuxt-link>
       <button
+        ref="tokenBtn"
         type="button"
         class="dpost__act dpost__act--token"
         :disabled="post.isOwner"
@@ -160,6 +163,8 @@
     <SharePost v-if="isShareModal" class="w-full h-full top-0 left-0" :post-share="post.type === 'NORMAL' ? post : post.originPost" @hiddenShareModal="isShareModal = false" />
     <EditPost v-if="isEditModal" :post="post" @hiddenEditModal="hiddenEditModal" />
     <StakeToken ref="stakeToken" />
+    <DonateModal ref="donateModal" />
+    <DonorsModal ref="donorsModal" />
     <ReportModal v-if="isReportModal" :post-id="post._id" @hiddenReport="isReportModal = false" />
   </article>
 </template>
@@ -176,11 +181,13 @@ import StakeToken from '@/components/modal/StakeToken.vue'
 import ConfirmDialogue from '@/components/modal/ConfirmDialogue.vue'
 import SharePost from '~/components/modal/SharePost.vue'
 import EditPost from '@/components/modal/EditPost.vue'
+import DonateModal from '@/components/token/DonateModal.vue'
+import DonorsModal from '@/components/token/DonorsModal.vue'
 import { PostPrivacy, PostType } from '~/constants/post'
 import { REACTIONS } from '~/constants/reaction'
 
 export default {
-  components: { Lightbox, Comment, ConfirmDialogue, SharePost, EditPost, UserView, StakeToken, ReportModal, ReactionButton, DIcon, DAvatar },
+  components: { Lightbox, Comment, ConfirmDialogue, SharePost, EditPost, UserView, StakeToken, ReportModal, ReactionButton, DIcon, DAvatar, DonateModal, DonorsModal },
   props: {
     post: { type: Object, default: () => ({}) },
     commentList: { type: Array, default: () => [], required: false }
@@ -268,19 +275,26 @@ export default {
     },
     async showModalDonate () {
       if (this.post.isOwner) { return }
-      try {
-        const amount = await this.$refs.stakeToken.show({
-          title: this.t('Tặng token cho bài viết này?', 'Tip tokens to this post?'),
-          okButton: this.t('Tặng', 'Tip')
-        })
-        if (amount) {
-          await this.$api.token.donateToken({ postId: this.post._id, quantityToken: amount })
-          this.$store.commit('post/tokenPost', { postId: this.post._id, token: amount })
-          this.$store.dispatch('fetchTokenBalance')
-          this.$toast.success(this.t('Tặng token thành công.', 'Tokens sent.'), { timeout: 1500 })
-        }
-      } catch (error) {
-        this.$toast.error(this.errMsg(error), { timeout: 2000 })
+      // Modal tặng token: số dư, mức nhanh, lời nhắn, chống bấm 2 lần (idempotency key)
+      const r = await this.$refs.donateModal.show(this.post)
+      if (r && r.amount) {
+        this.$store.commit('post/tokenPost', { postId: this.post._id, token: r.amount })
+        this.flyCoins()
+        this.$toast.success(this.t(`Đã tặng ${r.amount} token cho ${this.owner.fullname || 'tác giả'}`, `You tipped ${r.amount} tokens`), { timeout: 2000 })
+      }
+    },
+    /** Hiệu ứng đồng xu bay lên từ nút "Tặng token" */
+    flyCoins () {
+      const btn = this.$refs.tokenBtn
+      if (!btn || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { return }
+      for (let i = 0; i < 7; i++) {
+        const c = document.createElement('span')
+        c.className = 'coin-fly'
+        c.style.left = `${35 + Math.random() * 30}%`
+        c.style.setProperty('--dx', `${(Math.random() - 0.5) * 80}px`)
+        c.style.animationDelay = `${i * 60}ms`
+        btn.appendChild(c)
+        setTimeout(() => c.remove(), 1300)
       }
     },
     async showModalStake () {
@@ -558,8 +572,45 @@ export default {
   justify-content: flex-end;
 }
 .dpost__tokens {
+  border: 0;
+  padding: 0;
+  background: transparent;
   color: var(--token);
   font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+.dpost__act--token {
+  position: relative;
+  overflow: visible;
+}
+.coin-fly {
+  position: absolute;
+  bottom: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fde68a, var(--token) 60%, #b45309);
+  box-shadow: 0 0 0 1px rgba(180, 83, 9, 0.4);
+  pointer-events: none;
+  animation: coin-fly 1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  z-index: 5;
+}
+@keyframes coin-fly {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), -90px) scale(1);
+    opacity: 0;
+  }
 }
 .dpost__actions {
   display: grid;

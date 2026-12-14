@@ -53,9 +53,8 @@ export const mutations = {
 export const actions = {
   async fetchTokenBalance ({ commit }) {
     try {
-      const res = await this.$api.token.getTokenByUserId()
-      const token = res && res.data && res.data.token
-      commit('setTokenBalance', token ? token.currentTotal : 0)
+      const res = await this.$api.wallet.summary()
+      commit('setTokenBalance', res && res.data ? res.data.balance : 0)
     } catch (e) {
       // chưa đăng nhập / lỗi mạng: giữ nguyên
     }

@@ -1,3 +1,4 @@
+import { HttpException, HttpStatus } from '@nestjs/common';
 import {
   Body,
   Controller,
@@ -28,15 +29,16 @@ export class PaypalController {
     @Body() createPaymentInput: CreatePaymentDto,
     @Request() req: any,
   ) {
-    return await this.paypalService.createPayment(
-      createPaymentInput,
-      req.user._id,
+    // Đã ngừng nạp qua PayPal (tỉ giá cũ 1 USD = 100 token). Dùng /wallet/topup (VietQR, 1 token = 5.000đ).
+    throw new HttpException(
+      'Nạp token qua PayPal đã ngừng. Vui lòng nạp bằng mã QR trong trang Ví token.',
+      HttpStatus.GONE,
     );
   }
 
   @Get('/success')
   async paySuccess(@Request() req: any, @Res() res: any) {
-    return this.paypalService.paySuccess(req, res);
+    throw new HttpException('Nạp token qua PayPal đã ngừng.', HttpStatus.GONE);
   }
 
   @Get('/test')

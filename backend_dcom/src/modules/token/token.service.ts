@@ -1,4 +1,4 @@
-import { BadRequestException, HttpStatus, Injectable } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { TokenDocument } from './interfaces/token.interface';
@@ -124,6 +124,8 @@ export class TokenUserService {
   }
 
   async donateToken(userId: string, donateTokenInput: DonateTokenDto) {
+    // API cũ (đọc số dư rồi mới ghi → có thể tặng vượt số dư khi bấm nhanh). Dùng POST /wallet/donate.
+    throw new HttpException('API đã thay bằng /wallet/donate.', HttpStatus.GONE);
     const userToken = await this.findTokenByUserId(userId);
     const { postId, quantityToken } = donateTokenInput;
     const postFound = await this.postService.findPostByPostId(postId);
@@ -169,8 +171,16 @@ export class TokenUserService {
     if (!postFound) {
       throw new BadRequestException('post not found.');
     }
-    if (userToken.currentTotal < quantityToken) {
-      throw new BadRequestException('you do not have enough tokens.');
+    if (!Number.isInteger(quantityToken) || quantityToken <= 0) {
+      throw new BadRequestException('Số token không hợp lệ.');
+    }
+    // Trừ nguyên tử: chỉ thành công khi đủ số dư (chống bấm nhanh nhiều lần)
+    const debited = await this.TokenModel.updateOne(
+      { ownerId: userId, isDeleted: false, currentTotal: { $gte: quantityToken } },
+      { $inc: { currentTotal: -quantityToken } },
+    );
+    if (debited.modifiedCount !== 1) {
+      throw new BadRequestException('Số dư token không đủ.');
     }
     const earnTokenParm: EarnTokenDto = {
       postId,
@@ -180,15 +190,6 @@ export class TokenUserService {
       type: TOKEN_TRANSACTION_TYPE.STAKE,
     };
     const updateToken = await this.earnToken(earnTokenParm);
-    await this.TokenModel.findOneAndUpdate(
-      {
-        ownerId: userId,
-        isDeleted: false,
-      },
-      {
-        currentTotal: userToken.currentTotal - quantityToken,
-      },
-    );
     return CommonReturn({
       status: EReturnStatus.SUCCESS,
       statusCode: HttpStatus.CREATED,

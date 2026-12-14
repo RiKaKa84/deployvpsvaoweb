@@ -1,3 +1,4 @@
+import { HttpException, HttpStatus } from '@nestjs/common';
 import {
   Body,
   Controller,
@@ -55,10 +56,8 @@ export class UsersController {
     @Request() req: any,
     @Body() acceptTaskDailyInput: AcceptTaskDailyDto,
   ) {
-    return await this.usersService.acceptTaskDaily(
-      req.user._id,
-      acceptTaskDailyInput,
-    );
+    // Đã bỏ thưởng nhiệm vụ hằng ngày: token chỉ có được khi nạp (1 token = 5.000đ) hoặc được tặng
+    throw new HttpException('Chức năng nhận thưởng nhiệm vụ hằng ngày đã ngừng.', HttpStatus.GONE);
   }
 
   @ApiBearerAuth()

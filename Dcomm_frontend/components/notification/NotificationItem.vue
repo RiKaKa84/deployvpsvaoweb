@@ -165,6 +165,23 @@
         <span v-if="!notification.isClicked" class="notification-status" />
       </nuxt-link>
 
+      <nuxt-link v-if="notification.type==='DONATE_TOKEN'" class="notification-container justify-start" :to="`/post/${notification.post?._id || notification.postId}`" tag="div" @click.native="readNotification">
+        <div class="notification-media">
+          <img :src="notification.senderUser.avatar" alt="avatar" class="notification-user-avatar object-cover">
+          <div class="notification-reaction_comment" style="background:var(--token);color:#1c1e21">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6" /><path d="M18.09 10.37A6 6 0 1 1 10.34 18" /><path d="M7 6h1v4" /><path d="m16.71 13.88.7.71-2.82 2.82" /></svg>
+          </div>
+        </div>
+        <div class="notification-content">
+          <p class="notification-text text-gray-200">
+            <strong class="text-white notranslate">{{ notification.senderUser.fullname }}</strong>
+            {{ $language && $language.current === 'en' ? `tipped you ${notification.quantity || ''} tokens for your post` : `đã tặng bạn ${notification.quantity || ''} token cho bài viết của bạn` }}
+          </p>
+          <span class="notification-timer">{{ $dayjs(notification.createdAt).fromNow(true) }}</span>
+        </div>
+        <span v-if="!notification.isClicked" class="notification-status" />
+      </nuxt-link>
+
       <nuxt-link v-if="notification.type==='SHARE_POST'" class="notification-container justify-start" :to="`/post/${notification.post?._id}`" tag="div" @click.native="readNotification">
         <div class="notification-media">
           <img :src="notification.senderUser.avatar" alt="" class="notification-user-avatar object-cover">

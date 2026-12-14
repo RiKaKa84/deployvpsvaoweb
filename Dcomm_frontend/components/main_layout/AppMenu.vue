@@ -167,8 +167,8 @@ export default {
         { key: 'notifications', to: '/notification', label: t('Thông báo', 'Notifications'), icon: 'bell', badge: this.countNotification },
         // "Xem thêm"
         { key: 'medias', more: true, to: id ? `/profile_detail/${id}/medias` : '/', label: t('Ảnh và video', 'Photos and videos'), icon: 'picture' },
-        { key: 'tokens', more: true, to: id ? `/profile_detail/${id}/tokens` : '/', label: t('Token & nhiệm vụ', 'Tokens & tasks'), icon: 'dollar' },
-        { key: 'balance', more: true, to: '/user-setting/balance', label: t('Số dư', 'Balance'), icon: 'wallet' },
+        { key: 'tokens', more: true, to: '/wallet#history', label: t('Lịch sử giao dịch', 'Transaction history'), icon: 'history' },
+        { key: 'balance', more: true, to: '/wallet', label: t('Ví token', 'Token wallet'), icon: 'wallet' },
         { key: 'people', more: true, to: '/user-setting/people', label: t('Người theo dõi & đã chặn', 'Followers & blocked'), icon: 'contacts' }
       ]
     },

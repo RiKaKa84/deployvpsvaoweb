@@ -48,4 +48,7 @@ export class CreateNotificationDto {
   @IsMongoId()
   @IsString()
   readonly commentId?: string;
+
+  @IsOptional()
+  readonly quantity?: number;
 }

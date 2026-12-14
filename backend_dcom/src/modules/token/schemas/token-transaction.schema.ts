@@ -54,7 +54,17 @@ const TokenTransactionSchema = new mongoose.Schema(
       required: false,
       default: false,
     },
+    // ---- Ví token (nạp VietQR / tặng token) ----
+    message: { type: String, required: false, default: null, maxlength: 100 },
+    orderCode: { type: String, required: false, default: null },
+    // Chống gửi trùng: mỗi lần bấm "Tặng" có một khóa riêng
+    idempotencyKey: { type: String, required: false },
+    // pending (đang xử lý) | success; bản ghi cũ không có trường này = thành công
+    status: { type: String, required: false, default: 'success' },
   },
   { collection: TOKEN_TRANSACTION_MODEL, timestamps: true },
 );
+TokenTransactionSchema.index({ idempotencyKey: 1 }, { unique: true, sparse: true });
+TokenTransactionSchema.index({ type: 1, receiverId: 1, createdAt: -1 });
+TokenTransactionSchema.index({ type: 1, senderId: 1, createdAt: -1 });
 export { TOKEN_TRANSACTION_MODEL, TokenTransactionSchema };

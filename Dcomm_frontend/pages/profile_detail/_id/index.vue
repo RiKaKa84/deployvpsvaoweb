@@ -322,7 +322,7 @@
 
           Portals
         </nuxt-link> -->
-        <nuxt-link v-if="isYourProfile" tag="button" class="flex items-center gap-2 pb-2 " :to="`/profile_detail/${$route.params.id}/tokens`" :class="$route.path.split('/')[3] === 'tokens' ? 'border-b-[3px] border-white' :''">
+        <nuxt-link v-if="isYourProfile" tag="button" class="flex items-center gap-2 pb-2 " to="/wallet">
           <svg
             width="20"
             height="20"
@@ -340,7 +340,7 @@
             class="stroke-current"
           /><mask id="path-2-inside-1_14252_75339" fill="white"><path fill-rule="evenodd" clip-rule="evenodd" d="M15.8808 13.3815C18.3096 12.2831 19.9996 9.83893 19.9996 7C19.9996 3.13401 16.8656 0 12.9996 0C10.1607 0 7.71648 1.69 6.61816 4.11884C7.06692 4.04072 7.52852 4 7.99962 4C12.4179 4 15.9996 7.58172 15.9996 12C15.9996 12.4711 15.9589 12.9327 15.8808 13.3815Z" /></mask><path d="M15.8808 13.3815L14.403 13.1242L13.9171 15.9157L16.4988 14.7482L15.8808 13.3815ZM6.61816 4.11884L5.25141 3.50079L4.08395 6.08252L6.8754 5.59662L6.61816 4.11884ZM18.4996 7C18.4996 9.22828 17.1744 11.1503 15.2627 12.0147L16.4988 14.7482C19.4448 13.416 21.4996 10.4496 21.4996 7H18.4996ZM12.9996 1.5C16.0372 1.5 18.4996 3.96243 18.4996 7H21.4996C21.4996 2.30558 17.694 -1.5 12.9996 -1.5V1.5ZM7.98492 4.73688C8.84937 2.82522 10.7713 1.5 12.9996 1.5V-1.5C9.55004 -1.5 6.58359 0.554781 5.25141 3.50079L7.98492 4.73688ZM6.8754 5.59662C7.23958 5.53322 7.61512 5.5 7.99962 5.5V2.5C7.44192 2.5 6.89426 2.54822 6.36093 2.64106L6.8754 5.59662ZM7.99962 5.5C11.5895 5.5 14.4996 8.41015 14.4996 12H17.4996C17.4996 6.75329 13.2463 2.5 7.99962 2.5V5.5ZM14.4996 12C14.4996 12.3845 14.4664 12.76 14.403 13.1242L17.3586 13.6387C17.4514 13.1054 17.4996 12.5577 17.4996 12H14.4996Z" fill="#9CA3AF" mask="url(#path-2-inside-1_14252_75339)" class="fill-current" /></svg>
 
-          Tokens
+          Ví token
         </nuxt-link>
         <nuxt-link tag="button" class="flex items-center gap-2 pb-2 " :to="`/profile_detail/${$route.params.id}/friends`" :class="$route.path.split('/')[3] === 'friends' ? 'border-b-[3px] border-white' :''">
           <svg

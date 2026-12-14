@@ -24,7 +24,7 @@
         </button>
 
         <nuxt-link
-          to="/user-setting/balance"
+          to="/wallet/topup"
           class="dct"
           :class="{ 'dct--bump': bump }"
           :title="t('Số dư token — bấm để nạp', 'Token balance — click to top up')"
