@@ -2,6 +2,7 @@ import { JwtService } from '@nestjs/jwt';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import { WsException } from '@nestjs/websockets';
 import { AppLogger } from 'src/common/logger/app-logger.service';
+import { sanitizeOutput } from 'src/common/security/sanitize-output';
 
 /**
  * Socket.io adapter có xác thực JWT.
@@ -45,6 +46,10 @@ export class WsAdapter extends IoAdapter {
             });
             socket.user = null;
           }
+          // Lọc dữ liệu nhạy cảm trong mọi sự kiện gửi tới socket này
+          const rawEmit = socket.emit.bind(socket);
+          socket.emit = (event: string, ...args: any[]) =>
+            rawEmit(event, ...args.map((a) => sanitizeOutput(a, { viewerId: socket.user?._id || null })));
           return next();
         } catch (err) {
           return next(err);

@@ -1,3 +1,4 @@
+import { sanitizeOutput } from 'src/common/security/sanitize-output';
 import {
   BadRequestException,
   ForbiddenException,
@@ -58,7 +59,6 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
   server: Server;
 
   async handleConnection(socket: AuthenticatedSocket, ...args: any[]) {
-    console.log('Incoming Connection');
 
     let token = socket?.handshake?.headers?.authorization;
     if (socket.handshake?.auth?.token) {
@@ -81,8 +81,6 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   async handleDisconnect(socket: AuthenticatedSocket) {
-    console.log('handleDisconnect');
-    console.log(`${socket.user?._id} - ${socket.user?.fullname} disconnected.`);
     this.sessions.removeUserSocket(socket.user?._id);
   }
 
@@ -182,7 +180,8 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
       userReceiverId,
       conversationUserId,
     );
-    socket.to(roomId).emit('conversation:send-text-message', message);
+    // Phát cho cả phòng: không có người xem cụ thể → bỏ mọi email
+    socket.to(roomId).emit('conversation:send-text-message', sanitizeOutput(message));
   }
 
   //----------------------count new message---------------------------------
@@ -196,7 +195,6 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const countMessage = await this.conversationService.getCountMessageSocket(
       receiverId,
     );
-    console.log(socketUserReceiver);
     if (socketUserReceiver && Object.keys(socketUserReceiver)) {
       socketUserReceiver.emit('conversation:get-count-new-message', {
         countMessage,
@@ -240,7 +238,6 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
   @OnEvent(EmitCommand.PAYPAL_PAYMENT, { async: true })
   async payment(payload: any) {
-    console.log(payload);
     const { userId, url } = payload;
     const socketUserReceiver = this.sessions.getUserSocket(userId.toString());
     if (socketUserReceiver && Object.keys(socketUserReceiver)) {
@@ -274,7 +271,6 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
       listUserOnline.sort((x, y) => {
         return x.isOnline === y.isOnline ? 0 : x.isOnline ? -1 : 1;
       });
-      console.log(socket.user);
       socket.emit('user:friend-online', { listUserOnline });
     } else {
       socket.emit('user:friend-online', { listUserOnline: [] });

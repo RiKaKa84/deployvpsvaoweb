@@ -126,42 +126,6 @@ export class TokenUserService {
   async donateToken(userId: string, donateTokenInput: DonateTokenDto) {
     // API cũ (đọc số dư rồi mới ghi → có thể tặng vượt số dư khi bấm nhanh). Dùng POST /wallet/donate.
     throw new HttpException('API đã thay bằng /wallet/donate.', HttpStatus.GONE);
-    const userToken = await this.findTokenByUserId(userId);
-    const { postId, quantityToken } = donateTokenInput;
-    const postFound = await this.postService.findPostByPostId(postId);
-    if (!postFound) {
-      throw new BadRequestException('post not found.');
-    }
-    if (postFound.ownerId.toString() === userId.toString()) {
-      throw new BadRequestException('Owner post can not donate.');
-    }
-    if (userToken.currentTotal < quantityToken) {
-      throw new BadRequestException('you do not have enough tokens.');
-    }
-    const earnTokenParm: EarnTokenDto = {
-      postId,
-      quantityToken,
-      senderId: userId,
-      receiverId: postFound.ownerId,
-      ownerIdToken: postFound.ownerId,
-      type: TOKEN_TRANSACTION_TYPE.DONATE,
-    };
-    const updateToken = await this.earnToken(earnTokenParm);
-    await this.TokenModel.findOneAndUpdate(
-      {
-        ownerId: userId,
-        isDeleted: false,
-      },
-      {
-        currentTotal: userToken.currentTotal - quantityToken,
-      },
-    );
-    return CommonReturn({
-      status: EReturnStatus.SUCCESS,
-      statusCode: HttpStatus.CREATED,
-      data: { updateToken },
-      message: 'Donate token successfully.',
-    });
   }
 
   async stakeToken(userId: string, stakeTokenInput: StakeTokenDto) {

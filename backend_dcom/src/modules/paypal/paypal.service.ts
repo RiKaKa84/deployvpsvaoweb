@@ -113,7 +113,7 @@ export class PaypalService {
             };
             console.log(createPayBody);
             this.createPay(createPayBody);
-            res.redirect(`http://localhost:3000/user-setting/balance`);
+            res.redirect(`${(process.env.FE_URL || 'http://localhost:3000').split(',')[0].trim()}/wallet`);
           }
         }
       },

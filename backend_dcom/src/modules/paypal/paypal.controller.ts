@@ -43,7 +43,7 @@ export class PaypalController {
 
   @Get('/test')
   async test(@Request() req: any, @Res() res: any) {
-    return res.redirect('http://localhost:3000/');
+    return res.redirect((process.env.FE_URL || 'http://localhost:3000').split(',')[0].trim());
   }
 
   @ApiBearerAuth()

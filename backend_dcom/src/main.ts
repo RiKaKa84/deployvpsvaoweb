@@ -6,6 +6,7 @@ import { AppModule } from './app.module';
 import { WsAdapter } from './modules/gateway/ws-adapter';
 import { AppLogger } from './common/logger/app-logger.service';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { ResponseSanitizeInterceptor } from './common/security/response-sanitize.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -35,6 +36,8 @@ async function bootstrap() {
 
   app.useWebSocketAdapter(new WsAdapter(app));
   app.useGlobalFilters(new AllExceptionsFilter());
+  // Lọc dữ liệu nhạy cảm (hash mật khẩu, 2FA, email người khác) khỏi mọi phản hồi
+  app.useGlobalInterceptors(new ResponseSanitizeInterceptor());
 
   // Validation đầu vào toàn cục: mọi DTO dùng class-validator đều được kiểm tra
   app.useGlobalPipes(
