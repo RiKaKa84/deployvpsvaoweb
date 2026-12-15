@@ -64,72 +64,32 @@
 import { isValidPassword, isValidEmail, isValidNameVN } from '@/assets/validators'
 export default {
   data () {
-    let checkPending
-    let checkPending2
-    let checkPending3
-    let checkPending4
-    let checkPending5
+    // Mỗi validator chỉ gọi callback MỘT lần (bản cũ gọi 2 lần + trễ 500ms nên báo lỗi chập chờn)
     const checkEmail = (rule, value, callback) => {
-      clearTimeout(checkPending)
-      if (!value) {
-        return callback(new Error('Please input the email'))
-      }
-      checkPending = setTimeout(() => {
-        if (!isValidEmail(value)) {
-          callback(new Error('Invalid Emails'))
-        } else {
-          callback()
-        }
-      }, 500)
+      const v = (value || '').trim()
+      if (!v) { return callback(new Error('Please input the email')) }
+      if (!isValidEmail(v)) { return callback(new Error('Invalid Emails')) }
+      callback()
     }
     const validatePass = (rule, value, callback) => {
-      clearTimeout(checkPending4)
-      if (value === '') {
-        callback(new Error('Please input the password'))
-      }
-      checkPending4 = setTimeout(() => {
-        if (!isValidPassword(value)) {
-          callback(new Error('Invalid password'))
-        } else {
-          callback()
-        }
-      }, 500)
+      if (!value) { return callback(new Error('Please input the password')) }
+      if (!isValidPassword(value)) { return callback(new Error('Invalid password')) }
+      callback()
     }
-    const checkFristname = (rule, value, callback) => {
-      clearTimeout(checkPending2)
-      if (value === '') {
-        callback(new Error('Please input the first name'))
-      }
-      checkPending2 = setTimeout(() => {
-        if (!isValidNameVN(value)) {
-          callback(new Error('First name invalid.'))
-        } else {
-          callback()
-        }
-      }, 500)
+    // Tên có dấu: chuẩn hóa NFC (bàn phím điện thoại/Mac có thể gõ dấu dạng tổ hợp)
+    const checkName = (emptyMsg, invalidMsg) => (rule, value, callback) => {
+      const v = (value || '').normalize('NFC').trim()
+      if (!v) { return callback(new Error(emptyMsg)) }
+      if (!isValidNameVN(v)) { return callback(new Error(invalidMsg)) }
+      callback()
     }
-    const checkLastname = (rule, value, callback) => {
-      clearTimeout(checkPending3)
-      if (value === '') {
-        callback(new Error('Please input the last name'))
-      }
-      checkPending3 = setTimeout(() => {
-        if (!isValidNameVN(value)) {
-          callback(new Error('Last name invalid.'))
-        } else {
-          callback()
-        }
-      }, 500)
-    }
+    const checkFristname = checkName('Please input the first name', 'First name invalid.')
+    const checkLastname = checkName('Please input the last name', 'Last name invalid.')
     const checkOtp = (rule, value, callback) => {
-      clearTimeout(checkPending5)
-      checkPending5 = setTimeout(() => {
-        if (value === '') {
-          callback(new Error('Please input the Otp'))
-        } else {
-          callback()
-        }
-      }, 500)
+      const v = String(value || '').trim()
+      if (!v) { return callback(new Error('Please input the Otp')) }
+      if (!/^[A-Za-z0-9]{6}$/.test(v)) { return callback(new Error('Mã OTP gồm 6 ký tự')) }
+      callback()
     }
     return {
       isShowLayoutOtp: false,
@@ -178,15 +138,14 @@ export default {
     async requestOtp (firstTime) {
       try {
         this.spinning = true
-        await this.$api.auth.sentMailOtp({ email: this.ruleForm.email, type: 'SIGNUP' })
+        await this.$api.auth.sentMailOtp({ email: this.cleanEmail(), type: 'SIGNUP' })
         this.$toast.success('Mã OTP đã được gửi tới email của bạn.')
         this.isShowLayoutOtp = true
         this.startCountdown(60)
       } catch (err) {
-        const message = err && err.data && err.data.message
-          ? err.data.message
-          : 'Không gửi được mã OTP. Vui lòng thử lại.'
-        this.$toast.error(message, { timeout: 3000 })
+        const m = err && err.data && err.data.message
+        const message = Array.isArray(m) ? m[0] : (m || 'Không gửi được mã OTP. Vui lòng thử lại.')
+        this.$toast.error(message, { timeout: 4000 })
         // Server báo phải đợi (429): vẫn cho nhập mã đã gửi trước đó
         if (!firstTime && err && err.data && err.data.retryAfter) {
           this.startCountdown(err.data.retryAfter)
@@ -194,6 +153,9 @@ export default {
       } finally {
         this.spinning = false
       }
+    },
+    cleanEmail () {
+      return String(this.ruleForm.email || '').trim().toLowerCase()
     },
     resendOtp () {
       if (this.countdown > 0) { return }
@@ -222,9 +184,9 @@ export default {
         try {
           this.spinningSignup = true
           const signupParam = {
-            firstName: this.ruleForm.firstName,
-            lastName: this.ruleForm.lastName,
-            email: this.ruleForm.email,
+            firstName: this.ruleForm.firstName.normalize('NFC').trim(),
+            lastName: this.ruleForm.lastName.normalize('NFC').trim(),
+            email: this.cleanEmail(),
             password: this.ruleForm2.pass,
             gender: this.ruleForm.gender || 'MALE',
             // Server kiểm tra lại OTP khi tạo tài khoản

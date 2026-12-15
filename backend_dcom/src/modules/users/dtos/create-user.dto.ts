@@ -54,7 +54,7 @@ export class CreateUserDto {
   })
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }) => (typeof value === 'string' ? value.normalize('NFC').trim() : value))
   @Matches(NAME_REGEX, { message: NAME_MESSAGE })
   readonly firstName?: string;
 
@@ -63,7 +63,7 @@ export class CreateUserDto {
   })
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }) => (typeof value === 'string' ? value.normalize('NFC').trim() : value))
   @Matches(NAME_REGEX, { message: NAME_MESSAGE })
   readonly lastName?: string;
 
@@ -72,7 +72,7 @@ export class CreateUserDto {
   })
   @IsOptional()
   @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }) => (typeof value === 'string' ? value.normalize('NFC').trim() : value))
   @Matches(NAME_REGEX, { message: NAME_MESSAGE })
   readonly fullName?: string;
 

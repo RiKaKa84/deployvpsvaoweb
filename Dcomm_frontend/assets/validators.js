@@ -26,7 +26,9 @@ function removeAscent (str) {
 export function isValidNameVN (string) {
   // Chỉ cho phép chữ cái (có dấu tiếng Việt), khoảng trắng, dấu chấm/nháy/gạch; 1-50 ký tự
   // (khớp với NAME_REGEX ở backend: src/common/validation/validation.constants.ts)
-  if (!string || string.length > 50) { return false }
+  if (!string) { return false }
+  string = String(string).normalize('NFC')
+  if (string.length > 50) { return false }
   const re = /^[a-zA-Z][a-zA-Z\s'.-]{0,49}$/
   return re.test(removeAscent(string.trim()))
 }

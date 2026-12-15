@@ -5,6 +5,22 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { AppLogger } from 'src/common/logger/app-logger.service';
+import * as nodemailer from 'nodemailer';
+import { buildSmtpConfig } from './smtp.config';
+
+/** Lỗi kết nối (cổng bị chặn / mạng) → đáng thử cổng SMTP còn lại */
+const CONNECTION_ERRORS = new Set(['ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'ENETUNREACH', 'ECONNREFUSED', 'ECONNRESET']);
+
+/** HTML đơn giản dùng khi gửi qua đường dự phòng (không cần template Handlebars) */
+function fallbackHtml(otp: string, title: string, minutes: number) {
+  const safe = (v: string) => String(v).replace(/[<>&"']/g, '');
+  return `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #e4e6eb;border-radius:12px">
+  <h2 style="margin:0 0 8px;color:#1c1e21">${safe(title)}</h2>
+  <p style="color:#65676b">Mã xác thực DCOMM của bạn là:</p>
+  <p style="font-size:32px;font-weight:700;letter-spacing:6px;color:#5b5bf6;margin:12px 0">${safe(otp)}</p>
+  <p style="color:#65676b">Mã có hiệu lực trong ${minutes} phút. Không chia sẻ mã này cho bất kỳ ai.</p>
+</div>`;
+}
 
 const PURPOSE_TEXT: Record<string, { subject: string; title: string }> = {
   SIGNUP: {
@@ -117,6 +133,19 @@ export class MailService implements OnModuleInit {
       AppLogger.audit('OTP_EMAIL_SENT', { purpose, to: maskEmail(email) });
       return info;
     } catch (err) {
+      // Cổng SMTP bị chặn → tự thử cổng còn lại (587 <-> 465) trước khi báo lỗi
+      if (CONNECTION_ERRORS.has(err?.code)) {
+        const alt = await this.sendViaAlternatePort(email, otp, text, ttlSeconds).catch((e) => {
+          AppLogger.write('error', 'error', {
+            context: 'MailService',
+            message: `Cổng SMTP dự phòng cũng lỗi: ${e?.message}`,
+            code: e?.code,
+            hint: explainSmtpError(e),
+          });
+          return null;
+        });
+        if (alt) return alt;
+      }
       AppLogger.write('error', 'error', {
         context: 'MailService',
         message: `Gửi OTP ${purpose} tới ${maskEmail(email)} thất bại: ${err?.message}`,
@@ -129,5 +158,38 @@ export class MailService implements OnModuleInit {
         'Không gửi được email OTP lúc này. Vui lòng thử lại sau ít phút.',
       );
     }
+  }
+
+  /** Gửi lại qua cổng SMTP còn lại (587 STARTTLS <-> 465 SSL) khi cổng chính bị chặn */
+  private async sendViaAlternatePort(
+    email: string,
+    otp: string,
+    text: { subject: string; title: string },
+    ttlSeconds: number,
+  ) {
+    const base = buildSmtpConfig();
+    const port = base.port === 465 ? 587 : 465;
+    const secure = port === 465;
+    const transporter = nodemailer.createTransport({
+      ...base,
+      port,
+      secure,
+      requireTLS: !secure,
+    } as any);
+    const fromName = process.env.MAIL_FROM_NAME || 'DCOMM';
+    const info = await transporter.sendMail({
+      from: `"${fromName}" <${base.auth.user}>`,
+      to: email,
+      subject: text.subject,
+      text: `Mã xác thực DCOMM của bạn: ${otp} (hiệu lực ${Math.round(ttlSeconds / 60)} phút).`,
+      html: fallbackHtml(otp, text.title, Math.round(ttlSeconds / 60)),
+    });
+    if (!info?.accepted?.length) throw new Error('SMTP dự phòng từ chối địa chỉ nhận');
+    AppLogger.write('app', 'warn', {
+      context: 'MailService',
+      message: `Gửi OTP thành công qua cổng dự phòng ${port}. Nên đặt SMTP_PORT=${port} SMTP_SECURE=${secure} trong .env.`,
+    });
+    AppLogger.audit('OTP_EMAIL_SENT', { to: maskEmail(email), fallbackPort: port });
+    return info;
   }
 }
