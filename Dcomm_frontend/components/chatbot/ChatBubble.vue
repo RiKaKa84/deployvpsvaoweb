@@ -77,6 +77,7 @@
           <textarea
             ref="input"
             v-model="input"
+            class="dc-field"
             rows="1"
             maxlength="1000"
             :placeholder="t('Hỏi DCOMM AI…', 'Ask DCOMM AI…')"

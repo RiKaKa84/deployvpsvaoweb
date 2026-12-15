@@ -41,6 +41,7 @@
             :id="`ddm-amt-${uid}`"
             ref="amountInput"
             v-model.number="amount"
+            class="dc-field"
             type="number"
             inputmode="numeric"
             min="1"
@@ -56,6 +57,7 @@
           <textarea
             :id="`ddm-msg-${uid}`"
             v-model="message"
+            class="dc-field"
             rows="2"
             maxlength="100"
             :placeholder="t('Ví dụ: Bài viết hay quá!', 'e.g. Great post!')"

@@ -41,6 +41,7 @@
         <div class="dtp-custom__field">
           <input
             v-model.number="customValue"
+            class="dc-field"
             type="number"
             inputmode="numeric"
             :min="min"

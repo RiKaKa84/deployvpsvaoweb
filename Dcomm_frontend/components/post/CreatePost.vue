@@ -112,7 +112,7 @@
                   <div slot="emoji-picker" slot-scope="{ emojis, insert }">
                     <div class="emoji-picker dcp-emoji">
                       <div class="emoji-picker__search">
-                        <input v-model="search" v-focus type="text" :placeholder="t('Tìm biểu tượng', 'Search emoji')">
+                        <input v-model="search" v-focus class="dc-field" type="text" :placeholder="t('Tìm biểu tượng', 'Search emoji')">
                       </div>
                       <div v-for="(emojiGroup, category) in emojis" :key="category">
                         <h5>{{ category }}</h5>

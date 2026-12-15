@@ -331,8 +331,9 @@ html.theme-light {
   }
 
   // ------------------------------------------------------------ 7. Ô nhập liệu
-  input:not([type='checkbox']):not([type='radio']):not([type='range']),
-  textarea,
+  // .dc-field: ô nhập theo hệ thiết kế mới (assets/design.scss) — tự tô màu bằng biến
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.dc-field),
+  textarea:not(.dc-field),
   select,
   .ant-input,
   .ant-input-number,
@@ -344,8 +345,8 @@ html.theme-light {
     border-color: $l-line-2 !important;
   }
   .bg-drak_chat::placeholder,
-  input::placeholder,
-  textarea::placeholder {
+  input:not(.dc-field)::placeholder,
+  textarea:not(.dc-field)::placeholder {
     color: $l-text-4 !important;
   }
   input.bg-drak_chat,

@@ -1230,3 +1230,38 @@ html[data-theme] body .comment-textarea:empty::before {
 .dcr__row:hover .dcr__chat {
   opacity: 1;
 }
+
+// =====================================================================
+//   Ô nhập theo hệ thiết kế mới (.dc-field) — đồng bộ cả 2 theme
+//   (giao diện sáng cũ bỏ qua class này, xem theme-light.scss mục 7)
+// =====================================================================
+html[data-theme] body .dc-field {
+  color: var(--text) !important;
+  border-color: transparent;
+  box-shadow: none;
+  font-family: var(--font);
+  &::placeholder {
+    color: var(--text-2) !important;
+    opacity: 1;
+  }
+}
+// Ô tìm kiếm: nền nằm ở khung bao (.dcs__field), ô nhập trong suốt
+html[data-theme] body .dcs__field .dc-field {
+  background: transparent !important;
+  border: 0 !important;
+}
+// Bỏ mũi tên tăng/giảm của ô số cho gọn
+.dc-field[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+// Ô tìm biểu tượng cảm xúc trong cửa sổ soạn bài
+html[data-theme] body .dcp-emoji .emoji-picker__search > input.dc-field {
+  background: var(--input) !important;
+  border: 0 !important;
+}

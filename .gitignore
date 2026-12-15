@@ -10,3 +10,4 @@ push-update.bat
 *.tgz
 
 backend_dcom/.vscode/
+.vscode/

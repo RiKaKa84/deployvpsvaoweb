@@ -6,6 +6,7 @@
         <input
           ref="input"
           v-model="search"
+          class="dc-field"
           type="search"
           :placeholder="t('Tìm kiếm trên DCOMM', 'Search DCOMM')"
           autocomplete="off"
